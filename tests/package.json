@@ -1,0 +1,11 @@
+{
+  "name": "baryon-tests",
+  "private": true,
+  "description": "End-to-end checks for sky_patch_interactive.html in headless Chromium",
+  "scripts": {
+    "test": "node baryon.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}

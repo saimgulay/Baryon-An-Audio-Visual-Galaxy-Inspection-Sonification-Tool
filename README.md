@@ -16,44 +16,59 @@ model as JSON.
 
 ## Highlights
 
-- **Real data.** ~2300 galaxies from SDSS DR8 + the MPA-JHU value-added
-  catalogue, embedded directly in the HTML. Bring your own CSV from the
-  Dataset panel.
+- **Real data.** 6 377 galaxies from SDSS DR8 + the MPA-JHU value-added
+  catalogue (an 8° × 8° field), embedded directly in the HTML. Load your
+  own CSV / TSV / JSON from the Dataset panel — short keys or the long
+  column names of `galaxy_catalog.csv` both work.
 - **Reproducible renderer.** Sérsic light profiles → multi-band flux →
   Lupton-asinh colour. Every pixel is computable from the schema.
 - **Web Audio synth.** PeriodicWave with 16 harmonics, three peaking
-  formant filters, ADSR, soft-knee master limiter and a hard cap that
-  defaults to a polite −12 dBFS.
+  formant filters, ADSR, a master peak limiter and a sample-peak ceiling
+  that guarantees no sample leaves the app above the cap (default
+  −12 dBFS).
+- **Galaxy timbre = its spectrum.** Each galaxy's 16 harmonics are its
+  observed ugriz flux densities F<sub>ν</sub>, sampled at optical
+  frequencies rising linearly from the z band (H1) to the u band (H16):
+  bluer galaxies sound brighter, redder ones darker.
 - **Safety-critical audio controls.** 🚨 PANIC emergency mute as the
   last node before the speakers (keyboard: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>.</kbd>),
   plus an optional five-band parametric **Frequency EQ** on the master
   bus — off by default, with *Low-cut*, *Presence +*, *Soft* presets
   for hearing-accommodation.
-- **Sonification mappings.** Three groups (Phonetics, Syntax, Semantics).
-  Any catalogue input can drive any synth output; the merge rule keeps
-  combined outputs strictly inside their declared range.
-- **Linear regression.** Ridge solver with closed-form `(XᵀX + λI)⁻¹ XᵀY`,
-  one-click fill of training rows from the active catalogue and the
-  current synth state, JSON import/export, validated by 20 in-tree
-  assertions.
-- **Route engine.** Dijkstra over an angular-separation k-NN graph
-  (default), greedy nearest-step as a baseline.
+- **Sonification mappings.** Any catalogue input can drive any synth
+  output, in independent groups with three modes: **Direct 1:1** (input i
+  → output i, the default), **Graph** (an ordered profile of commensurable
+  inputs resampled onto several outputs) and **Linear Regression**.
+  Inputs are scaled to the active dataset's 1st–99th percentile range
+  (log scale for fluxes and radii); pitch-like outputs map
+  logarithmically, levels in dB.
+- **Linear regression.** Ridge solver with closed-form `(XᵀX + λI)⁻¹ XᵀY`
+  trained in the outputs' perceptual space, one-click fill of training
+  rows from the active catalogue and the current synth state, JSON
+  import/export (v2; v1 files still load).
+- **Route engine.** Dijkstra over k-nearest-neighbour graphs (24-NN and
+  6-NN) in 3-D comoving coordinates (Planck 2018 ΛCDM), greedy
+  nearest-step as a baseline. One note per stop, so the rhythm follows
+  the 3-D spacing; routes stay attached to their galaxies while you pan
+  and zoom.
 - **Camera HUD.** Bottom-right translucent overlay; never covers the
   scale-bar, lifts to full opacity on hover.
 - **Accessibility.** Layout-safe UI scaling via CSS `zoom` (90 %–120 %),
-  AAA contrast on default theme, single-key audio mute, `prefers-
-  reduced-motion` honoured.
-- **In-app How-to** + a 13-page wiki under `wiki/`.
+  AAA contrast on default theme, single-key audio mute (<kbd>M</kbd>),
+  `prefers-reduced-motion` honoured.
+- **In-app How-to** + the project [wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki).
 
 ## Quick start
 
 1. Open `sky_patch_interactive.html`.
 2. Drag the canvas to slew, wheel to zoom.
-3. Click two galaxies to set start and end.
-4. Top bar → **Sonification Settings** → enable a Phonetics mapping
-   (e.g. redshift → F1).
-5. Top bar → **🔊 Sound-check** → confirm master cap is **−12 dBFS**.
-6. Press **▶ Play route**.
+3. Top bar → **🔊 Sound-check** → confirm the master cap is **−12 dBFS**.
+4. **Sonification Settings → Semantics** → pick an input and an output
+   (e.g. *redshift z* → *Base frequency*) → **Apply & activate**. Now a
+   click on any galaxy plays its note.
+5. **Sonification Settings → Syntax** → *Set start* / *Set end* on two
+   galaxies → **Plan routes** → **♪ Notes** on → **Start** (or
+   <kbd>Space</kbd>).
 
 ## Repository layout
 
@@ -67,33 +82,16 @@ model as JSON.
 ├── README.md                    # this file
 ├── LICENSE                      # Baryon NC + Mandatory-Attribution license
 ├── CITATION.cff                 # machine-readable citation metadata
-└── wiki/                        # 13-page detailed documentation
-    ├── index.md                 # wiki index + glossary
-    ├── 01-quickstart.md
-    ├── 02-architecture.md
-    ├── 03-catalogue-schema.md
-    ├── 04-rendering-pipeline.md
-    ├── 05-audio-engine.md
-    ├── 06-sonification-mapping.md
-    ├── 07-linear-regression.md
-    ├── 08-route-engine.md
-    ├── 09-camera-controls.md
-    ├── 10-accessibility.md
-    ├── 11-troubleshooting.md
-    ├── 12-development.md
-    └── 13-citations.md
+└── tests/                       # end-to-end checks in headless Chromium
+    ├── baryon.test.cjs
+    └── package.json
 ```
 
 ## Documentation
 
-The full reference lives in [`wiki/`](wiki/index.md). Suggested reading
-order:
-
-1. [Quick start](wiki/01-quickstart.md)
-2. [Architecture](wiki/02-architecture.md)
-3. [Sonification mapping](wiki/06-sonification-mapping.md)
-4. [Linear regression](wiki/07-linear-regression.md)
-5. [Citations](wiki/13-citations.md)
+The full reference lives in the project's
+[GitHub Wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki); the in-app **❓ How to** panel
+covers every control.
 
 ## Reproducibility
 
@@ -101,65 +99,45 @@ Baryon is a **single self-contained HTML file** with no external
 runtime dependencies. The same file, opened on any modern browser,
 will:
 
-- Render the bundled field byte-identical (the sky-noise blender uses a
-  fixed seed).
+- Render the bundled field identically (the renderer is deterministic:
+  no random numbers are used).
 - Produce the same audio output for the same route + mapping + osc
   state, sample-for-sample within host floating-point determinism.
 - Solve the same ridge regression to the same coefficients (closed-form,
   no random init).
 
-Tests: `node lr_test.js` → 20/20 PASS.
+## Tests
 
-## Evaluation — linear regression module
+`tests/baryon.test.cjs` loads the real `sky_patch_interactive.html` in
+headless Chromium and checks, against the embedded catalogue:
 
-The ridge regression component (`solveRidge`, `normInput`, `predictLR`)
-is validated by a 10-test, 20-assertion suite in `lr_test.js`. All
-random inputs are drawn from a seeded Mulberry32 PRNG, giving
-deterministic, bit-reproducible results across machines.
+- single-input and multi-input mappings vary per galaxy and each Direct
+  pair depends only on its own input;
+- flux, RA and Dec inputs span their range instead of saturating;
+- pitch maps one octave per equal step, levels in dB; a ridge model
+  learns an exponential pitch law exactly, round-trips through save/load,
+  and version-1 model files still play as trained;
+- the galaxy timbre equals its u/z flux-density ratio and is brighter for
+  bluer galaxies;
+- planned routes stay attached to their galaxies through pans, pause when
+  out of view and come back;
+- <kbd>Space</kbd> plays/pauses, <kbd>M</kbd> mutes, the status strip
+  reads the real AudioContext;
+- the samples that reach the audio destination never exceed the cap
+  (−6, −12 and −20 dBFS, with full amplitude and +24 dB formant boosts);
+- `galaxy_catalog.csv`, short-key JSON, RA-wraparound and quoted CSV
+  files load and really replace the catalogue; files missing required
+  columns are rejected with a clear message.
 
-**Correctness.** On noiseless synthetic systems the solver recovers
-ground-truth coefficients to within `1e-9` absolute error (test 2), and
-its residuals are numerically zero on consistent systems (test 9).
-Agreement between `predictLR(W, x)` and the manual bias-augmented
-dot product is exact up to floating-point round-off (test 5).
-
-**Statistical consistency.** Under additive Gaussian noise
-(σ ≈ 0.02 on Y), coefficient recovery remains within ±0.02 of the
-generative truth at N = 200, K = 3 (test 3), which is consistent with
-the expected `O(σ / √N)` estimator variance of ordinary least squares.
-
-**Regularisation behaviour.** Setting `I'[0,0] = 0` leaves the bias
-term unpenalised; we verify λ-invariance of the intercept on a
-bias-only design (test 1). On an overparameterised design with a
-spurious covariate and Gaussian noise, |w_spurious| is **monotonically
-non-increasing** in λ across `{0, 1, 10}` (test 7), confirming the
-expected Tikhonov shrinkage direction.
-
-**Generality.** Multi-output support is exercised at M = 3 with
-distinct per-column targets (test 4), and a stress configuration
-(N = 300, K = 10, M = 5) runs to convergence with bounded residuals
-(test 10).
-
-**Robustness.** A rank-deficient design matrix triggers the
-Gauss–Jordan pivot guard and raises a deterministic error rather than
-returning a silently-wrong solution (test 8). The input normaliser is
-verified to clamp out-of-range values to `[0, 1]` and to agree with
-`predictLR` end-to-end on the raw → normalised → predict pipeline
-(test 6).
-
-**Summary.** The module behaves as a textbook Tikhonov-regularised
-least-squares estimator (Hoerl & Kennard, 1970): unbiased in the
-limit λ → 0 on well-conditioned problems, provably shrinking in λ,
-and safely divergent when the normal equations are singular. No test
-is flaky; the full suite terminates in <50 ms on a 2020-era CPU.
-All 20 assertions pass without exception handling at the harness
-level.
+```bash
+cd tests && npm install && npx playwright install chromium && npm test
+```
 
 ## Evaluation — HCI / usability layer
 
 Baryon's user interface is grounded in published HCI frameworks rather
 than ad-hoc preference. This evaluation is summarised here; the full
-audit lives in [`wiki/14-hci-evaluation.md`](wiki/14-hci-evaluation.md).
+audit lives in the project [wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki).
 **No existing feature was removed or hidden** during the usability pass
 — every change is additive.
 
@@ -229,9 +207,9 @@ If Baryon contributes to your research, teaching or art:
 
 A `CITATION.cff` is provided for automatic resolution. The underlying
 data and methods (SDSS DR8, MPA-JHU, Sérsic, Lupton-asinh, ridge
-regression, Dijkstra, ITU-R BS.1770-4) are cited in
-[`wiki/13-citations.md`](wiki/13-citations.md) and should be cited
-alongside the tool.
+regression, Dijkstra, Hogg 1999 cosmological distances) are listed in the in-app
+**❓ How to → Citations** section and should be cited alongside the
+tool.
 
 ## Contact
 

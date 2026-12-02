@@ -264,7 +264,8 @@ const TAP = () => {
   await page.evaluate(() => { localStorage.removeItem('baryon.teach.v1'); });
   await page.evaluate(() => { __sonifState().active = false; __sonifState().groups = [__sonifNewGroup()]; });
   if (!(await page.evaluate(() => __panelIsOpen('teach')))) await page.click('#mlTeach');
-  await page.click('#teachPanel .teach__lang button[data-lang="en"]');
+  const tLang = await page.evaluate(() => __teachState().lang);
+  check('helper starts in English, like the rest of the app', tLang === 'en', tLang);
   const t0 = await page.evaluate(() => __teachState());
   await page.click('#teachNext');
   const e1 = await page.textContent('#teachErr');

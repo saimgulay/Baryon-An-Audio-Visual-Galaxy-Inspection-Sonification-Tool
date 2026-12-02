@@ -6600,7 +6600,7 @@ layout(); dirty=true; display();
   //  State (survives closing the panel and reloading the page)
   // ---------------------------------------------------------------
   const st = {
-    lang: null, step: 1, input: null, output: null,
+    lang: null, langChosen: false, step: 1, input: null, output: null,
     examples: {},          // "input|output" → [{ name, raw, outVal }]
     galaxy: null,          // current example galaxy (record)
     sliderT: 0.5,
@@ -6614,17 +6614,16 @@ layout(); dirty=true; display();
   try{
     const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if(saved){
-      if(saved.lang === 'tr' || saved.lang === 'en') st.lang = saved.lang;
+      // Only a language the user explicitly picked is remembered.
+      if(saved.langChosen && (saved.lang === 'tr' || saved.lang === 'en')){ st.lang = saved.lang; st.langChosen = true; }
       if(INPUT_IDS.includes(saved.input))   st.input  = saved.input;
       if(OUTPUT_IDS.includes(saved.output)) st.output = saved.output;
       if(saved.examples && typeof saved.examples === 'object') st.examples = sanitizeExamples(saved.examples);
       if([1,2,3,4,5].includes(saved.step)) st.step = saved.step;
     }
   }catch(e){}
-  if(!st.lang){
-    const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
-    st.lang = langs.some(l => /^tr\b/i.test(l)) ? 'tr' : 'en';
-  }
+  // English by default, like the rest of the app; Türkçe is one click away.
+  if(!st.lang) st.lang = 'en';
   function sanitizeExamples(obj){
     const out = {};
     for(const k of Object.keys(obj)){
@@ -6638,7 +6637,7 @@ layout(); dirty=true; display();
   }
   function save(){
     try{
-      localStorage.setItem(LS_KEY, JSON.stringify({ lang:st.lang, step:st.step, input:st.input,
+      localStorage.setItem(LS_KEY, JSON.stringify({ lang:st.lang, langChosen:!!st.langChosen, step:st.step, input:st.input,
                                                     output:st.output, examples:st.examples }));
     }catch(e){}
   }
@@ -6904,7 +6903,6 @@ layout(); dirty=true; display();
     const Lx = L();
     panel.setAttribute('lang', st.lang);
     titleT.textContent = Lx.title;
-    if(openerLbl) openerLbl.textContent = Lx.opener;
     document.getElementById('teachX').setAttribute('aria-label', Lx.close);
     panel.querySelectorAll('.teach__lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
 
@@ -7125,7 +7123,7 @@ layout(); dirty=true; display();
 
   // Language switch
   panel.querySelectorAll('.teach__lang button').forEach(b => b.addEventListener('click', ()=>{
-    st.lang = b.dataset.lang; save(); render(false); b.focus();
+    st.lang = b.dataset.lang; st.langChosen = true; save(); render(false); b.focus();
   }));
   // Re-render when the panel opens (fresh galaxy list) and when it closes.
   new MutationObserver(()=>{

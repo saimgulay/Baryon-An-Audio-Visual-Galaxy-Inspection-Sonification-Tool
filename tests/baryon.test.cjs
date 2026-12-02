@@ -260,6 +260,56 @@ const TAP = () => {
   const capDefault = await page.evaluate(() => [__audioCapDefaultDb, document.getElementById('sndCap').value]);
   check('default cap is −12 dBFS in code and UI', capDefault[0] === -12 && capDefault[1] === '-12', capDefault);
 
+  console.log('11 · Teach the sound (guided linear regression)');
+  await page.evaluate(() => { localStorage.removeItem('baryon.teach.v1'); });
+  await page.evaluate(() => { __sonifState().active = false; __sonifState().groups = [__sonifNewGroup()]; });
+  if (!(await page.evaluate(() => __panelIsOpen('teach')))) await page.click('#mlTeach');
+  await page.click('#teachPanel .teach__lang button[data-lang="en"]');
+  const t0 = await page.evaluate(() => __teachState());
+  await page.click('#teachNext');
+  const e1 = await page.textContent('#teachErr');
+  check('step 1 asks for a choice in plain words', t0.step === 1 && /Choose one property/.test(e1), { t0, e1 });
+  await page.click('#teachPanel label.teach__choice >> nth=0');   // Distance
+  await page.click('#teachNext');
+  await page.click('#teachPanel label.teach__choice >> nth=0');   // Pitch
+  await page.click('#teachNext');
+  await page.click('#teachNext');
+  const eFew = await page.textContent('#teachErr');
+  check('learning needs at least two examples (clear message)', /at least 2 examples/.test(eFew), eFew);
+  // two examples of the SAME galaxy → asks for a different distance
+  const addBtn = '#teachPanel button:has-text("Add this example")';
+  await page.fill('#teachSlider', '0.2'); await page.click(addBtn);
+  await page.fill('#teachSlider', '0.9'); await page.click(addBtn);
+  const tEx = await page.evaluate(() => __teachState());
+  check('examples are recorded with galaxy value and sound', tEx.examples.length === 2 && tEx.examples[0].outVal < tEx.examples[1].outVal, tEx.examples);
+  await page.click('#teachNext');
+  const t4 = await page.evaluate(() => __teachState());
+  const rule = await page.textContent('#teachPanel .teach__result');
+  check('learns and says the rule in plain words', t4.step === 4 && /more distant the galaxy, the higher/.test(rule), { rule, t4 });
+  await page.click('#teachNext');
+  await page.click('#teachUse');
+  const use = await page.evaluate(() => {
+    const def = sonifInputDef('redshift');
+    const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
+    const near = sorted[Math.floor(sorted.length * 0.1)], far = sorted[Math.floor(sorted.length * 0.9)];
+    const S = __sonifState();
+    return { first: !!(S.groups[0] && S.groups[0].__teach), active: S.active,
+             nearF: __sonifCompute(near).freq, farF: __sonifCompute(far).freq, state: __teachState() };
+  });
+  check('“use it” makes clicked galaxies follow the taught rule', use.first && use.active && use.farF > use.nearF * 1.5, use);
+  await page.click('#teachUse');
+  const off = await page.evaluate(() => ({ teach: __sonifState().groups.some(g => g.__teach), using: __teachState().using }));
+  check('turning it off removes the taught rule', !off.teach && !off.using, off);
+  // Turkish text
+  await page.click('#teachPanel .teach__lang button[data-lang="tr"]');
+  const trRule = await page.textContent('#teachPanel');
+  check('Turkish interface', /Galaksi ne kadar uzak ise ses o kadar ince/.test(trRule), trRule.slice(0, 200));
+  // survives a reload
+  await page.reload(); await page.waitForTimeout(500);
+  const after = await page.evaluate(() => __teachState());
+  check('lesson survives a page reload', after.step === 5 && after.examples.length === 2 && after.lang === 'tr' && after.slope > 0.5, after);
+  await page.evaluate(() => localStorage.removeItem('baryon.teach.v1'));
+
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {
     const r = window.__loadCatalogueText('galaxy_catalog.csv', csv);

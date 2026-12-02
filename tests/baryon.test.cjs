@@ -46,7 +46,7 @@ const TAP = () => {
   const browser = await pw.chromium.launch(launch);
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => errors.push(e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 4).join(' | ')));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(TAP);
   await page.goto(PAGE);
@@ -260,56 +260,118 @@ const TAP = () => {
   const capDefault = await page.evaluate(() => [__audioCapDefaultDb, document.getElementById('sndCap').value]);
   check('default cap is −12 dBFS in code and UI', capDefault[0] === -12 && capDefault[1] === '-12', capDefault);
 
-  console.log('11 · Teach the sound (guided linear regression)');
-  await page.evaluate(() => { localStorage.removeItem('baryon.teach.v1'); });
-  await page.evaluate(() => { __sonifState().active = false; __sonifState().groups = [__sonifNewGroup()]; });
-  if (!(await page.evaluate(() => __panelIsOpen('teach')))) await page.click('#mlTeach');
-  const tLang = await page.evaluate(() => __teachState().lang);
-  check('helper starts in English, like the rest of the app', tLang === 'en', tLang);
-  const t0 = await page.evaluate(() => __teachState());
+  console.log('11 · Teach the sound — the whole regression model in plain language');
+  await page.evaluate(() => { localStorage.removeItem('baryon.teach.v2'); });
+  await page.reload(); await page.waitForTimeout(500);
+  await page.click('#mlTeach');
+  const tStart = await page.evaluate(() => __teachState());
+  check('teacher starts in English at step 1 with nothing chosen', tStart.lang === 'en' && tStart.step === 1 && tStart.inputs.length === 0, tStart);
   await page.click('#teachNext');
-  const e1 = await page.textContent('#teachErr');
-  check('step 1 asks for a choice in plain words', t0.step === 1 && /Choose one property/.test(e1), { t0, e1 });
-  await page.click('#teachPanel label.teach__choice >> nth=0');   // Distance
+  check('step 1 asks for a choice in plain words', /Choose at least one property/.test(await page.textContent('#teachErr')));
+  const nIn = await page.locator('#teachPanel input[type=checkbox]').count();
+  await page.click('#teachPanel input[data-id="redshift"]');
   await page.click('#teachNext');
-  await page.click('#teachPanel label.teach__choice >> nth=0');   // Pitch
+  const nOut = await page.locator('#teachPanel input[type=checkbox]').count();
+  check('every catalogue property (22) and every sound control (31) can be taught', nIn === 22 && nOut === 31, { nIn, nOut });
+  await page.click('#teachNext');
+  check('step 2 asks for a choice in plain words', /Choose at least one sound control/.test(await page.textContent('#teachErr')));
+  await page.click('#teachPanel input[data-id="freq"]');
   await page.click('#teachNext');
   await page.click('#teachNext');
-  const eFew = await page.textContent('#teachErr');
-  check('learning needs at least two examples (clear message)', /at least 2 examples/.test(eFew), eFew);
-  // two examples of the SAME galaxy → asks for a different distance
-  const addBtn = '#teachPanel button:has-text("Add this example")';
-  await page.fill('#teachSlider', '0.2'); await page.click(addBtn);
-  await page.fill('#teachSlider', '0.9'); await page.click(addBtn);
-  const tEx = await page.evaluate(() => __teachState());
-  check('examples are recorded with galaxy value and sound', tEx.examples.length === 2 && tEx.examples[0].outVal < tEx.examples[1].outVal, tEx.examples);
+  check('learning says how many examples are still needed', /Add 2 more examples/.test(await page.textContent('#teachErr')), await page.textContent('#teachErr'));
+  const setSlider = async (id, v) => page.fill('#teachSlider-' + id, String(+(+v).toFixed(2)));
+  // --- one property, one control: two examples ---
+  await setSlider('freq', 0.2); await page.click('#teachAdd');
+  await setSlider('freq', 0.9); await page.click('#teachAdd');
+  const tOne = await page.evaluate(() => {
+    const s = __teachState(); const d = sonifInputDef('redshift');
+    return { n: s.examples.length, t: s.examples.map(e => normaliseWithRange(e.in.redshift, INPUT_STATS.redshift)), f: s.examples.map(e => e.out.freq) };
+  });
+  check('offered galaxies contrast (near, then far) and examples are recorded', tOne.n === 2 && Math.abs(tOne.t[1] - tOne.t[0]) > 0.5 && tOne.f[0] < tOne.f[1], tOne);
   await page.click('#teachNext');
-  const t4 = await page.evaluate(() => __teachState());
-  const rule = await page.textContent('#teachPanel .teach__result');
-  check('learns and says the rule in plain words', t4.step === 4 && /more distant the galaxy, the higher/.test(rule), { rule, t4 });
+  const learned1 = await page.textContent('#teachPanel .teach__learned');
+  check('says the learned rule in plain words', /Distance: from near to far, it moves (strongly|clearly) toward “high”/.test(learned1), learned1);
+  // --- change an example, remove an example ---
+  await page.click('#teachBack');
+  await page.click('#teachPanel .teach__examples li >> nth=0 >> button:has-text("Change")');
+  await setSlider('freq', 0.5); await page.click('#teachSaveChange');
+  const changed = await page.evaluate(() => __sonifOutputToUnit(__teachState().examples[0].out.freq, 'freq'));
+  check('an example can be changed', Math.abs(changed - 0.5) < 0.011, changed);
+  await page.click('#teachPanel .teach__examples li >> nth=1 >> button:has-text("Remove")');
+  check('an example can be removed', (await page.evaluate(() => __teachState().examples.length)) === 1);
+  // --- several properties, several controls ---
+  await page.click('#teachStartOver');
+  check('Start over can be undone', (await page.locator('#teachUndo').count()) === 1);
+  await page.click('#teachUndo');
+  check('Undo brings the lesson back', (await page.evaluate(() => __teachState().examples.length)) === 1);
+  await page.click('#teachStartOver');
+  for (const id of ['redshift', 'gr']) await page.click(`#teachPanel input[data-id="${id}"]`);
+  await page.click('#teachPanel details.teach__more summary');
+  await page.click('#teachPanel input[data-id="sersic"]');
   await page.click('#teachNext');
+  for (const id of ['freq', 'amp']) await page.click(`#teachPanel input[data-id="${id}"]`);
+  await page.click('#teachPanel details.teach__more summary');
+  await page.click('#teachPanel input[data-id="envR"]');
+  await page.click('#teachNext');
+  check('needs K+1 examples and says why', /You chose 3 properties, so at least 4 examples are needed/.test(await page.textContent('#teachCount')), await page.textContent('#teachCount'));
+  for (let i = 0; i < 6; i++) {
+    const v = await page.evaluate(() => { const s = __teachState(); const g = ALL_RECS.find(r => r.sdss_name === s.galaxy);
+      return { z: inputUnit(sonifInputDef('redshift'), g), c: inputUnit(sonifInputDef('gr'), g) }; });
+    await setSlider('freq', v.z); await setSlider('amp', 1 - v.c); await setSlider('envR', 0.1);
+    await page.click('#teachAdd');
+  }
+  await page.click('#teachNext');
+  const multi = await page.evaluate(() => __teachState());
+  const Wm = multi.weights;   // rows: bias, redshift, gr, sersic; cols: freq, amp, envR
+  check('multi-property model recovers which property drives which control',
+    multi.step === 4 && Wm[1][0] > 0.8 && Wm[2][1] < -0.8 && Math.abs(Wm[2][0]) < 0.15 && Math.abs(Wm[1][1]) < 0.15 && Math.abs(Wm[3][0]) < 0.15 && Math.abs(Wm[1][2]) < 0.05, Wm);
+  const cards = await page.locator('#teachPanel .teach__learned').allTextContents();
+  check('explains every control: who moves it, which way, how strongly',
+    cards.length === 3 && /Distance: from near to far, it moves strongly toward “high”/.test(cards[0]) && /Shape: hardly changes it/.test(cards[0]) &&
+    /Colour: from blue to red, it moves strongly toward “quiet”/.test(cards[1]) && /about the same setting/.test(cards[2]), cards);
+  // --- listen / try / use ---
+  await page.click('#teachNext');
+  const tryTxt = await page.textContent('#teachTryOuts');
+  check('“Try any galaxy” says what the model chooses for it', /Pitch:/.test(tryTxt) && /Loudness:/.test(tryTxt) && /Ringing out:/.test(tryTxt), tryTxt);
   await page.click('#teachUse');
   const use = await page.evaluate(() => {
-    const def = sonifInputDef('redshift');
     const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
     const near = sorted[Math.floor(sorted.length * 0.1)], far = sorted[Math.floor(sorted.length * 0.9)];
     const S = __sonifState();
-    return { first: !!(S.groups[0] && S.groups[0].__teach), active: S.active,
-             nearF: __sonifCompute(near).freq, farF: __sonifCompute(far).freq, state: __teachState() };
+    return { first: !!(S.groups[0] && S.groups[0].__teach), active: S.active, using: __teachState().using,
+             nearF: __sonifCompute(near).freq, farF: __sonifCompute(far).freq, keys: Object.keys(__sonifCompute(near)).sort() };
   });
-  check('“use it” makes clicked galaxies follow the taught rule', use.first && use.active && use.farF > use.nearF * 1.5, use);
+  check('“use it” makes clicked galaxies follow the taught model', use.first && use.active && use.using && use.farF > use.nearF * 2 && use.keys.join() === 'amp,envR,freq', use);
+  // --- lesson file round trip (same format as Semantics → Linear Regression) ---
+  const file = await page.evaluate(() => JSON.parse(JSON.stringify(__lrSerialize(__sonifState().groups[0]))));
   await page.click('#teachUse');
-  const off = await page.evaluate(() => ({ teach: __sonifState().groups.some(g => g.__teach), using: __teachState().using }));
-  check('turning it off removes the taught rule', !off.teach && !off.using, off);
-  // Turkish text
+  check('turning it off removes the taught model', await page.evaluate(() => !__sonifState().groups.some(g => g.__teach) && !__teachState().using));
+  await page.click('#teachStartOver');
+  await page.evaluate((f) => __teachOpenLesson(f), file);
+  const reopened = await page.evaluate(() => __teachState());
+  check('a saved lesson re-opens with its examples and rule',
+    file.version === 2 && reopened.step === 4 && reopened.examples.length === 6 && reopened.inputs.join() === 'redshift,gr,sersic' &&
+    Math.abs(reopened.weights[1][0] - Wm[1][0]) < 1e-9 && typeof reopened.examples[0].name === 'string', { reopened: reopened.weights, v: file.version });
+  // --- the expert card in Semantics is bound to the same teacher ---
+  const bound = await page.evaluate(() => {
+    const S = __sonifState(); const g = __sonifNewGroup(); g.mode = 'lr'; S.groups.push(g);
+    __teachOpen(g); const a = __teachState();
+    return { own: a.own, step: a.step, banner: document.querySelector('#teachPanel .teach__bound').textContent };
+  });
+  check('a Semantics regression group can be taught with the same steps', bound.own === false && bound.step === 1 && /You are teaching Group \d/.test(bound.banner), bound);
+  await page.click('#teachPanel .teach__bound button');
+  check('…and the teacher returns to the user’s own lesson', await page.evaluate(() => __teachState().own && __teachState().examples.length === 6));
+  const front = await page.evaluate(() => __teachDescribe(__sonifState().groups.find(g => !g.__teach && g.mode === 'lr')).length);
+  const desc = await page.evaluate(() => { const S = __sonifState(); return __teachDescribe(S.groups.find(g => g.__teach) || null); });
+  check('untrained group has no claims; summary API is safe', front === 0 && Array.isArray(desc));
+  // --- Turkish on request, and the lesson survives a reload ---
   await page.click('#teachPanel .teach__lang button[data-lang="tr"]');
-  const trRule = await page.textContent('#teachPanel');
-  check('Turkish interface', /Galaksi ne kadar uzak ise ses o kadar ince/.test(trRule), trRule.slice(0, 200));
-  // survives a reload
+  const trTxt = await page.textContent('#teachPanel');
+  check('Turkish interface when chosen', /Uzaklık: yakın → uzak gittikçe güçlü biçimde “ince” yönüne kayar/.test(trTxt), trTxt.slice(0, 300));
   await page.reload(); await page.waitForTimeout(500);
   const after = await page.evaluate(() => __teachState());
-  check('lesson survives a page reload', after.step === 5 && after.examples.length === 2 && after.lang === 'tr' && after.slope > 0.5, after);
-  await page.evaluate(() => localStorage.removeItem('baryon.teach.v1'));
+  check('lesson survives a page reload', after.step === 4 && after.examples.length === 6 && after.lang === 'tr' && after.trained && after.weights[1][0] > 0.8, after);
+  await page.evaluate(() => localStorage.removeItem('baryon.teach.v2'));
 
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {

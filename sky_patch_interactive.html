@@ -1782,6 +1782,13 @@ canvas#c{ display:block; cursor:grab; }
           their long names). Rows with non-numeric required values are
           skipped and counted. After loading, the view moves to the new
           catalogue automatically.<br>
+          <b>"Every galaxy sounds the same."</b> Properties are scaled over
+          the whole catalogue. The default view is a galaxy cluster, where
+          most galaxies share nearly the same distance, so a distance →
+          pitch rule gives nearly one note there. Zoom out (⤢ fits the whole
+          catalogue) or drive the sound from a property that varies in view
+          (brightness, colour, size). <i>Teach the sound</i> warns about
+          this and offers the wider view.<br>
           <b>"Train fails: singular system."</b> You have fewer rows
           than K+1, or your inputs are linearly dependent. Add diverse
           rows or raise ridge λ.<br>
@@ -6725,6 +6732,8 @@ layout(); dirty=true; display();
       bound:(n)=>`You are teaching Group ${n} of Data → sound mapping.`, ownLesson:'Go back to my own lesson',
       saveFile:'Save this lesson to a file', openFile:'Open a saved lesson', saved:'Lesson saved to your downloads.',
       opened:(k,m,n)=>`Lesson opened: ${k} propert${k===1?'y':'ies'}, ${m} sound control${m===1?'':'s'}, ${n} example${n===1?'':'s'}.`,
+      alike:(props)=>`In the part of the sky you are looking at, most galaxies have nearly the same ${props}, so they will sound much alike here. The whole catalogue has far more variety.`,
+      showAll:'Show the whole catalogue',
       advanced:'Advanced: the numbers behind it',
       advIntro:'The rule is a ridge linear regression. Each property is scaled from 0 to 1 over the catalogue, each sound control from 0 to 1 on its hearing scale (octaves for pitch, decibels for loudness), and one straight-line rule per sound control is fitted to your examples.',
       smoothing:'Smoothing (ridge λ)', smoothingHelp:'0 follows the examples exactly; larger values give a steadier, flatter rule. Standard: 0.001.',
@@ -6797,6 +6806,8 @@ layout(); dirty=true; display();
       bound:(n)=>`Veri → ses eşlemesindeki ${n}. grubu öğretiyorsunuz.`, ownLesson:'Kendi dersime dön',
       saveFile:'Bu dersi dosyaya kaydet', openFile:'Kayıtlı bir dersi aç', saved:'Ders indirilenler klasörüne kaydedildi.',
       opened:(k,m,n)=>`Ders açıldı: ${k} özellik, ${m} ses ayarı, ${n} örnek.`,
+      alike:(props)=>`Baktığınız gökyüzü parçasındaki galaksilerin çoğunda ${props} hemen hemen aynı; bu yüzden burada birbirine çok benzer duyulurlar. Kataloğun tamamında çok daha fazla çeşitlilik var.`,
+      showAll:'Kataloğun tamamını göster',
       advanced:'Gelişmiş: işin arkasındaki sayılar',
       advIntro:'Kural bir ridge doğrusal regresyondur. Her özellik katalog üzerinde 0–1 arasına, her ses ayarı kendi duyma ölçeğinde 0–1 arasına ölçeklenir (perde için oktav, ses yüksekliği için desibel) ve her ses ayarı için örneklerinize bir doğru uydurulur.',
       smoothing:'Yumuşatma (ridge λ)', smoothingHelp:'0 örnekleri birebir izler; büyük değerler daha dengeli, daha düz bir kural verir. Standart: 0,001.',
@@ -6966,6 +6977,31 @@ layout(); dirty=true; display();
       w += ' — ' + L().lightYears(mly.toLocaleString(st.lang === 'tr' ? 'tr-TR' : 'en-GB'));
     }
     return { label:d.label, word:w, lo:d.lo, hi:d.hi };
+  }
+
+  // ---------------------------------------------------------------
+  //  Variety check. Properties are scaled over the WHOLE catalogue, so a
+  //  small field can hold galaxies that are all alike in one property
+  //  (the default view is a galaxy cluster: 80 % of its galaxies lie
+  //  within 5 % of the same distance). The rule is then right but every
+  //  note sounds the same — say so, and offer the wider view.
+  // ---------------------------------------------------------------
+  function narrowProps(ids){
+    const out = [];
+    for(const id of ids){
+      const t = cat.map(g => inUnit(id, g)).filter(isFinite).sort((a,b)=>a-b);
+      if(t.length < 5) continue;
+      const q = p => t[Math.floor(p * (t.length - 1))];
+      if(q(0.9) - q(0.1) < 0.2) out.push(id);
+    }
+    return out;
+  }
+  function varietyNotice(ids){
+    const narrow = narrowProps(ids);
+    if(!narrow.length || datasetFitSize() <= (RA_HI - RA_LO) + 1e-6) return null;
+    const names = narrow.map(id => '“' + inT(id).label + '”').join(', ');
+    return el('div', { class:'teach__bound', id:'teachAlike', role:'note' }, el('span', { text: L().alike(names) }),
+      btn(L().showAll, ()=>{ document.getElementById('camFit').click(); st.galaxy = null; st.tryGalaxy = null; render(false); }, { cls:'btn--sm', icon:'fit', id:'teachShowAll' }));
   }
 
   // ---------------------------------------------------------------
@@ -7318,6 +7354,8 @@ layout(); dirty=true; display();
     const Lx = L();
     q.textContent = Lx.q3;
     sec.append(el('p', { class:'teach__p', text: Lx.p3 }));
+    const alike3 = varietyNotice(G.inputs);
+    if(alike3) sec.append(alike3);
     ensureSliders();
     const editing = st.editIdx >= 0 && rows()[st.editIdx];
     if(!editing){
@@ -7489,6 +7527,10 @@ layout(); dirty=true; display();
     const Lx = L();
     if(!ensureLearned()) return renderExamples(sec, q);
     q.textContent = Lx.q5;
+    // only properties that actually move a sound control matter here
+    const drivers = G.lr.inputIds.filter((id, i)=> G.lr.outputIds.some((_, m)=> strengthIdx(weight(G, i, m)) >= 0));
+    const alike5 = varietyNotice(drivers);
+    if(alike5) sec.append(alike5);
     sec.append(el('div', { class:'teach__row' }, tourButton(false)));
 
     // try any galaxy
@@ -7509,8 +7551,13 @@ layout(); dirty=true; display();
       const row = el('div', { class:'teach__row' });
       row.append(btn(Lx.listen, ()=>{ showInSky(g); play(g, modelOuts(g)); }, { icon:'play', id:'teachTryListen' }));
       row.append(btn(Lx.anotherGalaxy, ()=>{
+        // the galaxy in view whose predicted sound differs most from this one
         const pool = cat.filter(x => usable(x) && x !== st.tryGalaxy);
-        if(pool.length){ st.tryGalaxy = pool[Math.floor(Math.random() * pool.length)]; showInSky(st.tryGalaxy); }
+        const vec = (x)=>{ const o = modelOuts(x); return G.lr.outputIds.map(id => toUnit(id, o[id])); };
+        const cur = vec(st.tryGalaxy);
+        let best = null, bd = -1;
+        for(const x of pool){ const v = vec(x); let d = 0; for(let k=0;k<v.length;k++){ const e = (v[k]-cur[k]) || 0; d += e*e; } d += Math.random()*1e-4; if(d > bd){ bd = d; best = x; } }
+        if(best){ st.tryGalaxy = best; showInSky(best); }
         render(false, 'try');
       }, { cls:'btn--sm', icon:'refresh', id:'teachTryAnother' }));
       row.append(st.picking ? btn(Lx.cancelPick, ()=>{ stopPick(); render(false); }, { cls:'btn--sm', icon:'x', pressed:'true' })

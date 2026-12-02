@@ -280,6 +280,12 @@ const TAP = () => {
   await page.click('#teachNext');
   check('learning says how many examples are still needed', /Add 2 more examples/.test(await page.textContent('#teachErr')), await page.textContent('#teachErr'));
   const setSlider = async (id, v) => page.fill('#teachSlider-' + id, String(+(+v).toFixed(2)));
+  // The default view is a galaxy cluster: distances are nearly all alike there.
+  const alike = await page.textContent('#teachAlike');
+  check('warns when galaxies in view would all sound alike', /nearly the same “Distance”/.test(alike), alike);
+  await page.click('#teachShowAll');
+  const wide = await page.evaluate(() => ({ n: cat.length, notice: !!document.getElementById('teachAlike') }));
+  check('…and one click shows the whole catalogue', wide.n > 5000 && !wide.notice, wide);
   // --- one property, one control: two examples ---
   await setSlider('freq', 0.2); await page.click('#teachAdd');
   await setSlider('freq', 0.9); await page.click('#teachAdd');

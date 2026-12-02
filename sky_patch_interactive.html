@@ -579,8 +579,9 @@ canvas#c{ display:block; cursor:grab; }
   border-radius:var(--radius-sm); padding:var(--space-2); white-space:pre-wrap; line-height:var(--lh-body); }
 .lr-metrics.ok{ border-left-color:var(--text-success); }
 .lr-metrics.err{ border-left-color:var(--text-danger); }
-.lr-front{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); }
-.lr-front__text{ flex:1 1 16rem; margin:0; line-height:var(--lh-body); }
+.lr-front{ display:flex; flex-direction:column; gap:var(--space-3); font-size:var(--fs-title); }
+.lr-front h4, .lr-front h5{ margin:var(--space-2) 0 0; }
+.lr-front h4.teach__q{ padding-top:var(--space-3); border-top:1px solid var(--border-subtle); }
 .lr-adv{ display:flex; flex-direction:column; gap:var(--space-2); }
 .lr-adv > summary{ cursor:pointer; min-height:var(--target-min); font-size:var(--fs-caption); color:var(--text-secondary); font-weight:var(--fw-medium); }
 .lr-adv[open] > summary{ margin-bottom:var(--space-2); }
@@ -589,14 +590,13 @@ canvas#c{ display:block; cursor:grab; }
 .lr-wrap button.warn{ color:var(--text-danger); }
 
 /* =====================================================================
-   TEACH THE SOUND — a guided, plain-language wizard on top of the
-   linear-regression engine (Ch. 33 one-thing-per-page, Ch. 25 COGA:
-   literal short sentences, large targets, no jargon; Ch. 4 staged
-   disclosure; Ch. 21 errors say what is wrong and how to fix it).
-   Larger type and 48 px targets: the audience includes first-time,
-   older and non-technical users.
+   LINEAR REGRESSION TAUGHT BY EXAMPLE — the body of a group's Linear
+   Regression mode in Data → sound mapping (Ch. 25 COGA: literal short
+   sentences, large targets, no jargon; Ch. 4 staged disclosure; Ch. 21
+   errors say what is wrong and how to fix it). Larger type and 48 px
+   targets: the audience includes first-time, older and non-technical
+   users.
    ===================================================================== */
-.panel--teach{ width:min(36rem, calc(100vw - 2 * var(--space-3))); font-size:var(--fs-title); }
 .teach__lang{ display:inline-flex; gap:2px; }
 .teach__lang button{ min-height:var(--control-h-sm); font-size:var(--fs-caption); padding:0 var(--space-2); }
 .teach__progress{ font-size:var(--fs-body); color:var(--text-secondary); margin:0; }
@@ -660,8 +660,7 @@ canvas#c{ display:block; cursor:grab; }
 .teach__foot{ justify-content:space-between; }
 .teach__picking{ outline:3px solid var(--accent); outline-offset:-3px; }
 
-/* --- Teach the sound: full model (many properties, many sound controls) --- */
-.panel--teach{ width:min(40rem, calc(100vw - 2 * var(--space-3))); }
+/* --- Linear Regression taught by example: many inputs, many outputs --- */
 .teach__choice input[type=checkbox]{ width:22px; height:22px; margin:0; accent-color:var(--accent); }
 .teach__more{ border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:0 var(--space-3); }
 .teach__more > summary{ cursor:pointer; min-height:48px; display:flex; align-items:center; gap:var(--space-2);
@@ -842,7 +841,6 @@ canvas#c{ display:block; cursor:grab; }
     </div>
 
     <div class="appbar__group" role="group" aria-label="Sound">
-      <button type="button" id="mlTeach"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="mlTeachLbl">Teach the sound</span></button>
       <div class="disclosure" id="musicWrap">
         <button type="button" id="musicBtn" aria-expanded="false" aria-controls="musicMenu">
           <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
@@ -1126,23 +1124,6 @@ canvas#c{ display:block; cursor:grab; }
       <!-- ======================================================== -->
       <!-- Sound-check — interactive listening calibration           -->
       <!-- ======================================================== -->
-      <!-- ======================================================== -->
-      <!-- Teach the sound — guided linear regression (contents built
-           by the teach module so both languages share one structure) -->
-      <!-- ======================================================== -->
-      <section id="teachPanel" class="panel panel--teach teach" role="dialog" aria-modal="false" aria-labelledby="teachTitle">
-        <div class="panel__head">
-          <h2 id="teachTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="teachTitleText">Teach the sound</span></h2>
-          <div class="teach__lang" role="group" aria-label="Language / Dil">
-            <button type="button" class="btn--sm" data-lang="tr" lang="tr" aria-pressed="false">Türkçe</button>
-            <button type="button" class="btn--sm" data-lang="en" lang="en" aria-pressed="false">English</button>
-          </div>
-          <button type="button" class="btn--ghost icon-btn" id="teachX" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="panel__body" id="teachBody"></div>
-        <div class="panel__foot teach__foot" id="teachFoot"></div>
-      </section>
-
       <section id="soundPanel" class="panel ss-panel" role="dialog" aria-modal="false" aria-labelledby="soundTitle">
         <div class="panel__head">
           <h2 id="soundTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg>Sound-check</h2>
@@ -1381,7 +1362,6 @@ canvas#c{ display:block; cursor:grab; }
           <button type="button" data-jump="hp-click">Click-to-sonify</button>
           <button type="button" data-jump="hp-syn">Route planner</button>
           <button type="button" data-jump="hp-sem">Data → sound mapping</button>
-          <button type="button" data-jump="hp-teach">Teach the sound</button>
           <button type="button" data-jump="hp-lr">Linear Regression</button>
           <button type="button" data-jump="hp-a11y">Display &amp; access</button>
           <button type="button" data-jump="hp-trouble">Troubleshooting</button>
@@ -1676,80 +1656,46 @@ canvas#c{ display:block; cursor:grab; }
         </div>
         </section>
 
-        <section class="help-section" id="hp-teach" tabindex="-1">
-        <h3>8b · Teach the sound — Linear Regression in plain language</h3>
-        <div class="hint">
-          The <b>Teach the sound</b> button (top left) is the easy way to
-          build, understand and hear a Linear Regression model. It is the
-          whole model, not a reduced one: every galaxy property and every
-          sound control can be taught, as many as you like, in English or
-          Turkish, without typing a number.
-        </div>
-        <div class="card">
-          <b>1. Properties.</b> Tick what the computer should pay attention
-          to: distance, brightness, colour, size — and, under <i>More
-          properties</i>, every other catalogue value (brightness in each
-          kind of light, magnitudes, other colours, shape, position).<br>
-          <b>2. Sound controls.</b> Tick what may change: pitch, loudness —
-          and, under <i>More sound controls</i>, the shape of each note,
-          the three tone colours and the sixteen overtones.<br>
-          <b>3. Examples.</b> A galaxy is shown with its properties in words.
-          Set a slider for each sound control, press <i>Listen</i>, then
-          <i>Add this example</i>. The next galaxy offered is the one that
-          differs most from your examples so far; you can also pick one in
-          the sky. Examples can be listened to, changed and removed. The
-          panel says how many are needed (one more than the number of
-          properties).<br>
-          <b>4. What it learned.</b> For every sound control: which property
-          moves it, which way and how strongly, as a sentence and a bar, and
-          how well the rule fits your examples.<br>
-          <b>5. Listen and use.</b> Play five galaxies across the range, try
-          any galaxy and read what the model chooses for it, switch on
-          <i>Use it when I click a galaxy</i>, save the lesson to a file or
-          open a saved one. <i>Advanced</i> shows the weights, R², the
-          example table and the smoothing (ridge λ).<br>
-          The lesson is kept when you close the panel or reload the page;
-          <i>Start over</i> can be undone. A Linear Regression group in
-          Data → sound mapping has a <i>Teach it step by step</i> button
-          that opens the same steps for that group, and lesson files are
-          the same <code>.lr.json</code> files that group saves and loads.
-        </div>
-        </section>
-
         <section class="help-section" id="hp-lr" tabindex="-1">
-        <h3>9 · Linear Regression — supervised mapping</h3>
+        <h3>9 · Linear Regression — teach the mapping by example</h3>
         <div class="hint">
-          Inside Semantics, switch a group to <b>LR</b> mode. The solver
-          fits <code>W = (XᵀX + λI)⁻¹ XᵀY</code> in closed form.
-          Inputs are normalised to [0,1] with the active dataset's ranges;
-          outputs are learned in their perceptual scale (log-frequency,
-          dB level, linear otherwise), mapped back to native units and
-          clamped to range. Models saved by earlier versions (v1) still
-          load and play exactly as they were trained.
+          In <b>Data → sound mapping</b>, set a group to <b>Linear
+          Regression</b>. Instead of wiring inputs to outputs yourself, you
+          show the group a few galaxies and how each should sound; it works
+          out the rule, tells you what it learned and plays it. No numbers
+          have to be typed.
         </div>
         <div class="card">
-          <b>Step 1.</b> Select input chips and output chips (the
-          training table updates live).<br>
-          <b>Step 2.</b> Click <b>+ Add row</b> to create an empty row.
-          You can either type values directly, or use the two helper
-          buttons:<br>
-          &nbsp;&nbsp;<b>⤓ Fill inputs from galaxy</b> — type a galaxy
-          id (the "id N" shown in the inspector: its index in the active
-          dataset, 0…N−1) and click; the LAST row's input cells are filled
-          with that galaxy's catalogue values.<br>
-          &nbsp;&nbsp;<b>⤓ Fill outputs from osc</b> — fills the LAST
-          row's output cells from the current Phonetics settings
-          (sliders + harmonics).<br>
-          <b>Step 3.</b> Set ridge λ (default 1e-3 is safe). Click
-          <b>Train</b>. You'll see per-output R² and MSE.<br>
-          <b>Step 4.</b> Save the model to <code>.json</code> for later
-          use; the saved file includes weights, input/output ranges,
-          and a stale-model schema so loading checks your selection.
+          <b>Choose.</b> In the group's two boxes pick the Inputs (what the
+          model looks at) and the Outputs (what it may change) — any number
+          of each. Hover a chip to read what it means in plain words.<br>
+          <b>1 · Examples.</b> A galaxy is shown with its chosen inputs in
+          words (e.g. “Distance: very far”). Set one slider per chosen
+          output, press <i>Listen</i>, then <i>Add this example</i>. The
+          next galaxy offered is the one that differs most from your
+          examples; you can also pick one in the sky. Examples can be
+          listened to, changed and removed. One more example than the
+          number of inputs is needed, and the card says so.<br>
+          <b>2 · Learn.</b> Fits the model to your examples.<br>
+          <b>3 · What it learned.</b> For every output: which input moves it,
+          which way and how strongly, as a sentence and a bar, and how well
+          the rule fits your examples.<br>
+          <b>4 · Listen.</b> Play five galaxies across the range, try any
+          galaxy and read what the model chooses for it, press <i>Apply
+          &amp; activate</i> to hear it on every click and route, save the
+          model to a file or open a saved one.
         </div>
         <div class="hint">
-          Need at least <i>K+1</i> rows for K inputs (otherwise
-          <code>XᵀX</code> is singular). If the solver throws
-          "singular system", either add more diverse rows or raise λ.
+          <b>Advanced</b> (inside the same group) keeps the full technical
+          view: the example table in catalogue and oscillator units, ridge λ,
+          <code>W = (XᵀX + λI)⁻¹ XᵀY</code>, R² / MSE, “fill from galaxy id”
+          and “fill from osc”. Both views edit the same examples. Inputs are
+          normalised to [0,1] with the active dataset's ranges; outputs are
+          learned on their perceptual scale (log-frequency, dB level, linear
+          otherwise) and clamped to range. Model files from earlier versions
+          (v1) still load and play as trained. Fewer than K+1 examples for K
+          inputs cannot be fitted; if the solver reports a singular system,
+          add more varied examples or raise λ.
         </div>
         </section>
 
@@ -1787,7 +1733,7 @@ canvas#c{ display:block; cursor:grab; }
           most galaxies share nearly the same distance, so a distance →
           pitch rule gives nearly one note there. Zoom out (⤢ fits the whole
           catalogue) or drive the sound from a property that varies in view
-          (brightness, colour, size). <i>Teach the sound</i> warns about
+          (brightness, colour, size). A Linear Regression group warns about
           this and offers the wider view.<br>
           <b>"Train fails: singular system."</b> You have fewer rows
           than K+1, or your inputs are linearly dependent. Add diverse
@@ -2936,7 +2882,7 @@ canvas.addEventListener('auxclick',(ev)=>{
 
 canvas.addEventListener('click',(ev)=>{
   if(!hovered) return;
-  // "Teach the sound" helper waiting for the user to pick a galaxy.
+  // A Linear Regression group waiting for the user to pick an example galaxy.
   if(window.__teachPick && window.__teachPick(hovered)) return;
   if(routeArm === 'start'){ setRouteEndpoint('start', hovered); return; }
   if(routeArm === 'end')  { setRouteEndpoint('end',   hovered); return; }
@@ -3814,7 +3760,7 @@ layout(); dirty=true; display();
   // If a 16-element `harmArray` is supplied it overrides the slider harmonics,
   // letting each visited galaxy stamp its own spectrum onto the oscillator.
   //  forcedOuts (optional): an output dictionary that replaces the
-  //  sonification map for this one note — used by the "Teach the sound"
+  //  sonification map for this one note — used by the Linear Regression
   //  helper to preview a setting or a learned model before it is active.
   function playNote(galaxy, label, maxDur, forcedOuts){
     ensureAudio();
@@ -4803,23 +4749,16 @@ layout(); dirty=true; display();
     lrAdv.open = !!grp.__advOpen;
     lrAdv.addEventListener('toggle', ()=>{ grp.__advOpen = lrAdv.open; });
     const lrAdvSum = document.createElement('summary');
-    lrAdvSum.textContent = 'Advanced: numbers, formula and example table';
+    lrAdvSum.textContent = 'Advanced: example table in numbers, ridge λ, formula, metrics';
     lrAdv.append(lrAdvSum);
     while(lrWrap.firstChild) lrAdv.append(lrWrap.firstChild);
     lrWrap.append(lrFront, lrAdv);
     function renderLRFront(){
-      lrFront.textContent = '';
-      const lines = (grp.lr.trained && window.__teachDescribe) ? window.__teachDescribe(grp) : [];
-      const p = document.createElement('p');
-      p.className = 'lr-front__text';
-      p.textContent = lines.length
-        ? 'What this model does: ' + lines.join(' ')
-        : 'This group learns from your examples: you show it a few galaxies and how each should sound, and it works out the rule.';
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn--primary lr-teach';
-      b.textContent = grp.lr.trained ? 'Change it step by step' : 'Teach it step by step';
-      b.addEventListener('click', ()=>{ if(window.__teachOpen) window.__teachOpen(grp); });
-      lrFront.append(p, b);
+      if(!window.__lrEasy) return;
+      window.__lrEasy.render(lrFront, grp, {
+        refresh: renderLR, updateStatus, outputDefs: SONIF_OUTPUTS,
+        saveModel: ()=> lrSaveBt.click(), loadModel: ()=> lrLoadBtn.click()
+      });
     }
     // Last status message (ok/err) of an LR action; kept across redraws.
     let lrNote = null;
@@ -4851,10 +4790,14 @@ layout(); dirty=true; display();
     function renderChips(registry, container, arr, titleOf){
       container.innerHTML = '';
       registry.forEach(def=>{
-        const c = document.createElement('span');
-        c.className = 'chip' + (arr.includes(def.id) ? ' sel' : '');
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'chip';
+        c.setAttribute('aria-pressed', String(arr.includes(def.id)));
         c.textContent = def.label;
-        c.title = titleOf(def);
+        const plain = window.__lrEasy
+          ? (registry === SONIF_INPUTS ? window.__lrEasy.describeInput(def.id) : window.__lrEasy.describeOutput(def.id)) + '\n' : '';
+        c.title = plain + titleOf(def);
         c.addEventListener('click', ()=>{
           const i = arr.indexOf(def.id);
           if(i >= 0) arr.splice(i,1); else arr.push(def.id);
@@ -5070,6 +5013,7 @@ layout(); dirty=true; display();
     lrTrainBt.addEventListener('click', ()=>{
       try {
         trainLR(grp);
+        if(grp.__easy) grp.__easy.trainedSig = '';   // the example view adopts this training
         lrNote = null;
         renderLR();
         updateStatus();
@@ -5098,6 +5042,7 @@ layout(); dirty=true; display();
         try {
           const p = JSON.parse(rdr.result);
           const { K, M, version } = loadLR(grp, p);
+          if(grp.__easy){ grp.__easy.trainedSig = ''; grp.__easy.editIdx = -1; }
           applyMode();
           lrNote = { text:`loaded "${grp.lr.name}" (v${version}) · ${K} inputs → ${M} outputs (saved ${p.savedAt || '—'})`, ok:true };
           redraw();
@@ -5202,7 +5147,7 @@ layout(); dirty=true; display();
     sStatus.textContent = 'active · ' + parts.join(' | ');
     sStatus.style.color = 'var(--text-success)';
   }
-  // Other modules (e.g. "Teach the sound") change groups programmatically.
+  // Other modules change groups programmatically.
   window.__sonifRefresh = ()=>{ if(sPanel.classList.contains('open')) renderAll(); else updateStatus(); };
   sBtn.addEventListener('click', ()=>{
     const open = !sPanel.classList.contains('open');
@@ -5293,8 +5238,7 @@ layout(); dirty=true; display();
     data : { el:dataPanel,  opener:dat },
     a11y : { el:a11yPanel,  opener:a11y },
     help : { el:helpPanel,  opener:help },
-    eq   : { el:eqPanelG,   opener:eqBtnG },
-    teach: { el:document.getElementById('teachPanel'), opener:document.getElementById('mlTeach') }
+    eq   : { el:eqPanelG,   opener:eqBtnG }
   };
   for(const k in PANELS){
     const p = PANELS[k];
@@ -5332,8 +5276,6 @@ layout(); dirty=true; display();
   window.__panelOpen  = openPanel;
   window.__panelClose = closePanel;
   window.__panelIsOpen = isOpen;
-  document.getElementById('mlTeach').addEventListener('click', ()=> togglePanel('teach', document.getElementById('mlTeach')));
-  document.getElementById('teachX').addEventListener('click', ()=> closePanel('teach'));
 
   // Any way a panel closes (its own Close button, ×, Escape, another panel
   // opening) runs through this observer: sync aria-expanded and focus.
@@ -6528,365 +6470,98 @@ layout(); dirty=true; display();
 </script>
 <script>
 /* =====================================================================
-   TEACH THE SOUND — the plain-language face of Linear Regression.
+   LINEAR REGRESSION — TEACH BY EXAMPLE (inside the group card)
 
-   This is not a reduced model. It drives the SAME ridge regression as
-   Semantics → Linear Regression (window.__lrTrain, perceptual units),
-   with every catalogue input and every oscillator output available,
-   any number of each, and the same save / load files. What changes is
-   the language and the order of work (Ch. 33 one thing per step,
-   Ch. 25 literal short sentences, Ch. 4 staged disclosure):
+   This is the body of the "Linear Regression" mode of a group in
+   Data → sound mapping. There is one way to sonify: the group's own
+   input / output chips choose what the model looks at and what it
+   changes; this module only replaces "type numbers into a table" with
+   "show a galaxy, set how it should sound", and explains the result:
 
-     1  Which galaxy properties should shape the sound?   (1 … 22)
-     2  What should change in the sound?                  (1 … 31)
-     3  Teach with examples: a galaxy + how it should sound
-        (add, listen, change, remove; contrasting galaxies offered)
-     4  What the computer learned: for every sound control, which
-        property moves it, which way and how strongly; how well it
-        fits the examples
-     5  Listen and use: tour, try any galaxy, use on click, save /
-        open a lesson file, and the numbers under "Advanced"
+     1 · Examples   a galaxy (its chosen inputs in words) + one slider
+                    per chosen output; listen, add, change, remove
+     2 · Learn      trains the group's ridge model (window.__lrTrain)
+     3 · What it learned   per output: which input moves it, which way,
+                    how strongly; how well it fits
+     4 · Listen     tour, try any galaxy, Apply & activate, model files
 
-   The teacher edits a regression GROUP. By default that is its own
-   group (kept across reloads); "Teach it step by step" in a Semantics
-   group binds the teacher to that group instead.
+   Nothing is hidden or removed: the table, λ, metrics and file buttons
+   of the card stay under "Advanced", and both views edit the same
+   grp.lr.dataset, so they can be mixed freely.
    ===================================================================== */
 (function(){
   'use strict';
-  const LS_KEY = 'baryon.teach.v2';
-  const panel  = document.getElementById('teachPanel');
-  const body   = document.getElementById('teachBody');
-  const foot   = document.getElementById('teachFoot');
-  const titleT = document.getElementById('teachTitleText');
-  const skyWrap = document.getElementById('canvasWrap');
-  const MIN_SPREAD = 0.05;   // examples must differ by ≥ 5 % of a property's range
+  const MIN_SPREAD = 0.05;   // examples must differ by ≥ 5 % of an input's range
   const NOTE_SEC   = 0.9;
-  const STEPS = 5;
+  const skyWrap = document.getElementById('canvasWrap');
 
-  // ---------------------------------------------------------------
-  //  Vocabulary. Every catalogue input and every oscillator output
-  //  has a plain name, a one-line description and the words for its
-  //  two ends, in English and Turkish.
-  // ---------------------------------------------------------------
+  // ---- plain names for every catalogue input: [name, description, low end, high end]
   const IN_TXT = {
-    en: {
-      redshift:['Distance','How far away the galaxy is.','near','far'],
-      flux_r:['Brightness','How bright the galaxy looks to us (in red light).','faint','bright'],
-      gr:['Colour','How blue or how red the galaxy is.','blue','red'],
-      R50:['Size','How large the galaxy looks in the sky.','small','large'],
-      flux_u:['Brightness in ultraviolet light','How bright the galaxy looks in ultraviolet light.','faint','bright'],
-      flux_g:['Brightness in green light','How bright the galaxy looks in green light.','faint','bright'],
-      flux_i:['Brightness in near-infrared light','How bright the galaxy looks in near-infrared light.','faint','bright'],
-      flux_z:['Brightness in infrared light','How bright the galaxy looks in infrared light.','faint','bright'],
-      mag_u:['Magnitude u (ultraviolet)','The astronomers’ faintness number: a larger number means a fainter galaxy.','bright','faint'],
-      mag_g:['Magnitude g (green)','The astronomers’ faintness number in green light.','bright','faint'],
-      mag_r:['Magnitude r (red)','The astronomers’ faintness number in red light.','bright','faint'],
-      mag_i:['Magnitude i (near-infrared)','The astronomers’ faintness number in near-infrared light.','bright','faint'],
-      mag_z:['Magnitude z (infrared)','The astronomers’ faintness number in infrared light.','bright','faint'],
-      ug:['Colour: ultraviolet against green','Blue or red, judged from ultraviolet and green light.','blue','red'],
-      ri:['Colour: red against near-infrared','Blue or red, judged from red and near-infrared light.','blue','red'],
-      iz:['Colour: near-infrared against infrared','Blue or red, judged from the two infrared bands.','blue','red'],
-      uz:['Colour: ultraviolet against infrared','Blue or red across the widest span of light.','blue','red'],
-      sersic:['Shape','Whether the light is spread out like a disc or packed into a ball.','spread out','packed'],
-      R90:['Full size','How large the galaxy looks including its faint outer parts.','small','large'],
-      conc:['Concentration','How strongly the light is gathered toward the centre.','loose','concentrated'],
-      ra:['Position: west to east','Where the galaxy sits in the sky, from west to east.','west','east'],
-      dec:['Position: south to north','Where the galaxy sits in the sky, from south to north.','south','north']
-    },
-    tr: {
-      redshift:['Uzaklık','Galaksinin bize ne kadar uzak olduğu.','yakın','uzak'],
-      flux_r:['Parlaklık','Galaksinin bize ne kadar parlak göründüğü (kırmızı ışıkta).','sönük','parlak'],
-      gr:['Renk','Galaksinin ne kadar mavi ya da ne kadar kırmızı olduğu.','mavi','kırmızı'],
-      R50:['Büyüklük','Galaksinin gökyüzünde ne kadar büyük göründüğü.','küçük','büyük'],
-      flux_u:['Morötesi ışıkta parlaklık','Galaksinin morötesi ışıkta ne kadar parlak göründüğü.','sönük','parlak'],
-      flux_g:['Yeşil ışıkta parlaklık','Galaksinin yeşil ışıkta ne kadar parlak göründüğü.','sönük','parlak'],
-      flux_i:['Yakın kızılötesi ışıkta parlaklık','Galaksinin yakın kızılötesi ışıkta ne kadar parlak göründüğü.','sönük','parlak'],
-      flux_z:['Kızılötesi ışıkta parlaklık','Galaksinin kızılötesi ışıkta ne kadar parlak göründüğü.','sönük','parlak'],
-      mag_u:['Kadir u (morötesi)','Gökbilimcilerin sönüklük sayısı: sayı büyüdükçe galaksi daha sönüktür.','parlak','sönük'],
-      mag_g:['Kadir g (yeşil)','Yeşil ışıkta gökbilimcilerin sönüklük sayısı.','parlak','sönük'],
-      mag_r:['Kadir r (kırmızı)','Kırmızı ışıkta gökbilimcilerin sönüklük sayısı.','parlak','sönük'],
-      mag_i:['Kadir i (yakın kızılötesi)','Yakın kızılötesi ışıkta gökbilimcilerin sönüklük sayısı.','parlak','sönük'],
-      mag_z:['Kadir z (kızılötesi)','Kızılötesi ışıkta gökbilimcilerin sönüklük sayısı.','parlak','sönük'],
-      ug:['Renk: morötesi ile yeşil','Morötesi ve yeşil ışığa göre mavi ya da kırmızı.','mavi','kırmızı'],
-      ri:['Renk: kırmızı ile yakın kızılötesi','Kırmızı ve yakın kızılötesi ışığa göre mavi ya da kırmızı.','mavi','kırmızı'],
-      iz:['Renk: yakın kızılötesi ile kızılötesi','İki kızılötesi banda göre mavi ya da kırmızı.','mavi','kırmızı'],
-      uz:['Renk: morötesi ile kızılötesi','Işığın en geniş aralığına göre mavi ya da kırmızı.','mavi','kırmızı'],
-      sersic:['Biçim','Işığın bir disk gibi yayılmış mı yoksa bir top gibi toplanmış mı olduğu.','yayılmış','toplanmış'],
-      R90:['Tam büyüklük','Galaksinin sönük dış kısımlarıyla birlikte ne kadar büyük göründüğü.','küçük','büyük'],
-      conc:['Yoğunlaşma','Işığın merkeze ne kadar toplandığı.','gevşek','yoğun'],
-      ra:['Konum: batıdan doğuya','Galaksinin gökyüzünde batıdan doğuya doğru yeri.','batı','doğu'],
-      dec:['Konum: güneyden kuzeye','Galaksinin gökyüzünde güneyden kuzeye doğru yeri.','güney','kuzey']
-    }
+    redshift:['Distance','How far away the galaxy is.','near','far'],
+    flux_r:['Brightness in red light','How bright the galaxy looks to us in red light.','faint','bright'],
+    flux_u:['Brightness in ultraviolet light','How bright the galaxy looks in ultraviolet light.','faint','bright'],
+    flux_g:['Brightness in green light','How bright the galaxy looks in green light.','faint','bright'],
+    flux_i:['Brightness in near-infrared light','How bright the galaxy looks in near-infrared light.','faint','bright'],
+    flux_z:['Brightness in infrared light','How bright the galaxy looks in infrared light.','faint','bright'],
+    mag_u:['Faintness number, ultraviolet','The astronomers’ magnitude: a larger number means a fainter galaxy.','bright','faint'],
+    mag_g:['Faintness number, green','The astronomers’ magnitude in green light.','bright','faint'],
+    mag_r:['Faintness number, red','The astronomers’ magnitude in red light.','bright','faint'],
+    mag_i:['Faintness number, near-infrared','The astronomers’ magnitude in near-infrared light.','bright','faint'],
+    mag_z:['Faintness number, infrared','The astronomers’ magnitude in infrared light.','bright','faint'],
+    gr:['Colour','How blue or how red the galaxy is (green against red light).','blue','red'],
+    ug:['Colour, ultraviolet against green','Blue or red, judged from ultraviolet and green light.','blue','red'],
+    ri:['Colour, red against near-infrared','Blue or red, judged from red and near-infrared light.','blue','red'],
+    iz:['Colour, near-infrared against infrared','Blue or red, judged from the two infrared bands.','blue','red'],
+    uz:['Colour, ultraviolet against infrared','Blue or red across the widest span of light.','blue','red'],
+    sersic:['Shape','Whether the light is spread out like a disc or packed into a ball.','spread out','packed'],
+    R50:['Size','How large the galaxy looks in the sky.','small','large'],
+    R90:['Full size','How large the galaxy looks including its faint outer parts.','small','large'],
+    conc:['Concentration','How strongly the light is gathered toward the centre.','loose','concentrated'],
+    ra:['Position, west to east','Where the galaxy sits in the sky, from west to east.','west','east'],
+    dec:['Position, south to north','Where the galaxy sits in the sky, from south to north.','south','north']
   };
-  const IN_FEATURED = ['redshift','flux_r','gr','R50'];
-  const IN_GROUPS = [
-    ['brightness', ['flux_u','flux_g','flux_i','flux_z']],
-    ['magnitude',  ['mag_u','mag_g','mag_r','mag_i','mag_z']],
-    ['colour',     ['ug','ri','iz','uz']],
-    ['shape',      ['sersic','R90','conc']],
-    ['position',   ['ra','dec']]
-  ];
-  const OUT_FEATURED = ['freq','amp'];
-  const OUT_GROUPS = [
-    ['envelope', ['envA','envD','envS','envR']],
-    ['tone',     ['fmtF1','fmtB1','fmtW1','fmtF2','fmtB2','fmtW2','fmtF3','fmtB3','fmtW3']],
-    ['overtones', Array.from({length:16}, (_,k)=>'h'+k)]
-  ];
-  function outTxt(lang, id){
-    const tr = lang === 'tr';
+  function outTxt(id){
     const base = {
-      freq: tr ? ['Perde','İnce (yüksek) bir nota ya da kalın (alçak) bir nota.','kalın','ince']
-               : ['Pitch','A high note or a low note.','low','high'],
-      amp:  tr ? ['Ses yüksekliği','Yüksek sesli ya da kısık sesli.','kısık','yüksek']
-               : ['Loudness','A loud sound or a quiet sound.','quiet','loud'],
-      envA: tr ? ['Notanın başlangıcı','Nota birden mi başlasın, yavaşça mı belirsin.','birden','yavaşça']
-               : ['Start of the note','Whether the note starts at once or fades in slowly.','sudden','slow'],
-      envD: tr ? ['Yerine oturma','Nota başladıktan sonra ne kadar çabuk yerine otursun.','çabuk','yavaş']
-               : ['Settling','How quickly the note settles after its start.','quick','slow'],
-      envS: tr ? ['Tutulurken gücü','Nota tutulurken ne kadar güçlü kalsın.','sönen','dolu']
-               : ['Strength while held','How strong the note stays while it is held.','fading','full'],
-      envR: tr ? ['Çınlama','Nota bittikten sonra ne kadar uzun çınlasın.','kısa','uzun']
-               : ['Ringing out','How long the note rings after it ends.','short','long']
+      freq:['Pitch','A high note or a low note.','low','high'],
+      amp:['Loudness','A loud sound or a quiet sound.','quiet','loud'],
+      envA:['Start of the note','Whether the note starts at once or fades in slowly.','sudden','slow'],
+      envD:['Settling','How quickly the note settles after its start.','quick','slow'],
+      envS:['Strength while held','How strong the note stays while it is held.','fading','full'],
+      envR:['Ringing out','How long the note rings after it ends.','short','long']
     };
     if(base[id]) return base[id];
     let m = /^fmt([FBW])([123])$/.exec(id);
     if(m){
       const k = m[2];
-      if(m[1] === 'F') return tr ? [`Ses rengi ${k}: yeri`,'Bu tınlamanın yeri: koyudan parlağa (ünlü harfi değiştirmek gibi). Yalnızca “gücü” artırılmışsa duyulur.','koyu','parlak']
-                                 : [`Tone colour ${k}: position`,'Where this resonance sits, from dark to bright (like changing the vowel). Heard only when its “strength” is raised.','dark','bright'];
-      if(m[1] === 'B') return tr ? [`Ses rengi ${k}: gücü`,'Bu tınlamanın ne kadar öne çıkarıldığı ya da bastırıldığı.','bastırılmış','öne çıkmış']
-                                 : [`Tone colour ${k}: strength`,'How much this resonance is brought out or held back.','held back','brought out'];
-      return tr ? [`Ses rengi ${k}: genişliği`,'Bu tınlama dar ve genizden mi, geniş ve yumuşak mı. Yalnızca “gücü” artırılmışsa duyulur.','dar','geniş']
-                : [`Tone colour ${k}: width`,'Whether this resonance is narrow and nasal or wide and soft. Heard only when its “strength” is raised.','narrow','wide'];
+      if(m[1] === 'F') return [`Tone colour ${k}, position`,'Where this resonance sits, from dark to bright (like changing the vowel). Heard only when its strength (Boost) is raised.','dark','bright'];
+      if(m[1] === 'B') return [`Tone colour ${k}, strength`,'How much this resonance is brought out or held back.','held back','brought out'];
+      return [`Tone colour ${k}, width`,'Whether this resonance is narrow and nasal or wide and soft. Heard only when its strength (Boost) is raised.','narrow','wide'];
     }
     m = /^h(\d+)$/.exec(id);
     if(m){
       const k = +m[1] + 1;
-      return tr ? [`${k}. üst ses`, k === 1 ? 'Temel nota. Diğer üst sesler ona parlaklık katar.' : 'Bu üst sesin ne kadar güçlü olduğu; yüksek numaralar sese parlaklık katar.','sessiz','güçlü']
-                : [`Overtone ${k}`, k === 1 ? 'The basic note. The other overtones add brightness to it.' : 'How strong this overtone is; higher numbers add brightness.','silent','strong'];
+      return [`Overtone ${k}`, k === 1 ? 'The basic note. The other overtones add brightness to it.' : 'How strong this overtone is; higher numbers add brightness.','silent','strong'];
     }
     return [id, '', 'low', 'high'];
   }
-  const T = {
-    en: {
-      title:'Teach the sound', close:'Close',
-      progress:(n,m)=>`Step ${n} of ${m}`,
-      back:'Back', cont:'Continue', learn:'Learn from my examples', toListen:'Continue to listening',
-      done:'Done', startOver:'Start over', undo:'Undo',
-      startedOver:'Started over. Press Undo to bring your lesson back.',
-      q1:'Which galaxy properties should shape the sound?',
-      p1:'You will teach the computer how galaxies should sound, using a few examples. First choose what it should pay attention to. One is enough; you can choose several.',
-      q2:'What should change in the sound?',
-      p2:'Choose what the galaxy properties are allowed to change. One is enough; you can choose several.',
-      q3:'Teach with examples',
-      p3:'Here is a galaxy. Set how it should sound, press “Listen” to check, then “Add this example”.',
-      q4:'What the computer learned',
-      q5:'Listen and use',
-      moreIn:'More properties', moreOut:'More sound controls',
-      groups:{ brightness:'Brightness in other kinds of light', magnitude:'Astronomers’ magnitudes', colour:'Other colour measures',
-               shape:'Shape and full size', position:'Position in the sky',
-               envelope:'Shape of each note', tone:'Tone colour (resonances)', overtones:'Overtones' },
-      picked:(n)=> n === 1 ? '1 chosen.' : `${n} chosen.`,
-      err1:'Choose at least one property to continue.',
-      err2:'Choose at least one sound control to continue.',
-      needCount:(need, k, have)=> k === 1
-        ? `At least ${need} examples are needed. You have ${have}.`
-        : `You chose ${k} properties, so at least ${need} examples are needed. You have ${have}.`,
-      errFew:(need, have)=>`Add ${need - have} more example${need - have === 1 ? '' : 's'} to continue. You have ${have} of the ${need} needed.`,
-      errSame:(prop)=>`Your examples all have about the same “${prop}”. Add an example for a galaxy where it is different — “Show another galaxy” picks one for you.`,
-      errIncomplete:(n, what)=>`Example ${n} has no value for “${what}”. Press “Change” on it and set it, or remove it.`,
-      errMissing:(prop)=>`This galaxy has no measurement for “${prop}”. Pick another galaxy.`,
-      errNoGalaxy:'There are no galaxies with these measurements in view. Zoom out or move the sky, then try again.',
-      errLearn:(m)=>`The computer could not learn from these examples: ${m}`,
-      errFile:(m)=>`This file could not be opened: ${m}`,
-      words:(lo,hi)=>[`very ${lo}`, lo, 'in between', hi, `very ${hi}`],
-      lightYears:(mly)=>`about ${mly} million light-years`,
-      anotherGalaxy:'Show another galaxy', pickSky:'Pick a galaxy in the sky', cancelPick:'Cancel picking',
-      picking:'Click a galaxy in the sky. Press Esc to cancel.',
-      thisGalaxy:'This galaxy', shouldSound:'How should it sound?',
-      listen:'Listen', addExample:'Add this example',
-      saveChange:(n)=>`Save changes to example ${n}`, cancelChange:'Cancel',
-      editing:(n)=>`Changing example ${n}. Set the sound again, then save.`,
-      added:(n)=>`Example added. You have ${n}.`, changed:(n)=>`Example ${n} changed.`,
-      yourExamples:'Your examples',
-      noExamples:'No examples yet. Add the galaxy above when it sounds right.',
-      change:'Change', remove:'Remove', removed:(n)=>`Example removed. You have ${n}.`,
-      exN:(n)=>`example ${n}`,
-      autoFilled:(what)=>`Your earlier examples were given the standard setting for “${what}”. Press “Change” on an example to set it yourself.`,
-      formantHint:(k)=>`“Tone colour ${k}” is only heard when its strength is raised.`, addStrength:(k)=>`Also teach its strength`,
-      fitGood:'It matches your examples closely.',
-      fitOk:'It roughly matches your examples.',
-      fitLoose:'Your examples disagree with each other here, so it takes the middle way between them.',
-      fitNone:'All your examples asked for the same setting here.',
-      learnedIntro:(k,m)=>`From your examples the computer worked out a rule for ${m === 1 ? 'the sound control' : 'each of the ' + m + ' sound controls'} you chose. A longer bar means a stronger effect; the side of the bar shows the direction.`,
-      strength:['strongly','clearly','a little'],
-      moves:(inL, lo, hi, s, end)=>`${inL}: from ${lo} to ${hi}, it moves ${s} toward “${end}”.`,
-      hardly:(inL)=>`${inL}: hardly changes it.`,
-      flat:'Every galaxy gets about the same setting here — your examples did not ask for a change.',
-      playTour:(prop, lo, hi)=>`Play 5 galaxies: ${prop} from ${lo} to ${hi}`, stop:'Stop',
-      nowPlaying:(i,n,prop,w)=>`Playing ${i} of ${n}. ${prop}: ${w}.`,
-      tryTitle:'Try any galaxy', tryChooses:'For this galaxy the computer chooses:',
-      useIt:'Use it when I click a galaxy', usingIt:'On — click any galaxy in the sky to hear it.',
-      notUsing:'Off — clicking a galaxy uses your other settings.',
-      boundUse:'This model belongs to a group in Data → sound mapping. It plays when that mapping is active (Apply & activate).',
-      bound:(n)=>`You are teaching Group ${n} of Data → sound mapping.`, ownLesson:'Go back to my own lesson',
-      saveFile:'Save this lesson to a file', openFile:'Open a saved lesson', saved:'Lesson saved to your downloads.',
-      opened:(k,m,n)=>`Lesson opened: ${k} propert${k===1?'y':'ies'}, ${m} sound control${m===1?'':'s'}, ${n} example${n===1?'':'s'}.`,
-      alike:(props)=>`In the part of the sky you are looking at, most galaxies have nearly the same ${props}, so they will sound much alike here. The whole catalogue has far more variety.`,
-      showAll:'Show the whole catalogue',
-      advanced:'Advanced: the numbers behind it',
-      advIntro:'The rule is a ridge linear regression. Each property is scaled from 0 to 1 over the catalogue, each sound control from 0 to 1 on its hearing scale (octaves for pitch, decibels for loudness), and one straight-line rule per sound control is fitted to your examples.',
-      smoothing:'Smoothing (ridge λ)', smoothingHelp:'0 follows the examples exactly; larger values give a steadier, flatter rule. Standard: 0.001.',
-      relearn:'Learn again',
-      tblWeights:'Rule: change of each sound control (0…1) per full range of each property', tblFit:'How well it fits the examples',
-      tblExamples:'Examples in catalogue and oscillator units',
-      colBase:'starting value', colR2:'R²', colMse:'mean squared error', colN:'examples'
-    },
-    tr: {
-      title:'Sese öğret', close:'Kapat',
-      progress:(n,m)=>`Adım ${n} / ${m}`,
-      back:'Geri', cont:'Devam', learn:'Örneklerimden öğren', toListen:'Dinlemeye geç',
-      done:'Bitti', startOver:'Baştan başla', undo:'Geri al',
-      startedOver:'Baştan başladınız. Dersinizi geri getirmek için Geri al’a basın.',
-      q1:'Galaksinin hangi özellikleri sesi belirlesin?',
-      p1:'Galaksilerin nasıl duyulacağını bilgisayara birkaç örnekle öğreteceksiniz. Önce neye dikkat edeceğini seçin. Bir tanesi yeter; birkaçını da seçebilirsiniz.',
-      q2:'Seste ne değişsin?',
-      p2:'Galaksi özelliklerinin neyi değiştirebileceğini seçin. Bir tanesi yeter; birkaçını da seçebilirsiniz.',
-      q3:'Örneklerle öğretin',
-      p3:'İşte bir galaksi. Nasıl duyulacağını ayarlayın, “Dinle” ile kontrol edin, sonra “Bu örneği ekle”ye basın.',
-      q4:'Bilgisayarın öğrendiği',
-      q5:'Dinleyin ve kullanın',
-      moreIn:'Diğer özellikler', moreOut:'Diğer ses ayarları',
-      groups:{ brightness:'Başka ışık türlerinde parlaklık', magnitude:'Gökbilimcilerin kadir sayıları', colour:'Diğer renk ölçüleri',
-               shape:'Biçim ve tam büyüklük', position:'Gökyüzündeki konum',
-               envelope:'Her notanın biçimi', tone:'Ses rengi (tınlamalar)', overtones:'Üst sesler' },
-      picked:(n)=>`${n} tane seçildi.`,
-      err1:'Devam etmek için en az bir özellik seçin.',
-      err2:'Devam etmek için en az bir ses ayarı seçin.',
-      needCount:(need, k, have)=> k === 1
-        ? `En az ${need} örnek gerekiyor. Şu an ${have} örneğiniz var.`
-        : `${k} özellik seçtiniz, bu yüzden en az ${need} örnek gerekiyor. Şu an ${have} örneğiniz var.`,
-      errFew:(need, have)=>`Devam etmek için ${need - have} örnek daha ekleyin. Gereken ${need} örnekten ${have} tanesi var.`,
-      errSame:(prop)=>`Örneklerinizin hepsinde “${prop}” hemen hemen aynı. Bunun farklı olduğu bir galaksi için örnek ekleyin — “Başka bir galaksi göster” sizin için seçer.`,
-      errIncomplete:(n, what)=>`${n}. örnekte “${what}” için değer yok. O örnekte “Değiştir”e basıp ayarlayın ya da örneği silin.`,
-      errMissing:(prop)=>`Bu galaksinin “${prop}” ölçümü yok. Başka bir galaksi seçin.`,
-      errNoGalaxy:'Görünen alanda bu ölçümleri olan galaksi yok. Uzaklaştırın ya da gökyüzünü kaydırın, sonra tekrar deneyin.',
-      errLearn:(m)=>`Bilgisayar bu örneklerden öğrenemedi: ${m}`,
-      errFile:(m)=>`Bu dosya açılamadı: ${m}`,
-      words:(lo,hi)=>[`çok ${lo}`, lo, 'ikisinin arası', hi, `çok ${hi}`],
-      lightYears:(mly)=>`yaklaşık ${mly} milyon ışık yılı`,
-      anotherGalaxy:'Başka bir galaksi göster', pickSky:'Gökyüzünden galaksi seç', cancelPick:'Seçmeyi iptal et',
-      picking:'Gökyüzünde bir galaksiye tıklayın. İptal için Esc tuşuna basın.',
-      thisGalaxy:'Bu galaksi', shouldSound:'Nasıl duyulsun?',
-      listen:'Dinle', addExample:'Bu örneği ekle',
-      saveChange:(n)=>`${n}. örnekteki değişikliği kaydet`, cancelChange:'Vazgeç',
-      editing:(n)=>`${n}. örneği değiştiriyorsunuz. Sesi yeniden ayarlayıp kaydedin.`,
-      added:(n)=>`Örnek eklendi. ${n} örneğiniz var.`, changed:(n)=>`${n}. örnek değiştirildi.`,
-      yourExamples:'Örnekleriniz',
-      noExamples:'Henüz örnek yok. Yukarıdaki galaksi kulağınıza doğru gelince ekleyin.',
-      change:'Değiştir', remove:'Sil', removed:(n)=>`Örnek silindi. ${n} örneğiniz var.`,
-      exN:(n)=>`${n}. örnek`,
-      autoFilled:(what)=>`Önceki örneklerinize “${what}” için standart ayar verildi. Kendiniz ayarlamak için örnekte “Değiştir”e basın.`,
-      formantHint:(k)=>`“Ses rengi ${k}” yalnızca gücü artırıldığında duyulur.`, addStrength:(k)=>`Gücünü de öğret`,
-      fitGood:'Örneklerinize çok iyi uyuyor.',
-      fitOk:'Örneklerinize kabaca uyuyor.',
-      fitLoose:'Örnekleriniz burada birbirini tutmuyor; bilgisayar aralarındaki orta yolu seçti.',
-      fitNone:'Bütün örnekleriniz burada aynı ayarı istedi.',
-      learnedIntro:(k,m)=>`Bilgisayar örneklerinizden, seçtiğiniz ${m === 1 ? 'ses ayarı' : m + ' ses ayarının her biri'} için bir kural çıkardı. Uzun çubuk daha güçlü etki demektir; çubuğun yönü etkinin yönünü gösterir.`,
-      strength:['güçlü biçimde','belirgin biçimde','biraz'],
-      moves:(inL, lo, hi, s, end)=>`${inL}: ${lo} → ${hi} gittikçe ${s} “${end}” yönüne kayar.`,
-      hardly:(inL)=>`${inL}: neredeyse hiç değiştirmiyor.`,
-      flat:'Burada her galaksi hemen hemen aynı ayarı alır — örnekleriniz bir değişiklik istemedi.',
-      playTour:(prop, lo, hi)=>`5 galaksi çal: ${prop}, ${lo} → ${hi}`, stop:'Durdur',
-      nowPlaying:(i,n,prop,w)=>`Çalınıyor ${i} / ${n}. ${prop}: ${w}.`,
-      tryTitle:'Herhangi bir galakside deneyin', tryChooses:'Bu galaksi için bilgisayarın seçtiği:',
-      useIt:'Galaksiye tıklayınca bunu kullan', usingIt:'Açık — duymak için gökyüzünde herhangi bir galaksiye tıklayın.',
-      notUsing:'Kapalı — galaksiye tıklayınca diğer ayarlarınız kullanılır.',
-      boundUse:'Bu model Veri → ses eşlemesindeki bir gruba ait. O eşleme etkinken çalar (Apply & activate).',
-      bound:(n)=>`Veri → ses eşlemesindeki ${n}. grubu öğretiyorsunuz.`, ownLesson:'Kendi dersime dön',
-      saveFile:'Bu dersi dosyaya kaydet', openFile:'Kayıtlı bir dersi aç', saved:'Ders indirilenler klasörüne kaydedildi.',
-      opened:(k,m,n)=>`Ders açıldı: ${k} özellik, ${m} ses ayarı, ${n} örnek.`,
-      alike:(props)=>`Baktığınız gökyüzü parçasındaki galaksilerin çoğunda ${props} hemen hemen aynı; bu yüzden burada birbirine çok benzer duyulurlar. Kataloğun tamamında çok daha fazla çeşitlilik var.`,
-      showAll:'Kataloğun tamamını göster',
-      advanced:'Gelişmiş: işin arkasındaki sayılar',
-      advIntro:'Kural bir ridge doğrusal regresyondur. Her özellik katalog üzerinde 0–1 arasına, her ses ayarı kendi duyma ölçeğinde 0–1 arasına ölçeklenir (perde için oktav, ses yüksekliği için desibel) ve her ses ayarı için örneklerinize bir doğru uydurulur.',
-      smoothing:'Yumuşatma (ridge λ)', smoothingHelp:'0 örnekleri birebir izler; büyük değerler daha dengeli, daha düz bir kural verir. Standart: 0,001.',
-      relearn:'Yeniden öğren',
-      tblWeights:'Kural: her özelliğin tam aralığı başına her ses ayarının değişimi (0…1)', tblFit:'Örneklere ne kadar uyuyor',
-      tblExamples:'Katalog ve osilatör birimlerinde örnekler',
-      colBase:'başlangıç değeri', colR2:'R²', colMse:'ortalama kare hata', colN:'örnek'
-    }
-  };
-  const ALL_IN  = SONIF_INPUTS.map(d=>d.id);
-  const ALL_OUT = window.__sonifOutputIds();
+  // name shown in the card = plain name + the chip's own label, so the two views are visibly the same thing
+  const chipIn  = (id)=>{ const d = sonifInputDef(id); return d ? d.label : id; };
+  const OUT_LABELS = {};
+  const chipOut = (id)=> OUT_LABELS[id] || id;
+  const inT  = (id)=>{ const a = IN_TXT[id] || [id,'','low','high']; return { label:a[0], desc:a[1], lo:a[2], hi:a[3], full:`${a[0]} (${chipIn(id)})` }; };
+  const outT = (id)=>{ const a = outTxt(id); return { label:a[0], desc:a[1], lo:a[2], hi:a[3], full:`${a[0]} (${chipOut(id)})` }; };
+  const cap  = (s)=> s.charAt(0).toUpperCase() + s.slice(1);
+  const words = (lo, hi)=> [`very ${lo}`, lo, 'in between', hi, `very ${hi}`];
+  const word5 = (lo, hi, t)=> words(lo, hi)[Math.min(4, Math.max(0, Math.floor(t * 5)))];
 
-  // ---------------------------------------------------------------
-  //  State
-  // ---------------------------------------------------------------
-  function newOwnGroup(){
-    const g = window.__sonifNewGroup();
-    g.mode = 'lr'; g.__teach = true; g.lr.name = 'my-lesson';
-    return g;
-  }
-  let own = newOwnGroup();   // the teacher's own regression group
-  let G = own;               // the group being taught (own, or a Semantics group)
-  const st = {
-    lang:'en', langChosen:false, step:1,
-    galaxy:null, sliders:{}, editIdx:-1,
-    tryGalaxy:null, trainedSig:'', undo:null,
-    error:'', note:'', hint:'', picking:false, pickFor:'example', tourTimer:null
-  };
-  try{
-    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-    if(saved){
-      if(saved.langChosen && (saved.lang === 'tr' || saved.lang === 'en')){ st.lang = saved.lang; st.langChosen = true; }
-      if(Array.isArray(saved.inputs))  own.inputs  = saved.inputs.filter(id=>ALL_IN.includes(id));
-      if(Array.isArray(saved.outputs)) own.outputs = saved.outputs.filter(id=>ALL_OUT.includes(id));
-      if(Array.isArray(saved.dataset)) own.lr.dataset = sanitizeRows(saved.dataset);
-      if(typeof saved.ridge === 'number' && saved.ridge >= 0) own.lr.ridge = saved.ridge;
-      if([1,2,3,4,5].includes(saved.step)) st.step = saved.step;
-    }
-  }catch(e){}
-  function sanitizeRows(rows){
-    const num = o => { const r = {}; if(o && typeof o === 'object') for(const k of Object.keys(o)) if(typeof o[k] === 'number' && isFinite(o[k])) r[k] = o[k]; return r; };
-    return rows.filter(r=>r && typeof r === 'object').map(r=>{
-      const row = { in:num(r.in), out:num(r.out) };
-      if(typeof r.name === 'string') row.name = r.name;
-      return row;
-    });
-  }
-  function save(){
-    try{
-      localStorage.setItem(LS_KEY, JSON.stringify({
-        lang:st.lang, langChosen:st.langChosen, step: G === own ? st.step : 1,
-        inputs:own.inputs, outputs:own.outputs, dataset:own.lr.dataset, ridge:own.lr.ridge }));
-    }catch(e){}
-  }
-  const L = ()=> T[st.lang];
-  const inT  = (id)=>{ const a = IN_TXT[st.lang][id]; return { label:a[0], desc:a[1], lo:a[2], hi:a[3] }; };
-  const outT = (id)=>{ const a = outTxt(st.lang, id); return { label:a[0], desc:a[1], lo:a[2], hi:a[3] }; };
-  const cap  = (s)=> s.charAt(0).toLocaleUpperCase(st.lang === 'tr' ? 'tr' : 'en') + s.slice(1);
-  const word5 = (lo, hi, t)=> L().words(lo, hi)[Math.min(4, Math.max(0, Math.floor(t * 5)))];
-  const rows = ()=> G.lr.dataset;
   const inUnitRaw = (id, raw)=> normaliseWithRange(raw, INPUT_STATS[id]);
   const inUnit = (id, g)=> inputUnit(sonifInputDef(id), g);
   const toVal  = (id, t)=> window.__sonifUnitToOutput(t, id);
   const toUnit = (id, v)=> window.__sonifOutputToUnit(v, id);
   const galaxyByName = (name)=> name ? (ALL_RECS.find(r => r.sdss_name === name) || null) : null;
-  const needed = ()=> G.inputs.length + 1;
-  const rowComplete = (r)=> G.inputs.every(id => typeof r.in[id] === 'number' && isFinite(r.in[id])) &&
-                            G.outputs.every(id => typeof r.out[id] === 'number' && isFinite(r.out[id]));
-  const signature = ()=> JSON.stringify([G.inputs, G.outputs, G.lr.ridge, rows().map(r=>[G.inputs.map(i=>r.in[i]), G.outputs.map(o=>r.out[o])])]);
-  const isTrained = ()=> !!(G.lr.trained && G.lr.W && st.trainedSig === signature());
-  function defaultUnit(outId){
-    const snap = window.__oscReadAll ? window.__oscReadAll() : {};
-    const t = toUnit(outId, snap[outId]);
-    return isFinite(t) ? t : 0.5;
-  }
+  let uidSeq = 0;
 
-  // ---------------------------------------------------------------
-  //  DOM helpers (all text through textContent)
-  // ---------------------------------------------------------------
+  // ---- DOM helpers (all text through textContent) ----
   function el(tag, props, ...kids){
     const e = document.createElement(tag);
     if(props) for(const k in props){
@@ -6908,56 +6583,73 @@ layout(); dirty=true; display();
   }
   function btn(label, onclick, o){
     o = o || {};
-    const b = el('button', { type:'button', class:o.cls || '', onclick, 'aria-pressed':o.pressed, id:o.id, 'aria-label':o.aria });
+    const b = el('button', { type:'button', class:o.cls || '', onclick, 'aria-pressed':o.pressed, 'data-act':o.act, 'aria-label':o.aria });
     if(o.icon) b.append(icon(o.icon));
     b.append(document.createTextNode(label));
     return b;
   }
-  let liveEl = null;
-  function say(text){ if(liveEl){ liveEl.textContent = ''; setTimeout(()=>{ if(liveEl) liveEl.textContent = text; }, 30); } }
 
-  // ---------------------------------------------------------------
-  //  Keeping examples consistent with the chosen properties / controls
-  // ---------------------------------------------------------------
-  function syncRows(){
-    const filledOut = new Set();
-    for(const r of rows()){
+  // ---- per-group view state (not saved with the model) ----
+  function S(grp){
+    if(!grp.__easy) grp.__easy = { uid:'lre' + (++uidSeq), galaxy:null, sliders:{}, editIdx:-1, tryGalaxy:null,
+                                   trainedSig:'', error:'', note:'', hint:'', picking:false, tourTimer:null };
+    return grp.__easy;
+  }
+  const rowsOf = (grp)=> grp.lr.dataset;
+  const needed = (grp)=> grp.inputs.length + 1;
+  const signature = (grp)=> JSON.stringify([grp.inputs, grp.outputs, grp.lr.ridge,
+    rowsOf(grp).map(r=>[grp.inputs.map(i=>r.in[i]), grp.outputs.map(o=>r.out[o])])]);
+  function upToDate(grp){
+    const lr = grp.lr;
+    if(!(lr.trained && lr.W)) return false;
+    if(lr.inputIds.join() !== grp.inputs.join() || lr.outputIds.join() !== grp.outputs.join()) return false;
+    const st = S(grp);
+    // a model trained from the Advanced table or loaded from a file counts as current until examples change
+    if(!st.trainedSig) st.trainedSig = signature(grp);
+    return st.trainedSig === signature(grp);
+  }
+  function defaultUnit(outId){
+    const snap = window.__oscReadAll ? window.__oscReadAll() : {};
+    const t = toUnit(outId, snap[outId]);
+    return isFinite(t) ? t : 0.5;
+  }
+  // Rows keep working when chips are added: new inputs are read from the
+  // example's galaxy, new outputs get the current Sound design setting.
+  function syncRows(grp){
+    const filled = new Set();
+    for(const r of rowsOf(grp)){
       const g = galaxyByName(r.name);
-      for(const id of G.inputs){
+      for(const id of grp.inputs){
         if(typeof r.in[id] === 'number' && isFinite(r.in[id])) continue;
         if(g){ const v = sonifInputDef(id).get(g); if(typeof v === 'number' && isFinite(v)) r.in[id] = v; }
       }
-      for(const id of G.outputs){
+      for(const id of grp.outputs){
         if(typeof r.out[id] === 'number' && isFinite(r.out[id])) continue;
+        if(!r.name) continue;                 // typed rows: leave gaps for the table, do not invent values
         r.out[id] = toVal(id, defaultUnit(id));
-        filledOut.add(id);
+        filled.add(id);
       }
     }
-    return Array.from(filledOut);
+    return Array.from(filled);
   }
-
-  // ---------------------------------------------------------------
-  //  Galaxies offered as examples: each new one is the galaxy in view
-  //  that differs most from the examples so far (farthest-point
-  //  sampling over the chosen properties), so few examples cover the
-  //  range and every chosen property varies.
-  // ---------------------------------------------------------------
-  function usable(g){ return G.inputs.every(id => isFinite(inUnit(id, g))); }
-  function suggestGalaxy(exclude){
-    const pool = cat.filter(g => usable(g) && g !== exclude && g !== st.galaxy);
-    if(!pool.length) return cat.find(usable) || null;
-    const pts = rows().filter(r => G.inputs.every(id => isFinite(inUnitRaw(id, r.in[id]))))
-                      .map(r => G.inputs.map(id => inUnitRaw(id, r.in[id])));
-    if(st.galaxy && usable(st.galaxy) && exclude !== undefined) pts.push(G.inputs.map(id => inUnit(id, st.galaxy)));
+  const usable = (grp, g)=> grp.inputs.every(id => isFinite(inUnit(id, g)));
+  // The galaxy in view that differs most from the examples so far
+  // (farthest-point sampling over the chosen inputs).
+  function suggestGalaxy(grp, exclude){
+    const st = S(grp);
+    const pool = cat.filter(g => usable(grp, g) && g !== exclude && g !== st.galaxy);
+    if(!pool.length) return cat.find(g => usable(grp, g)) || null;
+    const pts = rowsOf(grp).filter(r => grp.inputs.every(id => isFinite(inUnitRaw(id, r.in[id]))))
+                           .map(r => grp.inputs.map(id => inUnitRaw(id, r.in[id])));
+    if(exclude && usable(grp, exclude)) pts.push(grp.inputs.map(id => inUnit(id, exclude)));
     if(!pts.length){
-      // first example: the lowest corner (e.g. the nearest galaxy)
       let best = pool[0], bs = Infinity;
-      for(const g of pool){ const s = G.inputs.reduce((a,id)=>a + inUnit(id, g), 0); if(s < bs){ bs = s; best = g; } }
+      for(const g of pool){ const s = grp.inputs.reduce((a,id)=>a + inUnit(id, g), 0); if(s < bs){ bs = s; best = g; } }
       return best;
     }
     let best = pool[0], bd = -1;
     for(const g of pool){
-      const v = G.inputs.map(id => inUnit(id, g));
+      const v = grp.inputs.map(id => inUnit(id, g));
       let dmin = Infinity;
       for(const p of pts){ let d = 0; for(let k=0;k<v.length;k++){ const x = v[k]-p[k]; d += x*x; } if(d < dmin) dmin = d; }
       if(dmin > bd){ bd = dmin; best = g; }
@@ -6969,24 +6661,19 @@ layout(); dirty=true; display();
     hovered = g;
     try{ display(); showDetail(g); }catch(e){}
   }
-  function propLine(id, t, g){
+  function propWord(id, t, g){
     const d = inT(id);
     let w = word5(d.lo, d.hi, t);
     if(id === 'redshift' && g){
       const mly = Math.round(comovingDistMpc(+g.redshift) * 3.2616);
-      w += ' — ' + L().lightYears(mly.toLocaleString(st.lang === 'tr' ? 'tr-TR' : 'en-GB'));
+      w += ` — about ${mly.toLocaleString('en-GB')} million light-years`;
     }
-    return { label:d.label, word:w, lo:d.lo, hi:d.hi };
+    return w;
   }
-
-  // ---------------------------------------------------------------
-  //  Variety check. Properties are scaled over the WHOLE catalogue, so a
-  //  small field can hold galaxies that are all alike in one property
-  //  (the default view is a galaxy cluster: 80 % of its galaxies lie
-  //  within 5 % of the same distance). The rule is then right but every
-  //  note sounds the same — say so, and offer the wider view.
-  // ---------------------------------------------------------------
-  function narrowProps(ids){
+  // Inputs are scaled over the whole catalogue; a small field can hold
+  // galaxies that are all alike in one input (the default view is a
+  // cluster: 80 % of its galaxies lie within 5 % of the same distance).
+  function narrowInputs(ids){
     const out = [];
     for(const id of ids){
       const t = cat.map(g => inUnit(id, g)).filter(isFinite).sort((a,b)=>a-b);
@@ -6996,413 +6683,171 @@ layout(); dirty=true; display();
     }
     return out;
   }
-  function varietyNotice(ids){
-    const narrow = narrowProps(ids);
-    if(!narrow.length || datasetFitSize() <= (RA_HI - RA_LO) + 1e-6) return null;
-    const names = narrow.map(id => '“' + inT(id).label + '”').join(', ');
-    return el('div', { class:'teach__bound', id:'teachAlike', role:'note' }, el('span', { text: L().alike(names) }),
-      btn(L().showAll, ()=>{ document.getElementById('camFit').click(); st.galaxy = null; st.tryGalaxy = null; render(false); }, { cls:'btn--sm', icon:'fit', id:'teachShowAll' }));
-  }
 
-  // ---------------------------------------------------------------
-  //  Sound
-  // ---------------------------------------------------------------
-  function noteDur(){ return G.outputs.some(id => /^env/.test(id)) ? undefined : NOTE_SEC; }
-  function play(g, outsDict){
-    if(!window.__oscPlayNote) return;
-    window.__oscPlayNote(g || null, g ? g.sdss_name : '', noteDur(), outsDict);
+  // ---- sound ----
+  const noteDur = (grp)=> grp.outputs.some(id => /^env/.test(id)) ? undefined : NOTE_SEC;
+  function play(grp, g, outsDict){
+    if(window.__oscPlayNote) window.__oscPlayNote(g || null, g ? g.sdss_name : '', noteDur(grp), outsDict);
   }
-  function sliderOuts(){
-    const o = {};
-    for(const id of G.outputs) o[id] = toVal(id, st.sliders[id]);
-    return o;
-  }
-  function ensureSliders(){
-    for(const id of G.outputs) if(typeof st.sliders[id] !== 'number') st.sliders[id] = defaultUnit(id);
-  }
-  function modelOuts(g){ return window.__sonifComputeGroup(G, g); }
+  const modelOuts = (grp, g)=> window.__sonifComputeGroup(grp, g);
 
-  // ---------------------------------------------------------------
-  //  Learning
-  // ---------------------------------------------------------------
-  function validate(){
-    const Lx = L(), rs = rows();
+  // ---- learning ----
+  function validate(grp){
+    const rs = rowsOf(grp);
     for(let i=0; i<rs.length; i++){
-      const miss = G.inputs.find(id => !(typeof rs[i].in[id] === 'number' && isFinite(rs[i].in[id])));
-      if(miss) return Lx.errIncomplete(i+1, inT(miss).label);
+      const missIn = grp.inputs.find(id => !(typeof rs[i].in[id] === 'number' && isFinite(rs[i].in[id])));
+      if(missIn) return `Example ${i+1} has no value for “${inT(missIn).label}”. Remove it, or fill it in under Advanced.`;
+      const missOut = grp.outputs.find(id => !(typeof rs[i].out[id] === 'number' && isFinite(rs[i].out[id])));
+      if(missOut) return `Example ${i+1} has no setting for “${outT(missOut).label}”. Press “Change” on it and set it, or remove it.`;
     }
-    if(rs.length < needed()) return Lx.errFew(needed(), rs.length);
-    for(const id of G.inputs){
+    const need = needed(grp);
+    if(rs.length < need) return `Add ${need - rs.length} more example${need - rs.length === 1 ? '' : 's'} first. You have ${rs.length} of the ${need} needed.`;
+    for(const id of grp.inputs){
       const ts = rs.map(r => inUnitRaw(id, r.in[id])).filter(isFinite);
-      if(ts.length < 2 || Math.max(...ts) - Math.min(...ts) < MIN_SPREAD) return Lx.errSame(inT(id).label);
+      if(ts.length < 2 || Math.max(...ts) - Math.min(...ts) < MIN_SPREAD)
+        return `Your examples all have about the same “${inT(id).label}”. Add an example for a galaxy where it is different — “Show another galaxy” picks one for you.`;
     }
     return '';
   }
-  function learn(){
-    G.mode = 'lr';
-    window.__lrTrain(G);                 // throws with a readable message
-    st.trainedSig = signature();
-    window.__sonifRefresh && window.__sonifRefresh();
-  }
-  //  Weight of input i on output m in unit space: the change of the
-  //  sound control (0…1) across the property's whole range (0…1).
-  function weight(grp, i, m){ return grp.lr.W[i+1][m]; }
-  function strengthIdx(w){ const a = Math.abs(w); return a >= 0.5 ? 0 : a >= 0.2 ? 1 : a >= 0.07 ? 2 : -1; }
+  const weight = (grp, i, m)=> grp.lr.W[i+1][m];      // unit space: output 0…1 per input 0…1
+  const strengthIdx = (w)=>{ const a = Math.abs(w); return a >= 0.5 ? 0 : a >= 0.2 ? 1 : a >= 0.07 ? 2 : -1; };
+  const STRENGTH = ['strongly','clearly','a little'];
   function sentencesFor(grp, m){
-    const Lx = L(), o = outT(grp.lr.outputIds[m]);
-    const order = grp.lr.inputIds.map((id,i)=>({ id, i, w: weight(grp, i, m) })).sort((a,b)=>Math.abs(b.w) - Math.abs(a.w));
-    return order.map(x=>{
-      const d = inT(x.id), s = strengthIdx(x.w);
-      return { id:x.id, w:x.w,
-               text: s < 0 ? Lx.hardly(d.label) : Lx.moves(d.label, d.lo, d.hi, Lx.strength[s], x.w > 0 ? o.hi : o.lo) };
-    });
+    const o = outT(grp.lr.outputIds[m]);
+    return grp.lr.inputIds.map((id,i)=>({ id, w: weight(grp, i, m) }))
+      .sort((a,b)=>Math.abs(b.w) - Math.abs(a.w))
+      .map(x=>{
+        const d = inT(x.id), s = strengthIdx(x.w);
+        return { id:x.id, w:x.w, text: s < 0 ? `${d.label}: hardly changes it.`
+          : `${d.label}: from ${d.lo} to ${d.hi}, it moves ${STRENGTH[s]} toward “${x.w > 0 ? o.hi : o.lo}”.` };
+      });
   }
   function fitSentence(grp, m){
-    const Lx = L(), met = grp.lr.metrics;
-    const r2 = met && met.r2 ? met.r2[m] : NaN;
-    if(typeof r2 !== 'number' || !isFinite(r2)) return Lx.fitNone;
-    return r2 >= 0.9 ? Lx.fitGood : r2 >= 0.6 ? Lx.fitOk : Lx.fitLoose;
+    const met = grp.lr.metrics, r2 = met && met.r2 ? met.r2[m] : NaN;
+    if(typeof r2 !== 'number' || !isFinite(r2)) return 'All your examples asked for the same setting here.';
+    return r2 >= 0.9 ? 'It matches your examples closely.' : r2 >= 0.6 ? 'It roughly matches your examples.'
+      : 'Your examples disagree with each other here, so it takes the middle way between them.';
   }
-  // Plain-language summary of any trained regression group (also used by
-  // the Semantics card).
-  window.__teachDescribe = function(grp){
-    if(!grp || !grp.lr || !grp.lr.trained || !grp.lr.W) return [];
-    const out = [];
-    if(grp.lr.outputSpace === 'native') return out;   // v1 files: weights are not in comparable units
-    grp.lr.outputIds.forEach((oid, m)=>{
-      const strong = sentencesFor(grp, m).filter(s => strengthIdx(s.w) >= 0).slice(0, 2);
-      const o = outT(oid);
-      out.push(strong.length ? `${o.label} — ${strong.map(s=>s.text).join(' ')}` : `${o.label} — ${L().flat}`);
-    });
-    return out;
-  };
+  const FLAT = 'Every galaxy gets about the same setting here — your examples did not ask for a change.';
 
-  // The learned model as the FIRST sonification group, so a click on any
-  // galaxy uses it (first-group-wins merge).
-  function isUsing(){ const S = window.__sonifState(); return S.active && S.groups.includes(G); }
-  function install(){
-    const S = window.__sonifState();
-    if(!S.groups.includes(G)){ S.groups = S.groups.filter(g => !g.__teach); S.groups.unshift(G); }
-    S.active = true;
-    window.__sonifRefresh && window.__sonifRefresh();
-  }
-  function uninstall(){
-    const S = window.__sonifState();
-    S.groups = S.groups.filter(g => g !== own);
-    if(!S.groups.length) S.groups.push(window.__sonifNewGroup());
-    S.active = S.groups.some(g => (g.mode === 'lr' ? (g.lr && g.lr.trained) : (g.inputs.length && g.outputs.length)));
-    window.__sonifRefresh && window.__sonifRefresh();
-  }
-
-  // ---------------------------------------------------------------
-  //  Navigation
-  // ---------------------------------------------------------------
-  function go(step, note){
-    stopTour(); stopPick();
-    st.error = ''; st.step = step; st.editIdx = -1;
-    if(note) st.note = note;
-    save(); render(true);
-  }
-  function next(){
-    const Lx = L();
-    if(st.step === 1){ if(!G.inputs.length){ st.error = Lx.err1; return render(false, 'err'); } return go(2); }
-    if(st.step === 2){
-      if(!G.outputs.length){ st.error = Lx.err2; return render(false, 'err'); }
-      const filled = syncRows();
-      st.hint = filled.length ? Lx.autoFilled(filled.map(id=>outT(id).label).join(', ')) : '';
-      return go(3);
-    }
-    if(st.step === 3){
-      const v = validate();
-      if(v){ st.error = v; return render(false, 'err'); }
-      try{ learn(); }catch(e){ st.error = Lx.errLearn(e.message); return render(false, 'err'); }
-      st.hint = '';
-      return go(4);
-    }
-    if(st.step === 4) return go(5);
-    if(st.step === 5){ window.__panelClose && window.__panelClose('teach'); }
-  }
-  function back(){ if(st.step > 1) go(st.step - 1); }
-  function startOver(){
-    if(G !== own) return;
-    const wasUsing = isUsing();
-    st.undo = { inputs:own.inputs.slice(), outputs:own.outputs.slice(), dataset:own.lr.dataset.slice(), step:st.step, wasUsing };
-    if(wasUsing) uninstall();
-    own.inputs = []; own.outputs = []; own.lr.dataset = []; own.lr.trained = false; own.lr.W = null;
-    st.galaxy = null; st.sliders = {}; st.trainedSig = '';
-    go(1, L().startedOver);
-  }
-  function undoStartOver(){
-    const u = st.undo; if(!u) return;
-    own.inputs = u.inputs; own.outputs = u.outputs; own.lr.dataset = u.dataset; st.undo = null;
-    let step = u.step;
-    if(step >= 4){ try{ learn(); if(u.wasUsing) install(); }catch(e){ step = 3; } }
-    go(step);
-  }
-  function bind(grp){
-    stopTour(); stopPick();
-    G = grp; st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.editIdx = -1; st.error = ''; st.hint = '';
-    st.trainedSig = (grp.lr.trained && grp.lr.W) ? signature() : '';
-    if(grp !== own) grp.mode = 'lr';
-    st.step = (grp.lr.trained && grp.lr.W && grp.lr.inputIds.join() === grp.inputs.join() && grp.lr.outputIds.join() === grp.outputs.join())
-      ? 4 : (grp.inputs.length && grp.outputs.length ? 3 : (grp.inputs.length ? 2 : 1));
-  }
-  window.__teachOpen = function(grp){
-    bind(grp || own);
-    if(window.__panelOpen && !(window.__panelIsOpen && window.__panelIsOpen('teach'))) window.__panelOpen('teach');
-    else render(true);
-  };
-
-  // ---------------------------------------------------------------
-  //  Picking a galaxy in the sky
-  // ---------------------------------------------------------------
-  function startPick(purpose){
-    st.picking = true; st.pickFor = purpose;
-    skyWrap.classList.add('teach__picking');
-    window.__teachPick = (g)=>{
-      const miss = G.inputs.find(id => !isFinite(inUnit(id, g)));
-      stopPick();
-      if(miss){ st.error = L().errMissing(inT(miss).label); render(false, 'err'); return true; }
-      st.error = '';
-      if(purpose === 'try'){ st.tryGalaxy = g; showInSky(g); render(false, 'try'); }
-      else { st.galaxy = g; st.editIdx = -1; showInSky(g); render(false, 'galaxy'); }
-      return true;
-    };
-    render(false);
-    say(L().picking);
-  }
+  // ---- picking a galaxy in the sky (the panel stays open) ----
+  let pickOwner = null;
   function stopPick(){
-    st.picking = false;
+    if(pickOwner){ S(pickOwner).picking = false; pickOwner = null; }
     skyWrap.classList.remove('teach__picking');
     window.__teachPick = null;
   }
   document.addEventListener('keydown', (e)=>{
-    if(e.key === 'Escape' && st.picking){ e.stopPropagation(); stopPick(); render(false); }
+    if(e.key === 'Escape' && pickOwner){ e.stopPropagation(); const g = pickOwner; stopPick(); rerender(g); }
   }, true);
 
-  // ---------------------------------------------------------------
-  //  Tour: 5 galaxies across the range of the first property
-  // ---------------------------------------------------------------
-  let tourBtn = null;
-  function tourGalaxies(){
-    const id = G.inputs[0];
-    const pool = cat.filter(usable);
-    const picks = [];
-    for(const target of [0.05, 0.3, 0.5, 0.7, 0.95]){
-      let best = null, bd = Infinity;
-      for(const g of pool){ if(picks.includes(g)) continue; const d = Math.abs(inUnit(id, g) - target); if(d < bd){ bd = d; best = g; } }
-      if(best) picks.push(best);
+  // ---- rendering ----
+  const mounts = new WeakMap();      // grp → { container, api }
+  function rerender(grp, focusKey){
+    const m = mounts.get(grp);
+    if(!m || !m.container.isConnected) return;
+    if(m.api && m.api.refresh) m.api.refresh(); else render(m.container, grp, m.api);
+    if(focusKey){
+      const t = m.container.querySelector(`[data-focus="${focusKey}"]`);
+      if(t){ t.setAttribute('tabindex','-1'); t.focus({ preventScroll:false }); }
     }
-    return picks.sort((a,b)=> inUnit(id, a) - inUnit(id, b));
   }
-  function startTour(){
-    stopTour();
-    const list = tourGalaxies();
-    if(!list.length){ st.error = L().errNoGalaxy; return render(false, 'err'); }
-    const id = G.inputs[0];
-    let i = 0;
-    const stepFn = ()=>{
-      if(i >= list.length){ stopTour(); return; }
-      const g = list[i];
-      showInSky(g);
-      play(g, modelOuts(g));
-      const pl = propLine(id, inUnit(id, g));
-      say(L().nowPlaying(i+1, list.length, pl.label, pl.word));
-      i++;
-      st.tourTimer = setTimeout(stepFn, 1300);
-    };
-    stepFn();
-    if(tourBtn && tourBtn.isConnected) tourBtn.replaceWith(tourButton(true));
-  }
-  function stopTour(){
-    const wasPlaying = !!st.tourTimer;
+  function stopTour(grp){
+    const st = S(grp);
     if(st.tourTimer){ clearTimeout(st.tourTimer); st.tourTimer = null; }
-    // Put the Play label back only where the button is still on screen
-    // for a model that still has a property to tour.
-    if(wasPlaying && tourBtn && tourBtn.isConnected && G.inputs.length) tourBtn.replaceWith(tourButton(false));
-  }
-  function tourButton(playing){
-    const Lx = L(), d = inT(G.inputs[0]);
-    tourBtn = btn(playing ? Lx.stop : Lx.playTour(d.label, d.lo, d.hi), ()=> playing ? stopTour() : startTour(),
-                  { cls:'btn--primary', icon: playing ? 'stop' : 'play', id:'teachTour' });
-    return tourBtn;
   }
 
-  // ---------------------------------------------------------------
-  //  Lesson files (the same format as Semantics → Linear Regression)
-  // ---------------------------------------------------------------
-  function saveLesson(){
-    const payload = window.__lrSerialize(G);
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = el('a', { href:url, download:(G.lr.name || 'lesson').replace(/[^A-Za-z0-9_\-.]/g,'_') + '.lr.json' });
-    document.body.appendChild(a); a.click();
-    setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 0);
-    say(L().saved);
-  }
-  function openLessonObject(obj){
-    const tmp = window.__sonifNewGroup();
-    const info = window.__lrLoad(tmp, obj);          // validates; throws on a bad file
-    const wasUsing = isUsing();
-    G.inputs = tmp.inputs; G.outputs = tmp.outputs;
-    Object.assign(G.lr, tmp.lr);
-    st.trainedSig = signature();
-    st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.editIdx = -1; st.hint = '';
-    if(wasUsing) install(); else window.__sonifRefresh && window.__sonifRefresh();
-    go(4, L().opened(info.K, info.M, G.lr.dataset.length));
-  }
-  window.__teachOpenLesson = openLessonObject;
-  function openLessonFile(file){
-    const rdr = new FileReader();
-    rdr.onload = ()=>{
-      try{ openLessonObject(JSON.parse(rdr.result)); }
-      catch(e){ st.error = L().errFile(e.message); render(false, 'err'); }
-    };
-    rdr.onerror = ()=>{ st.error = L().errFile('—'); render(false, 'err'); };
-    rdr.readAsText(file);
-  }
+  function render(container, grp, api){
+    mounts.set(grp, { container, api });
+    const st = S(grp);
+    for(const d of (api && api.outputDefs) || []) OUT_LABELS[d.id] = d.label;
+    container.textContent = '';
+    container.classList.add('teach');
+    const live = el('p', { class:'visually-hidden', role:'status', 'aria-live':'polite' });
+    const say = (t)=>{ live.textContent = ''; setTimeout(()=>{ live.textContent = t; }, 30); };
 
-  // ---------------------------------------------------------------
-  //  Rendering
-  // ---------------------------------------------------------------
-  function render(moveFocus, focusWhat){
-    const Lx = L();
-    panel.setAttribute('lang', st.lang);
-    titleT.textContent = Lx.title;
-    document.getElementById('teachX').setAttribute('aria-label', Lx.close);
-    panel.querySelectorAll('.teach__lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
+    container.append(el('p', { class:'teach__p', text:
+      'Teach by example: show the model a few galaxies and how each should sound. It works out the rule, tells you what it learned, and plays it.' }));
 
-    const keepScroll = moveFocus ? 0 : body.scrollTop;
-    body.textContent = ''; foot.textContent = '';
-    if(G !== own){
-      const n = window.__sonifState().groups.indexOf(G) + 1;
-      body.append(el('div', { class:'teach__bound' }, el('span', { text: Lx.bound(n) }),
-        btn(Lx.ownLesson, ()=>{ bind(own); st.step = Math.min(st.step, 5); render(true); }, { cls:'btn--sm' })));
+    // ---- nothing to teach yet: say exactly what to pick, in this card's own terms ----
+    if(!grp.inputs.length || !grp.outputs.length){
+      const need = [];
+      if(!grp.inputs.length)  need.push('one or more Inputs (what the model looks at — for example “redshift z” for distance)');
+      if(!grp.outputs.length) need.push('one or more Outputs (what it may change — for example “Base frequency” for pitch)');
+      container.append(el('p', { class:'teach__empty', 'data-focus':'empty',
+        text: 'First choose, in the two boxes above: ' + need.join(', and ') + '. Hover a chip to read what it means.' }));
+      container.append(live);
+      return;
     }
-    body.append(el('p', { class:'teach__progress', text: Lx.progress(st.step, STEPS) }));
-    const sec = el('div', { class:'teach__step' });
-    const q = el('h3', { class:'teach__q', tabindex:'-1', id:'teachQ' });
-    sec.append(q);
-    const err = el('p', { class:'teach__error', id:'teachErr', role:'alert', text: st.error });
-    liveEl = el('p', { class:'visually-hidden', role:'status', 'aria-live':'polite' });
+    const filled = syncRows(grp);
+    if(filled.length) st.hint = `Your earlier examples were given the current Sound design setting for “${filled.map(id=>outT(id).label).join(', ')}”. Press “Change” on an example to set it yourself.`;
+    for(const id of grp.outputs) if(typeof st.sliders[id] !== 'number') st.sliders[id] = defaultUnit(id);
 
-    if(st.step === 1) renderPick(sec, q, 'in');
-    if(st.step === 2) renderPick(sec, q, 'out');
-    if(st.step === 3) renderExamples(sec, q);
-    if(st.step === 4) renderLearned(sec, q);
-    if(st.step === 5) renderListen(sec, q);
-
-    sec.append(err, liveEl);
-    body.append(sec);
-
-    const left = el('div', { class:'teach__row' });
-    if(st.step > 1) left.append(btn(Lx.back, back, { icon:'left', id:'teachBack' }));
-    if(G === own && (st.step > 1 || own.inputs.length)) left.append(btn(Lx.startOver, startOver, { cls:'btn--ghost', icon:'refresh', id:'teachStartOver' }));
-    if(st.undo && G === own && st.step === 1) left.append(btn(Lx.undo, undoStartOver, { icon:'undo', id:'teachUndo' }));
-    const primaryLabel = st.step === 3 ? Lx.learn : st.step === 4 ? Lx.toListen : st.step === 5 ? Lx.done : Lx.cont;
-    foot.append(left, btn(primaryLabel, next, { cls:'btn--primary', icon: st.step === 5 ? 'check' : 'right', id:'teachNext' }));
-
-    const focusId = { err:'teachErr', galaxy:'teachGalaxyHead', 'try':'teachTryHead', list:'teachListHead' }[focusWhat];
-    if(focusId){ const e = document.getElementById(focusId); if(e && (focusWhat !== 'err' || e.textContent)){ e.setAttribute('tabindex','-1'); e.focus(); } }
-    else if(moveFocus){ body.scrollTop = 0; q.focus(); }
-    if(!moveFocus && !focusId) body.scrollTop = keepScroll;
-    if(st.note){ const n = st.note; st.note = ''; say(n); }
-  }
-
-  // ---- steps 1 and 2: choose properties / sound controls -----------
-  function renderPick(sec, q, kind){
-    const Lx = L(), isIn = kind === 'in';
-    const chosen = isIn ? G.inputs : G.outputs;
-    const txt = isIn ? inT : outT;
-    q.textContent = isIn ? Lx.q1 : Lx.q2;
-    sec.append(el('p', { class:'teach__p', text: isIn ? Lx.p1 : Lx.p2 }));
-    const toggle = (id, on)=>{
-      const i = chosen.indexOf(id);
-      if(on && i < 0) chosen.push(id);
-      if(!on && i >= 0) chosen.splice(i, 1);
-      st.error = ''; st.undo = null;
-      if(!isIn && on) st.sliders[id] = defaultUnit(id);
-      save();
-      countEl.textContent = Lx.picked(chosen.length);
-      const e = document.getElementById('teachErr'); if(e) e.textContent = '';
-      fs.removeAttribute('aria-invalid');
-    };
-    const choice = (id)=>{
-      const d = txt(id);
-      const input = el('input', { type:'checkbox', value:id, checked: chosen.includes(id) ? true : null, 'data-id':id });
-      input.addEventListener('change', ()=> toggle(id, input.checked));
-      return el('label', { class:'teach__choice' }, input, el('div', null, el('b', { text:d.label }), el('span', { text:d.desc })));
-    };
-    const fs = el('fieldset', { 'aria-labelledby':'teachQ', 'aria-describedby':'teachErr', 'aria-invalid': st.error ? 'true' : null });
-    (isIn ? IN_FEATURED : OUT_FEATURED).forEach(id => fs.append(choice(id)));
-    const groups = isIn ? IN_GROUPS : OUT_GROUPS;
-    const hasMoreChosen = chosen.some(id => !(isIn ? IN_FEATURED : OUT_FEATURED).includes(id));
-    const more = el('details', { class:'teach__more', open: hasMoreChosen ? true : null },
-                    el('summary', { text: isIn ? Lx.moreIn : Lx.moreOut }));
-    for(const [gk, ids] of groups){
-      more.append(el('h4', { class:'teach__subhead', text: Lx.groups[gk] }));
-      ids.forEach(id => more.append(choice(id)));
+    // =================== 1 · Examples ===================
+    container.append(el('h4', { class:'teach__q', text:'1 · Examples' }));
+    const narrow = narrowInputs(grp.inputs);
+    if(narrow.length && datasetFitSize() > (RA_HI - RA_LO) + 1e-6){
+      container.append(el('div', { class:'teach__bound', 'data-role':'alike', role:'note' },
+        el('span', { text: `In the part of the sky you are looking at, most galaxies have nearly the same ${narrow.map(id=>'“'+inT(id).label+'”').join(', ')}, so they will sound much alike here. The whole catalogue has far more variety.` }),
+        btn('Show the whole catalogue', ()=>{ document.getElementById('camFit').click(); st.galaxy = null; st.tryGalaxy = null; rerender(grp); }, { cls:'btn--sm', icon:'fit', act:'showall' })));
     }
-    fs.append(more);
-    sec.append(fs);
-    const countEl = el('p', { class:'teach__picked', role:'status', text: Lx.picked(chosen.length) });
-    sec.append(countEl);
-  }
-
-  // ---- step 3: examples --------------------------------------------
-  function renderExamples(sec, q){
-    const Lx = L();
-    q.textContent = Lx.q3;
-    sec.append(el('p', { class:'teach__p', text: Lx.p3 }));
-    const alike3 = varietyNotice(G.inputs);
-    if(alike3) sec.append(alike3);
-    ensureSliders();
-    const editing = st.editIdx >= 0 && rows()[st.editIdx];
+    const rs = rowsOf(grp);
+    const editing = st.editIdx >= 0 ? rs[st.editIdx] : null;
     if(!editing){
-      if(!st.galaxy || !usable(st.galaxy)) st.galaxy = suggestGalaxy();
-      if(st.galaxy) showInSky(st.galaxy);
+      if(!st.galaxy || !usable(grp, st.galaxy) || cat.indexOf(st.galaxy) < 0) st.galaxy = suggestGalaxy(grp);
     }
-    // --- the galaxy (or the example being changed) ---
-    const card = el('div', { class:'teach__galaxy' });
     const g = editing ? galaxyByName(editing.name) : st.galaxy;
-    const head = el('div', { class:'teach__value', id:'teachGalaxyHead', text: editing ? Lx.editing(st.editIdx + 1) : Lx.thisGalaxy });
-    card.append(head);
+    const card = el('div', { class:'teach__galaxy' });
+    card.append(el('div', { class:'teach__value', 'data-focus':'galaxy', text: editing ? `Changing example ${st.editIdx + 1}. Set the sound again, then save.` : 'This galaxy' }));
     if(g || editing){
-      if(g) card.append(el('div', { class:'teach__galaxy-name', text: g.sdss_name }));
+      if(g) card.append(el('div', { class:'teach__galaxy-name', text: g.sdss_name + '  (id ' + g.catalog_id + ')' }));
       const ul = el('ul', { class:'teach__props' });
-      for(const id of G.inputs){
+      for(const id of grp.inputs){
         const raw = editing ? editing.in[id] : sonifInputDef(id).get(g);
         const t = inUnitRaw(id, raw);
         if(!isFinite(t)) continue;
-        const pl = propLine(id, t, g);
+        const d = inT(id);
         const track = el('div', { class:'teach__meter-track', 'aria-hidden':'true' });
         const dot = el('span', { class:'teach__meter-dot' }); dot.style.left = (t*100).toFixed(1) + '%';
         track.append(dot);
-        ul.append(el('li', null, el('span', null, el('b', { text: pl.label + ': ' }), el('span', { class:'w', text: pl.word })),
-                                  el('div', { class:'teach__meter' }, el('span', { text: cap(pl.lo) }), track, el('span', { text: cap(pl.hi) }))));
+        ul.append(el('li', { title: d.desc }, el('span', null, el('b', { text: d.full + ': ' }), el('span', { class:'w', text: propWord(id, t, g) })),
+                                  el('div', { class:'teach__meter' }, el('span', { text: cap(d.lo) }), track, el('span', { text: cap(d.hi) }))));
       }
       card.append(ul);
     } else {
-      card.append(el('p', { class:'teach__p', text: Lx.errNoGalaxy }));
+      card.append(el('p', { class:'teach__p', text:'There are no galaxies with these measurements in view. Zoom out or move the sky, then try again.' }));
     }
     if(!editing){
       const row = el('div', { class:'teach__row' });
-      row.append(btn(Lx.anotherGalaxy, ()=>{ st.error=''; st.galaxy = suggestGalaxy(st.galaxy); showInSky(st.galaxy); render(false, 'galaxy'); }, { cls:'btn--sm', icon:'refresh', id:'teachAnother' }));
-      row.append(st.picking ? btn(Lx.cancelPick, ()=>{ stopPick(); render(false); }, { cls:'btn--sm', icon:'x', pressed:'true' })
-                            : btn(Lx.pickSky, ()=>startPick('example'), { cls:'btn--sm', icon:'map' }));
+      row.append(btn('Show another galaxy', ()=>{ st.error=''; st.galaxy = suggestGalaxy(grp, st.galaxy); showInSky(st.galaxy); rerender(grp, 'galaxy'); }, { cls:'btn--sm', icon:'refresh', act:'another' }));
+      row.append(st.picking
+        ? btn('Cancel picking', ()=>{ stopPick(); rerender(grp); }, { cls:'btn--sm', icon:'x', pressed:'true' })
+        : btn('Pick a galaxy in the sky', ()=>{
+            stopPick(); st.picking = true; pickOwner = grp; skyWrap.classList.add('teach__picking');
+            window.__teachPick = (gal)=>{
+              const purpose = st.pickFor; stopPick();
+              const miss = grp.inputs.find(id => !isFinite(inUnit(id, gal)));
+              if(miss){ st.error = `This galaxy has no measurement for “${inT(miss).label}”. Pick another galaxy.`; rerender(grp, 'err'); return true; }
+              st.error = '';
+              if(purpose === 'try'){ st.tryGalaxy = gal; showInSky(gal); rerender(grp, 'try'); }
+              else { st.galaxy = gal; st.editIdx = -1; showInSky(gal); rerender(grp, 'galaxy'); }
+              return true;
+            };
+            st.pickFor = 'example';
+            rerender(grp);
+          }, { cls:'btn--sm', icon:'map', act:'pick' }));
       card.append(row);
-      if(st.picking) card.append(el('p', { class:'teach__p teach__p--sub', text: Lx.picking }));
+      if(st.picking && st.pickFor === 'example') card.append(el('p', { class:'teach__p teach__p--sub', text:'Click a galaxy in the sky. Press Esc to cancel.' }));
     }
-    sec.append(card);
+    container.append(card);
 
-    // --- how it should sound: one slider per chosen sound control ---
     if(g || editing){
-      sec.append(el('h3', { class:'teach__q teach__q--sub', text: Lx.shouldSound }));
+      container.append(el('h5', { class:'teach__q teach__q--sub', text:'How should it sound?' }));
       const box = el('div', null);
-      for(const id of G.outputs){
+      for(const id of grp.outputs){
         const d = outT(id);
-        const sid = 'teachSlider-' + id;
-        const range = el('input', { type:'range', id:sid, min:'0', max:'1', step:'0.01', value:String(st.sliders[id]),
+        const sid = `${st.uid}-s-${id}`;
+        const range = el('input', { type:'range', id:sid, 'data-out':id, min:'0', max:'1', step:'0.01', value:String(st.sliders[id]),
                                     'aria-valuetext': word5(d.lo, d.hi, st.sliders[id]) });
         const w = el('p', { class:'word', text: cap(word5(d.lo, d.hi, st.sliders[id])) });
         range.addEventListener('input', ()=>{
@@ -7410,231 +6855,231 @@ layout(); dirty=true; display();
           const ww = word5(d.lo, d.hi, st.sliders[id]);
           range.setAttribute('aria-valuetext', ww); w.textContent = cap(ww);
         });
-        box.append(el('div', { class:'teach__sound' }, el('label', { for:sid, text:d.label }),
+        box.append(el('div', { class:'teach__sound', title:d.desc }, el('label', { for:sid, text:d.full }),
                       el('div', { class:'teach__slider' }, el('span', { text: cap(d.lo) }), range, el('span', { text: cap(d.hi) })), w));
       }
-      sec.append(box);
-      // a resonance position/width is inaudible while its strength is 0 dB
+      container.append(box);
+      const snap = window.__oscReadAll ? window.__oscReadAll() : {};
       for(const k of [1,2,3]){
-        const usesShape = G.outputs.includes('fmtF'+k) || G.outputs.includes('fmtW'+k);
-        const snap = window.__oscReadAll ? window.__oscReadAll() : {};
-        if(usesShape && !G.outputs.includes('fmtB'+k) && !(Math.abs(snap['fmtB'+k]) > 0.05)){
-          sec.append(el('p', { class:'teach__hint' }, el('span', { text: Lx.formantHint(k) }),
-            btn(Lx.addStrength(k), ()=>{ G.outputs.push('fmtB'+k); st.sliders['fmtB'+k] = 0.85; const f = syncRows(); st.hint = f.length ? Lx.autoFilled(f.map(i=>outT(i).label).join(', ')) : ''; save(); render(false); }, { cls:'btn--sm', icon:'plus' })));
+        const usesShape = grp.outputs.includes('fmtF'+k) || grp.outputs.includes('fmtW'+k);
+        if(usesShape && !grp.outputs.includes('fmtB'+k) && !(Math.abs(snap['fmtB'+k]) > 0.05)){
+          container.append(el('p', { class:'teach__hint' }, el('span', { text:`“Formant ${k}” position and width are only heard when “Boost ${k}” is raised.` }),
+            btn(`Also teach Boost ${k}`, ()=>{ grp.outputs.push('fmtB'+k); st.sliders['fmtB'+k] = 0.85; rerender(grp); }, { cls:'btn--sm', icon:'plus' })));
         }
       }
+      const sliderOuts = ()=>{ const o = {}; for(const id of grp.outputs) o[id] = toVal(id, st.sliders[id]); return o; };
       const r2 = el('div', { class:'teach__row' });
-      r2.append(btn(Lx.listen, ()=> play(g, sliderOuts()), { icon:'play', id:'teachListen' }));
+      r2.append(btn('Listen', ()=> play(grp, g, sliderOuts()), { icon:'play', act:'listen' }));
       if(editing){
-        r2.append(btn(Lx.saveChange(st.editIdx + 1), ()=>{
-          for(const id of G.outputs) editing.out[id] = toVal(id, st.sliders[id]);
-          const n = st.editIdx + 1; st.editIdx = -1; st.error = ''; save();
-          st.note = Lx.changed(n); render(false, 'list');
-        }, { cls:'btn--primary', icon:'check', id:'teachSaveChange' }));
-        r2.append(btn(Lx.cancelChange, ()=>{ st.editIdx = -1; render(false, 'list'); }, { icon:'x' }));
+        r2.append(btn(`Save changes to example ${st.editIdx + 1}`, ()=>{
+          for(const id of grp.outputs) editing.out[id] = toVal(id, st.sliders[id]);
+          const n = st.editIdx + 1; st.editIdx = -1; st.error = '';
+          st.note = `Example ${n} changed.`; rerender(grp, 'list');
+        }, { cls:'btn--primary', icon:'check', act:'savechange' }));
+        r2.append(btn('Cancel', ()=>{ st.editIdx = -1; rerender(grp, 'list'); }, { icon:'x' }));
       } else {
-        r2.append(btn(Lx.addExample, ()=>{
+        r2.append(btn('Add this example', ()=>{
           const row = { name: g.sdss_name, in:{}, out:{} };
-          for(const id of G.inputs){
+          for(const id of grp.inputs){
             const raw = sonifInputDef(id).get(g);
-            if(!(typeof raw === 'number' && isFinite(raw))){ st.error = Lx.errMissing(inT(id).label); return render(false, 'err'); }
+            if(!(typeof raw === 'number' && isFinite(raw))){ st.error = `This galaxy has no measurement for “${inT(id).label}”. Pick another galaxy.`; return rerender(grp, 'err'); }
             row.in[id] = raw;
           }
-          for(const id of G.outputs) row.out[id] = toVal(id, st.sliders[id]);
-          rows().push(row);
-          st.undo = null; st.error = ''; save();
-          st.galaxy = suggestGalaxy(g);          // a contrasting galaxy next
-          st.note = Lx.added(rows().length);
-          render(false, 'galaxy');
-        }, { icon:'plus', id:'teachAdd' }));
+          for(const id of grp.outputs) row.out[id] = toVal(id, st.sliders[id]);
+          rs.push(row);
+          st.error = '';
+          st.galaxy = suggestGalaxy(grp, g);      // a contrasting galaxy next
+          showInSky(st.galaxy);
+          st.note = `Example added. You have ${rs.length}.`;
+          rerender(grp, 'galaxy');
+        }, { icon:'plus', act:'add' }));
       }
-      sec.append(r2);
+      container.append(r2);
     }
-    if(st.hint) sec.append(el('p', { class:'teach__p teach__p--sub', text: st.hint }));
+    if(st.hint){ container.append(el('p', { class:'teach__p teach__p--sub', text: st.hint })); st.hint = ''; }
 
-    // --- the examples so far ---
-    sec.append(el('h3', { class:'teach__q teach__q--sub', id:'teachListHead', text: Lx.yourExamples }));
-    sec.append(el('p', { class:'teach__count', id:'teachCount', text: Lx.needCount(needed(), G.inputs.length, rows().length) }));
-    const rs = rows();
+    container.append(el('h5', { class:'teach__q teach__q--sub', 'data-focus':'list', text:'Your examples' }));
+    const need = needed(grp);
+    container.append(el('p', { class:'teach__count', 'data-role':'count', text: grp.inputs.length === 1
+      ? `At least ${need} examples are needed. You have ${rs.length}.`
+      : `You chose ${grp.inputs.length} inputs, so at least ${need} examples are needed. You have ${rs.length}.` }));
     if(!rs.length){
-      sec.append(el('p', { class:'teach__empty', text: Lx.noExamples }));
+      container.append(el('p', { class:'teach__empty', text:'No examples yet. Add the galaxy above when it sounds right.' }));
     } else {
       const ul = el('ul', { class:'teach__examples' });
       rs.forEach((r, i)=>{
         const gal = galaxyByName(r.name);
-        const left = G.inputs.map(id => { const t = inUnitRaw(id, r.in[id]); const d = inT(id); return `${d.label}: ${isFinite(t) ? word5(d.lo, d.hi, t) : '—'}`; }).join(' · ');
-        const right = G.outputs.map(id => { const t = toUnit(id, r.out[id]); const d = outT(id); return `${d.label}: ${isFinite(t) ? word5(d.lo, d.hi, t) : '—'}`; }).join(' · ');
+        const left = grp.inputs.map(id => { const t = inUnitRaw(id, r.in[id]); const d = inT(id); return `${d.label}: ${isFinite(t) ? word5(d.lo, d.hi, t) : '—'}`; }).join(' · ');
+        const right = grp.outputs.map(id => { const t = toUnit(id, r.out[id]); const d = outT(id); return `${d.label}: ${isFinite(t) ? word5(d.lo, d.hi, t) : '—'}`; }).join(' · ');
         const txt = el('div', { class:'txt' }, el('span', { text: left }), el('span', null, el('b', { text: '→ ' + right })));
-        if(r.name) txt.append(el('small', { text: r.name }));
+        txt.append(el('small', { text: r.name || 'typed in the Advanced table' }));
         const acts = el('div', { class:'acts' },
-          btn(Lx.listen, ()=>{ const o = {}; for(const id of G.outputs) o[id] = r.out[id]; play(gal || st.galaxy, o); }, { cls:'btn--sm', icon:'play', aria:`${Lx.listen}: ${Lx.exN(i+1)}` }),
-          btn(Lx.change, ()=>{ st.editIdx = i; for(const id of G.outputs){ const t = toUnit(id, r.out[id]); st.sliders[id] = isFinite(t) ? t : defaultUnit(id); } if(gal) showInSky(gal); render(false, 'galaxy'); }, { cls:'btn--sm', icon:'sliders', aria:`${Lx.change}: ${Lx.exN(i+1)}` }),
-          btn(Lx.remove, ()=>{ rs.splice(i, 1); if(st.editIdx === i) st.editIdx = -1; else if(st.editIdx > i) st.editIdx--; save(); st.note = Lx.removed(rs.length); render(false, 'list'); }, { cls:'btn--sm btn--ghost', icon:'x', aria:`${Lx.remove}: ${Lx.exN(i+1)}` }));
+          btn('Listen', ()=>{ const o = {}; for(const id of grp.outputs) if(isFinite(r.out[id])) o[id] = r.out[id]; play(grp, gal || st.galaxy, o); }, { cls:'btn--sm', icon:'play', aria:`Listen to example ${i+1}` }),
+          btn('Change', ()=>{ st.editIdx = i; for(const id of grp.outputs){ const t = toUnit(id, r.out[id]); st.sliders[id] = isFinite(t) ? t : defaultUnit(id); } if(gal) showInSky(gal); rerender(grp, 'galaxy'); }, { cls:'btn--sm', icon:'sliders', aria:`Change example ${i+1}`, act:'change' }),
+          btn('Remove', ()=>{ rs.splice(i, 1); if(st.editIdx === i) st.editIdx = -1; else if(st.editIdx > i) st.editIdx--; st.note = `Example removed. You have ${rs.length}.`; rerender(grp, 'list'); }, { cls:'btn--sm btn--ghost', icon:'x', aria:`Remove example ${i+1}`, act:'remove' }));
         ul.append(el('li', { class: st.editIdx === i ? 'is-editing' : '' }, el('span', { class:'n', text: String(i+1) + '.' }), txt, acts));
       });
-      sec.append(ul);
+      container.append(ul);
     }
-  }
 
-  // ---- step 4: what was learned --------------------------------------
-  function ensureLearned(){
-    if(isTrained()) return true;
-    const v = validate();
-    if(v){ st.error = v; st.step = 3; return false; }
-    try{ learn(); return true; }catch(e){ st.error = L().errLearn(e.message); st.step = 3; return false; }
-  }
-  function renderLearned(sec, q){
-    const Lx = L();
-    if(!ensureLearned()) return renderExamples(sec, q);
-    q.textContent = Lx.q4;
-    const K = G.lr.inputIds.length, M = G.lr.outputIds.length;
-    sec.append(el('p', { class:'teach__p', text: Lx.learnedIntro(K, M) }));
-    G.lr.outputIds.forEach((oid, m)=>{
-      const o = outT(oid);
-      const cardEl = el('div', { class:'teach__learned', 'data-out':oid });
-      cardEl.append(el('h4', { text: o.label }));
-      const list = sentencesFor(G, m);
-      const anyEffect = list.some(s => strengthIdx(s.w) >= 0);
-      if(!anyEffect) cardEl.append(el('p', null, el('b', { text: Lx.flat })));
-      const grid = el('div', { class:'teach__infl' });
-      for(const s of list){
-        grid.append(el('p', { text: s.text }));
-        const bar = el('div', { class:'teach__bar', 'aria-hidden':'true' });
-        const fill = el('i'); const wv = Math.max(-1, Math.min(1, s.w));
-        fill.style.left  = (wv >= 0 ? 50 : 50 + wv*50) + '%';
-        fill.style.width = (Math.abs(wv)*50) + '%';
-        bar.append(fill);
-        grid.append(el('div', null, bar, el('div', { class:'teach__bar-ends' }, el('span', { text:'← ' + cap(o.lo) }), el('span', { text: cap(o.hi) + ' →' }))));
+    // =================== 2 · Learn ===================
+    container.append(el('h4', { class:'teach__q', text:'2 · Learn' }));
+    const current = upToDate(grp);
+    const learnRow = el('div', { class:'teach__row' });
+    learnRow.append(btn(current ? 'Learn again' : 'Learn from my examples', ()=>{
+      const v = validate(grp);
+      if(v){ st.error = v; return rerender(grp, 'err'); }
+      try{
+        window.__lrTrain(grp);
+        st.trainedSig = signature(grp); st.error = '';
+        st.note = `Learned from ${rs.length} examples.`;
+        if(api && api.updateStatus) api.updateStatus();
+        rerender(grp, 'learned');
+      }catch(e){ st.error = 'The model could not learn from these examples: ' + e.message; rerender(grp, 'err'); }
+    }, { cls: current ? '' : 'btn--primary', icon:'check', act:'learn' }));
+    learnRow.append(el('span', { class:'teach__p teach__p--sub', 'data-role':'learnstate', role:'status', text:
+      current ? `Learned from ${grp.lr.metrics ? grp.lr.metrics.n : rs.length} examples.`
+              : (grp.lr.trained ? 'Your choices or examples changed since the model last learned — learn again to update it.' : 'Not learned yet.') }));
+    container.append(learnRow);
+    container.append(el('p', { class:'teach__error', 'data-focus':'err', role:'alert', text: st.error }));
+
+    // =================== 3 · What it learned ===================
+    if(current){
+      const lr = grp.lr, K = lr.inputIds.length, M = lr.outputIds.length;
+      container.append(el('h4', { class:'teach__q', 'data-focus':'learned', text:'3 · What it learned' }));
+      container.append(el('p', { class:'teach__p teach__p--sub', text:'A longer bar means a stronger effect; the side of the bar shows the direction.' }));
+      if(lr.outputSpace === 'native'){
+        container.append(el('p', { class:'teach__p teach__p--sub', text:'This model was loaded from an older file whose numbers are in oscillator units, so its rule cannot be put into words here. Press “Learn again” to convert it.' }));
+      } else {
+        lr.outputIds.forEach((oid, m)=>{
+          const o = outT(oid);
+          const cardEl = el('div', { class:'teach__learned', 'data-out':oid });
+          cardEl.append(el('h5', { text: o.full }));
+          const list = sentencesFor(grp, m);
+          if(!list.some(s => strengthIdx(s.w) >= 0)) cardEl.append(el('p', null, el('b', { text: FLAT })));
+          const grid = el('div', { class:'teach__infl' });
+          for(const s of list){
+            grid.append(el('p', { text: s.text }));
+            const bar = el('div', { class:'teach__bar', 'aria-hidden':'true' });
+            const fill = el('i'); const wv = Math.max(-1, Math.min(1, s.w));
+            fill.style.left  = (wv >= 0 ? 50 : 50 + wv*50) + '%';
+            fill.style.width = (Math.abs(wv)*50) + '%';
+            bar.append(fill);
+            grid.append(el('div', null, bar, el('div', { class:'teach__bar-ends' }, el('span', { text:'← ' + cap(o.lo) }), el('span', { text: cap(o.hi) + ' →' }))));
+          }
+          cardEl.append(grid, el('p', { class:'teach__p--sub', text: fitSentence(grp, m) }));
+          container.append(cardEl);
+        });
+        if(K === 1 && M === 1){
+          const d = inT(lr.inputIds[0]), o = outT(lr.outputIds[0]);
+          const cv = el('canvas', { class:'teach__chart', role:'img',
+            'aria-label': `${d.label} (${d.lo} to ${d.hi}) against ${o.label} (${o.lo} to ${o.hi}). ${sentencesFor(grp, 0)[0].text}` });
+          container.append(cv);
+          requestAnimationFrame(()=> drawChart(cv, grp, container));
+        }
       }
-      cardEl.append(grid);
-      cardEl.append(el('p', { class:'teach__p--sub', text: fitSentence(G, m) }));
-      sec.append(cardEl);
-    });
-    if(K === 1 && M === 1){
-      const d = inT(G.lr.inputIds[0]), o = outT(G.lr.outputIds[0]);
-      const cv = el('canvas', { class:'teach__chart', role:'img',
-        'aria-label': `${d.label} (${d.lo} → ${d.hi}) / ${o.label} (${o.lo} → ${o.hi}). ${sentencesFor(G, 0)[0].text}` });
-      sec.append(cv);
-      requestAnimationFrame(()=> drawChart(cv));
+
+      // =================== 4 · Listen ===================
+      container.append(el('h4', { class:'teach__q', text:'4 · Listen' }));
+      const drivers = lr.outputSpace === 'native' ? [] : lr.inputIds.filter((id, i)=> lr.outputIds.some((_, m)=> strengthIdx(weight(grp, i, m)) >= 0));
+      const narrow5 = narrowInputs(drivers);
+      if(narrow5.length && datasetFitSize() > (RA_HI - RA_LO) + 1e-6 && !narrow.length){
+        container.append(el('p', { class:'teach__p teach__p--sub', text:`Most galaxies in view have nearly the same ${narrow5.map(id=>'“'+inT(id).label+'”').join(', ')}, so they will sound alike here. Zoom out for more variety.` }));
+      }
+      // tour across the first input
+      const d0 = inT(grp.inputs[0]);
+      const touring = !!st.tourTimer;
+      container.append(el('div', { class:'teach__row' }, btn(touring ? 'Stop' : `Play 5 galaxies: ${d0.label} from ${d0.lo} to ${d0.hi}`, ()=>{
+        if(st.tourTimer){ stopTour(grp); return rerender(grp); }
+        const id = grp.inputs[0], pool = cat.filter(x => usable(grp, x)), picks = [];
+        for(const target of [0.05, 0.3, 0.5, 0.7, 0.95]){
+          let best = null, bd = Infinity;
+          for(const x of pool){ if(picks.includes(x)) continue; const dd = Math.abs(inUnit(id, x) - target); if(dd < bd){ bd = dd; best = x; } }
+          if(best) picks.push(best);
+        }
+        picks.sort((a,b)=> inUnit(id, a) - inUnit(id, b));
+        if(!picks.length){ st.error = 'There are no galaxies with these measurements in view.'; return rerender(grp, 'err'); }
+        let i = 0;
+        const stepFn = ()=>{
+          if(i >= picks.length){ st.tourTimer = null; return rerender(grp); }
+          const x = picks[i]; showInSky(x); play(grp, x, modelOuts(grp, x));
+          const m = mounts.get(grp), lv = m && m.container.querySelector('[role=status][aria-live]');
+          if(lv) lv.textContent = `Playing ${i+1} of ${picks.length}. ${d0.label}: ${propWord(id, inUnit(id, x))}.`;
+          i++; st.tourTimer = setTimeout(stepFn, 1300);
+        };
+        st.tourTimer = setTimeout(stepFn, 0);
+        rerender(grp);
+      }, { cls:'btn--primary', icon: touring ? 'stop' : 'play', act:'tour' })));
+
+      // try any galaxy
+      container.append(el('h5', { class:'teach__q teach__q--sub', 'data-focus':'try', text:'Try any galaxy' }));
+      if(!st.tryGalaxy || !usable(grp, st.tryGalaxy) || cat.indexOf(st.tryGalaxy) < 0) st.tryGalaxy = cat.find(x => usable(grp, x)) || null;
+      const tcard = el('div', { class:'teach__galaxy' });
+      if(st.tryGalaxy){
+        const x = st.tryGalaxy;
+        tcard.append(el('div', { class:'teach__galaxy-name', text: x.sdss_name + '  (id ' + x.catalog_id + ')' }));
+        const ul = el('ul', { class:'teach__props' });
+        for(const id of grp.inputs) ul.append(el('li', null, el('b', { text: inT(id).label + ':' }), el('span', { class:'w', text: propWord(id, inUnit(id, x), x) })));
+        tcard.append(ul, el('p', { class:'teach__p teach__p--sub', text:'For this galaxy the model chooses:' }));
+        const outs = modelOuts(grp, x);
+        const ol = el('ul', { class:'teach__props', 'data-role':'tryouts' });
+        for(const id of lr.outputIds){ if(!(id in outs)) continue; const d = outT(id); ol.append(el('li', null, el('b', { text: d.label + ':' }), el('span', { class:'w', text: word5(d.lo, d.hi, toUnit(id, outs[id])) }))); }
+        tcard.append(ol);
+        const row = el('div', { class:'teach__row' });
+        row.append(btn('Listen', ()=>{ showInSky(x); play(grp, x, modelOuts(grp, x)); }, { icon:'play', act:'trylisten' }));
+        row.append(btn('Show another galaxy', ()=>{
+          // the galaxy in view whose predicted sound differs most from this one
+          const pool = cat.filter(y => usable(grp, y) && y !== x);
+          const vec = (y)=>{ const o = modelOuts(grp, y); return lr.outputIds.map(id => toUnit(id, o[id])); };
+          const cur = vec(x); let best = null, bd = -1;
+          for(const y of pool){ const v = vec(y); let dd = 0; for(let k=0;k<v.length;k++){ const e = (v[k]-cur[k]) || 0; dd += e*e; } dd += Math.random()*1e-4; if(dd > bd){ bd = dd; best = y; } }
+          if(best){ st.tryGalaxy = best; showInSky(best); }
+          rerender(grp, 'try');
+        }, { cls:'btn--sm', icon:'refresh', act:'tryanother' }));
+        row.append(btn('Pick a galaxy in the sky', ()=>{
+          stopPick(); st.picking = true; st.pickFor = 'try'; pickOwner = grp; skyWrap.classList.add('teach__picking');
+          window.__teachPick = (gal)=>{
+            stopPick();
+            if(!usable(grp, gal)){ st.error = 'This galaxy lacks one of the chosen measurements. Pick another galaxy.'; rerender(grp, 'err'); return true; }
+            st.tryGalaxy = gal; showInSky(gal); rerender(grp, 'try'); return true;
+          };
+          rerender(grp);
+        }, { cls:'btn--sm', icon:'map' }));
+        tcard.append(row);
+        if(st.picking && st.pickFor === 'try') tcard.append(el('p', { class:'teach__p teach__p--sub', text:'Click a galaxy in the sky. Press Esc to cancel.' }));
+      } else {
+        tcard.append(el('p', { class:'teach__p', text:'There are no galaxies with these measurements in view.' }));
+      }
+      container.append(tcard);
+
+      // hearing it on every click = the panel's own Apply & activate
+      const active = window.__sonifActive && window.__sonifActive();
+      const useBox = el('div', { class: active ? 'teach__on' : 'teach__galaxy', 'data-role':'use' });
+      useBox.append(el('p', { class:'teach__p', role:'status', text: active
+        ? 'The mapping is active: click any galaxy in the sky, or play a route, to hear this model.'
+        : 'To hear this model whenever you click a galaxy or play a route, activate the mapping.' }));
+      if(!active) useBox.append(el('div', { class:'teach__row' }, btn('Apply & activate', ()=>{ document.getElementById('sonifApply').click(); rerender(grp); }, { cls:'btn--primary', icon:'check', act:'activate' })));
+      container.append(useBox);
+
+      if(api && api.saveModel){
+        container.append(el('div', { class:'teach__row' },
+          btn('Save this model to a file', api.saveModel, { icon:'folder', act:'save' }),
+          btn('Open a saved model', api.loadModel, { icon:'folder', act:'open' })));
+      }
     }
+    container.append(live);
+    if(st.note){ const n = st.note; st.note = ''; say(n); }
   }
 
-  // ---- step 5: listen, try, use, save, numbers -------------------------
-  function describeOuts(o){
-    return G.lr.outputIds.filter(id => id in o).map(id => { const d = outT(id); return `${d.label}: ${word5(d.lo, d.hi, toUnit(id, o[id]))}`; });
-  }
-  function renderListen(sec, q){
-    const Lx = L();
-    if(!ensureLearned()) return renderExamples(sec, q);
-    q.textContent = Lx.q5;
-    // only properties that actually move a sound control matter here
-    const drivers = G.lr.inputIds.filter((id, i)=> G.lr.outputIds.some((_, m)=> strengthIdx(weight(G, i, m)) >= 0));
-    const alike5 = varietyNotice(drivers);
-    if(alike5) sec.append(alike5);
-    sec.append(el('div', { class:'teach__row' }, tourButton(false)));
-
-    // try any galaxy
-    sec.append(el('h3', { class:'teach__q teach__q--sub', id:'teachTryHead', text: Lx.tryTitle }));
-    if(!st.tryGalaxy || !usable(st.tryGalaxy)) st.tryGalaxy = cat.find(usable) || null;
-    const card = el('div', { class:'teach__galaxy' });
-    if(st.tryGalaxy){
-      const g = st.tryGalaxy;
-      card.append(el('div', { class:'teach__galaxy-name', text: g.sdss_name }));
-      const ul = el('ul', { class:'teach__props' });
-      for(const id of G.inputs){ const pl = propLine(id, inUnit(id, g), g); ul.append(el('li', null, el('b', { text: pl.label + ':' }), el('span', { class:'w', text: pl.word }))); }
-      card.append(ul);
-      card.append(el('p', { class:'teach__p teach__p--sub', text: Lx.tryChooses }));
-      const outs = modelOuts(g);
-      const ol = el('ul', { class:'teach__props', id:'teachTryOuts' });
-      describeOuts(outs).forEach(line => { const [a, b] = line.split(/: (.+)/); ol.append(el('li', null, el('b', { text: a + ':' }), el('span', { class:'w', text: b }))); });
-      card.append(ol);
-      const row = el('div', { class:'teach__row' });
-      row.append(btn(Lx.listen, ()=>{ showInSky(g); play(g, modelOuts(g)); }, { icon:'play', id:'teachTryListen' }));
-      row.append(btn(Lx.anotherGalaxy, ()=>{
-        // the galaxy in view whose predicted sound differs most from this one
-        const pool = cat.filter(x => usable(x) && x !== st.tryGalaxy);
-        const vec = (x)=>{ const o = modelOuts(x); return G.lr.outputIds.map(id => toUnit(id, o[id])); };
-        const cur = vec(st.tryGalaxy);
-        let best = null, bd = -1;
-        for(const x of pool){ const v = vec(x); let d = 0; for(let k=0;k<v.length;k++){ const e = (v[k]-cur[k]) || 0; d += e*e; } d += Math.random()*1e-4; if(d > bd){ bd = d; best = x; } }
-        if(best){ st.tryGalaxy = best; showInSky(best); }
-        render(false, 'try');
-      }, { cls:'btn--sm', icon:'refresh', id:'teachTryAnother' }));
-      row.append(st.picking ? btn(Lx.cancelPick, ()=>{ stopPick(); render(false); }, { cls:'btn--sm', icon:'x', pressed:'true' })
-                            : btn(Lx.pickSky, ()=>startPick('try'), { cls:'btn--sm', icon:'map' }));
-      card.append(row);
-      if(st.picking) card.append(el('p', { class:'teach__p teach__p--sub', text: Lx.picking }));
-    } else {
-      card.append(el('p', { class:'teach__p', text: Lx.errNoGalaxy }));
-    }
-    sec.append(card);
-
-    // use on click
-    if(G === own){
-      const using = isUsing();
-      const useBtn = btn(Lx.useIt, ()=>{ using ? uninstall() : install(); render(false); const b = document.getElementById('teachUse'); if(b) b.focus(); },
-                         { pressed: String(using), id:'teachUse', icon: using ? 'check' : 'music' });
-      sec.append(el('div', { class: using ? 'teach__on' : '' }, el('div', { class:'teach__row' }, useBtn),
-        el('p', { class:'teach__p', style:'margin-top:var(--space-2)', role:'status', text: using ? Lx.usingIt : Lx.notUsing })));
-    } else {
-      sec.append(el('p', { class:'teach__p teach__p--sub', text: Lx.boundUse }));
-    }
-
-    // lesson files
-    const fileInput = el('input', { type:'file', accept:'application/json,.json', hidden:true, id:'teachFile' });
-    fileInput.addEventListener('change', ()=>{ const f = fileInput.files && fileInput.files[0]; if(f) openLessonFile(f); fileInput.value = ''; });
-    sec.append(el('div', { class:'teach__row' },
-      btn(Lx.saveFile, saveLesson, { icon:'folder', id:'teachSave' }),
-      btn(Lx.openFile, ()=> fileInput.click(), { icon:'folder', id:'teachOpen' }), fileInput));
-
-    sec.append(renderAdvanced());
-  }
-  function fmt(v){ if(typeof v !== 'number' || !isFinite(v)) return '—'; const a = Math.abs(v); return (a !== 0 && (a < 0.001 || a >= 1e5)) ? v.toExponential(2) : String(+v.toPrecision(4)); }
-  function table(caption, headRow, bodyRows){
-    const t = el('table', { class:'teach__table' }, el('caption', { text: caption }));
-    t.append(el('thead', null, el('tr', null, ...headRow.map((h, i)=> el('th', { scope:'col', text:h })))));
-    const tb = el('tbody');
-    bodyRows.forEach(r => tb.append(el('tr', null, ...r.map((c, i)=> i === 0 ? el('th', { scope:'row', text:c }) : el('td', { text:c })))));
-    t.append(tb);
-    return el('div', { class:'teach__scroll' }, t);
-  }
-  function renderAdvanced(){
-    const Lx = L(), lr = G.lr;
-    const det = el('details', { class:'teach__more teach__adv', id:'teachAdv', open: st.advOpen ? true : null }, el('summary', { text: Lx.advanced }));
-    det.addEventListener('toggle', ()=>{ st.advOpen = det.open; });
-    det.append(el('p', { class:'teach__p teach__p--sub', text: Lx.advIntro }));
-    det.append(el('p', { class:'teach__p teach__p--sub' }, el('code', { text:'W = (XᵀX + λI)⁻¹ XᵀY' })));
-    const lam = el('input', { type:'number', id:'teachRidge', min:'0', step:'0.001', value:String(lr.ridge) });
-    det.append(el('div', { class:'teach__row' }, el('label', { for:'teachRidge', text: Lx.smoothing }), lam,
-      btn(Lx.relearn, ()=>{
-        const v = Number(lam.value);
-        if(!(isFinite(v) && v >= 0)){ lam.setAttribute('aria-invalid','true'); return; }
-        lr.ridge = v; save();
-        try{ learn(); st.error = ''; }catch(e){ st.error = Lx.errLearn(e.message); }
-        st.advOpen = true; render(false);
-      }, { cls:'btn--sm', icon:'refresh', id:'teachRelearn' })));
-    det.append(el('p', { class:'teach__p teach__p--sub', text: Lx.smoothingHelp }));
-    det.append(table(Lx.tblWeights, [''].concat(lr.outputIds.map(id=>outT(id).label)),
-      [[Lx.colBase].concat(lr.outputIds.map((_, m)=> fmt(lr.W[0][m])))].concat(
-        lr.inputIds.map((id, i)=> [inT(id).label].concat(lr.outputIds.map((_, m)=> fmt(lr.W[i+1][m])))))));
-    if(lr.metrics){
-      det.append(table(Lx.tblFit, ['', Lx.colR2, Lx.colMse, Lx.colN],
-        lr.outputIds.map((id, m)=> [outT(id).label, fmt(lr.metrics.r2[m]), fmt(lr.metrics.mse[m]), String(lr.metrics.n)])));
-    }
-    det.append(table(Lx.tblExamples, ['#'].concat(lr.inputIds.map(id=>inT(id).label), lr.outputIds.map(id=>outT(id).label)),
-      rows().map((r, i)=> [String(i+1)].concat(lr.inputIds.map(id=>fmt(r.in[id])), lr.outputIds.map(id=>fmt(r.out[id]))))));
-    return det;
-  }
-
-  // One property, one sound control: examples as dots, rule as a line.
-  function drawChart(cv){
-    const d = inT(G.lr.inputIds[0]), o = outT(G.lr.outputIds[0]);
-    const inId = G.lr.inputIds[0], outId = G.lr.outputIds[0];
+  // One input, one output: examples as dots, rule as a line.
+  function drawChart(cv, grp, scope){
+    const lr = grp.lr, inId = lr.inputIds[0], outId = lr.outputIds[0];
+    const d = inT(inId), o = outT(outId);
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(200, Math.round(cv.clientWidth)), h = Math.max(120, Math.round(cv.clientHeight));
     cv.width = w * dpr; cv.height = h * dpr;
     const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
-    const css = getComputedStyle(panel);
+    const css = getComputedStyle(scope);
     const col = n => css.getPropertyValue(n).trim() || '#888';
     c.font = `13px ${col('--font-ui')}`;
     const padL = Math.ceil(Math.max(c.measureText(cap(o.hi)).width, c.measureText(cap(o.lo)).width)) + 14;
@@ -7647,50 +7092,29 @@ layout(); dirty=true; display();
     c.textAlign = 'left';  c.fillText(cap(d.lo), X(0), h - 12);
     c.textAlign = 'right'; c.fillText(cap(d.hi), X(1), h - 12);
     c.fillText(cap(o.hi), padL - 6, Y(1) + 4); c.fillText(cap(o.lo), padL - 6, Y(0));
-    const W = G.lr.W, range = G.lr.inputRanges[inId];
     c.strokeStyle = col('--accent'); c.lineWidth = 3;
     c.beginPath();
     for(let k=0; k<=50; k++){
-      const x = k/50, y = Math.max(0, Math.min(1, W[0][0] + W[1][0]*x));
+      const x = k/50, y = Math.max(0, Math.min(1, lr.W[0][0] + lr.W[1][0]*x));
       k ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y));
     }
     c.stroke();
     c.fillStyle = col('--data-output'); c.strokeStyle = col('--surface-raised'); c.lineWidth = 2;
-    for(const r of rows()){
-      const x = normaliseWithRange(r.in[inId], range), y = toUnit(outId, r.out[outId]);
+    for(const r of rowsOf(grp)){
+      const x = normaliseWithRange(r.in[inId], lr.inputRanges[inId]), y = toUnit(outId, r.out[outId]);
       if(!isFinite(x) || !isFinite(y)) continue;
       c.beginPath(); c.arc(X(x), Y(Math.max(0, Math.min(1, y))), 6, 0, Math.PI*2); c.fill(); c.stroke();
     }
   }
 
-  // Language switch (remembered only when chosen explicitly)
-  panel.querySelectorAll('.teach__lang button').forEach(b => b.addEventListener('click', ()=>{
-    st.lang = b.dataset.lang; st.langChosen = true; save(); render(false); b.focus();
-    window.__sonifRefresh && window.__sonifRefresh();
-  }));
-  new MutationObserver(()=>{
-    if(panel.classList.contains('open')) render(true);
-    else { stopTour(); stopPick(); }
-  }).observe(panel, { attributes:true, attributeFilter:['class'] });
-  window.addEventListener('baryon:dataset-changed', ()=>{
-    st.galaxy = null; st.tryGalaxy = null;
-    if(panel.classList.contains('open')) render(false);
-  });
-
-  // Restore a finished lesson after a reload (re-learning is instant).
-  if(st.step >= 4){ if(validate()) st.step = 3; else { try{ learn(); }catch(e){ st.step = 3; } } }
-  if(st.step === 3 && !(own.inputs.length && own.outputs.length)) st.step = own.inputs.length ? 2 : 1;
-  if(st.step === 2 && !own.inputs.length) st.step = 1;
-  render(false);
-
-  // Test / automation hooks
-  window.__teachState = ()=> ({
-    step:st.step, lang:st.lang, own: G === own, inputs:G.inputs.slice(), outputs:G.outputs.slice(),
-    examples: rows().map(r => ({ name:r.name, in:Object.assign({}, r.in), out:Object.assign({}, r.out) })),
-    needed: needed(), trained: isTrained(), using: isUsing(),
-    weights: (G.lr.W && isTrained()) ? G.lr.W.map(r => Array.from(r)) : null,
-    galaxy: st.galaxy && st.galaxy.sdss_name, tryGalaxy: st.tryGalaxy && st.tryGalaxy.sdss_name
-  });
+  window.__lrEasy = {
+    render,
+    // plain description of an input / output chip, used for chip tooltips
+    describeInput:  (id)=>{ const d = inT(id);  return `${d.label} — ${d.desc} (${d.lo} → ${d.hi})`; },
+    describeOutput: (id)=>{ const d = outT(id); return `${d.label} — ${d.desc} (${d.lo} → ${d.hi})`; },
+    state: (grp)=>{ const st = S(grp); return { galaxy: st.galaxy && st.galaxy.sdss_name, tryGalaxy: st.tryGalaxy && st.tryGalaxy.sdss_name,
+                                                upToDate: upToDate(grp), needed: needed(grp), editIdx: st.editIdx }; }
+  };
 })();
 </script>
 </body>

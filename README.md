@@ -42,6 +42,11 @@ model as JSON.
   Inputs are scaled to the active dataset's 1st–99th percentile range
   (log scale for fluxes and radii); pitch-like outputs map
   logarithmically, levels in dB.
+- **Teach the sound.** A five-step, plain-language helper (Turkish or
+  English) for non-technical users: pick a property (distance,
+  brightness, colour, size) and what it changes (pitch, loudness), set
+  the sound for a few example galaxies with a slider, and the app learns
+  the rule, says it in one sentence, shows it as a picture and plays it.
 - **Linear regression.** Ridge solver with closed-form `(XᵀX + λI)⁻¹ XᵀY`
   trained in the outputs' perceptual space, one-click fill of training
   rows from the active catalogue and the current synth state, JSON
@@ -125,6 +130,10 @@ headless Chromium and checks, against the embedded catalogue:
   reads the real AudioContext;
 - the samples that reach the audio destination never exceed the cap
   (−6, −12 and −20 dBFS, with full amplitude and +24 dB formant boosts);
+- the *Teach the sound* helper: asks for missing choices and examples in
+  plain words, learns the rule from two examples, states it correctly,
+  installs and removes it for clicks, works in Turkish and survives a
+  reload;
 - `galaxy_catalog.csv`, short-key JSON, RA-wraparound and quoted CSV
   files load and really replace the catalogue; files missing required
   columns are rejected with a clear message.

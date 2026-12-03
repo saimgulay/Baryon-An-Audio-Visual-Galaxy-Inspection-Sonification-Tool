@@ -563,6 +563,11 @@ canvas#c{ display:block; cursor:grab; }
 .explain{ background:var(--surface-inset); border:1px solid var(--border-subtle); border-left:4px solid var(--accent);
   border-radius:var(--radius-sm); padding:var(--space-3); font-size:var(--fs-caption); line-height:var(--lh-body); color:var(--text-secondary); }
 .explain b{ color:var(--text); }
+details.explain > summary{ cursor:pointer; min-height:var(--target-min); font-weight:var(--fw-semibold); color:var(--text); }
+details.explain[open] > summary{ margin-bottom:var(--space-2); }
+.chip-group{ flex-basis:100%; font-size:var(--fs-caption); color:var(--text-secondary); font-weight:var(--fw-medium); margin-top:var(--space-1); }
+.chip-group:first-child{ margin-top:0; }
+.quick-picks{ display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; margin-top:var(--space-2); font-size:var(--fs-caption); color:var(--text-secondary); }
 .add-group{ width:100%; border-style:dashed; }
 .lr-wrap{ border:1px solid var(--border-subtle); border-left:4px solid var(--accent); border-radius:var(--radius-sm);
   padding:var(--space-3); background:var(--surface-inset); display:flex; flex-direction:column; gap:var(--space-2); }
@@ -877,7 +882,7 @@ canvas#c{ display:block; cursor:grab; }
           a physically-defined perceptual sRGB colour.<br><br>
           <b>Interaction.</b> <b>Hover</b> or <b>focus the field and press [ / ]</b> → full catalogue record (right panel).
           <b>Click</b> or <b>Enter</b> → play a single sonified note for that galaxy (requires
-          sonification to be active; set note length with the ♪ click slider
+          no set-up; set note length with the ♪ click slider
           in the status strip). <b>Alt/⌘/Ctrl/Shift-click</b> (or
           middle-click) → open the SDSS DR17 Explore page for that galaxy.
         </div>
@@ -919,7 +924,7 @@ canvas#c{ display:block; cursor:grab; }
     </select>
     <button type="button" id="btnGo" class="btn--primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Start</button>
     <button type="button" id="btnStop"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
-    <button type="button" id="oscActive" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Play notes on route</button>
+    <button type="button" id="oscActive" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Play notes on route</button>
     <button type="button" id="sonifToggle" hidden>Sonify</button>
     <span class="divider" aria-hidden="true"></span>
     <div class="meta" id="routeMeta" role="status">—</div>
@@ -1076,16 +1081,16 @@ canvas#c{ display:block; cursor:grab; }
         </div>
         <div class="panel__body">
         <div class="hint">
-          Create <b>independent groups</b>. Inputs and outputs inside a group only influence each other —
-          so you can e.g. drive amplitude from redshift in one group while a second group routes u−g colour to the
-          first five harmonics, without either group contaminating the other's parameters.
+          Choose which galaxy values (<b>Inputs</b>) change which parts of the sound (<b>Outputs</b>).
+          Changes take effect at once: click a galaxy in the sky to hear them. Groups are independent —
+          add another group to drive other outputs from other inputs.
         </div>
 
         <div id="sonifGroups"></div>
         <button type="button" id="sonifAddGroup" class="add-group"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add group</button>
 
-        <div class="explain">
-          <b>How a group computes an output.</b><br>
+        <details class="explain">
+          <summary>How a group computes an output (details)</summary>
           • <b>Inputs → t ∈ [0,1].</b> Each catalogue input is rescaled against the
           <i>active dataset</i>: its 1st–99th percentile over every galaxy in the catalogue
           (hover a chip to see the range). Fluxes and Petrosian radii are rescaled in log space.
@@ -1110,11 +1115,12 @@ canvas#c{ display:block; cursor:grab; }
           • <b>Merging groups.</b> Each output is written by <i>at most one</i> group — the earliest group
           (top-most in the list) that maps that output wins. Unmapped outputs fall back to the
           Phonetics sliders; unmapped harmonics fall back to the galaxy's own SED timbre.
-        </div>
+        </details>
         </div>
 
         <div class="panel__foot">
-          <button type="button" id="sonifApply" class="btn--primary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Apply &amp; activate</button>
+          <button type="button" id="sonifApply" class="btn--primary" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Apply &amp; activate</button>
+          <button type="button" id="sonifOff" title="Stop the mapping; galaxies then play with the Sound design settings only"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Mapping is on — turn off</button>
           <button type="button" id="sonifReset"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Reset all groups</button>
           <span class="spacer"></span>
           <button type="button" id="sonifClose">Close</button>
@@ -1380,11 +1386,11 @@ canvas#c{ display:block; cursor:grab; }
         </div>
         <div class="hint">
           The short version for first-time users:
-          <b>(1)</b> open <b>Sound-check</b> and set a comfortable peak cap;
+          <b>(1)</b> click any galaxy to hear it (brighter = higher to begin with);
+          if it is too loud or too quiet open <b>Sound-check</b>;
           <b>(2)</b> hover the sky — or focus it and press <kbd>[</kbd> <kbd>]</kbd> — to inspect galaxies;
-          <b>(3)</b> open <b>Sonification → Route planner</b>, press
-          <i>Pick start</i> then click a galaxy, then <i>Pick end</i> then click
-          another, then <i>Plan routes</i> and <i>Start</i> (or <kbd>Space</kbd>);
+          <b>(3)</b> open <b>Sonification → Route planner</b>, click a start
+          galaxy, click an end galaxy, press <i>Start</i> (or <kbd>Space</kbd>);
           <b>(4)</b> tweak the sound from <b>Sound design</b> and the
           property→sound mapping from <b>Data → sound mapping</b>.
         </div>
@@ -1409,7 +1415,7 @@ canvas#c{ display:block; cursor:grab; }
         <div class="hint">
           Press <b>Render field</b> (or Enter) to apply, <b>Reset view</b> to go back to the
           default. Hover any galaxy → tooltip + side-panel record.
-          Click → plays that galaxy's note when sonification is active.
+          Click → plays that galaxy's note.
         </div>
         </section>
 
@@ -1567,13 +1573,11 @@ canvas#c{ display:block; cursor:grab; }
         <section class="help-section" id="hp-click" tabindex="-1">
         <h3>6b · Click-to-sonify (no route needed)</h3>
         <div class="hint">
-          The fastest way to listen. Works as soon as sonification is
-          active — no route, no planning.
+          The fastest way to listen. Works straight away — no set-up, no
+          route, no planning.
         </div>
         <div class="card">
-          <b>How.</b> In <b>Sonification → Data → sound mapping</b> set up at
-          least one group and press <b>Apply &amp; activate</b>. Then
-          simply <b>click any galaxy on the sky</b> — or focus the sky, move to a galaxy with
+          <b>How.</b> Simply <b>click any galaxy on the sky</b> — or focus the sky, move to a galaxy with
           <kbd>[</kbd> / <kbd>]</kbd> and press <kbd>Enter</kbd>. You hear one
           note synthesised from that galaxy's catalogue values through
           the current mapping.
@@ -1585,8 +1589,8 @@ canvas#c{ display:block; cursor:grab; }
           <br>
           <b>Status feedback.</b> A short message near the top of the window
           confirms the galaxy name and duration of every triggered
-          note. If sonification is off, the message tells you what to
-          do instead.
+          note. With the mapping switched off the galaxy still plays, using
+          the Sound design settings and its own timbre.
           <br>
           <b>Still want the SDSS link?</b> The SDSS DR17 Explore page
           for any galaxy is reachable three ways: <br>
@@ -1810,7 +1814,7 @@ canvas#c{ display:block; cursor:grab; }
         <div class="empty-state">
           <h3>No galaxy selected</h3>
           <p>Hover a galaxy in the sky to see its complete SDSS catalogue record here. With a keyboard, focus the sky and press <kbd>[</kbd> or <kbd>]</kbd>.</p>
-          <p>New here? Start with <b>Sound-check</b>, then click a galaxy to hear it once a mapping is active.</p>
+          <p><b>Click any galaxy to hear it.</b> Brighter galaxies sound higher to begin with; change that in <b>Sonification → Data → sound mapping</b>. If it is too loud or too quiet, open <b>Sound-check</b>.</p>
           <div class="row">
             <button type="button" id="emptyTour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Take the 30-second tour</button>
           </div>
@@ -2899,21 +2903,15 @@ canvas.addEventListener('click',(ev)=>{
   }
 
   // --- Default: click-to-sonify (no route required) --------------------
-  // Plays a single note for the clicked galaxy IF sonification is
-  // currently active. Never opens an external link on a plain click
-  // (that would steal focus and hijack flow). Duration is read from
-  // window.__clickNoteDur with a safe fallback.
+  // A plain click ALWAYS plays the galaxy: its own SED timbre with the
+  // Sound design settings, plus whatever the data → sound mapping changes
+  // while that mapping is on. (It never opens a link: that would steal
+  // focus and hijack the flow.) Length comes from the ♪ click note slider.
   try{
-    if(window.__sonifActive && window.__sonifActive()){
-      const dur = (typeof window.__clickNoteDur === 'number' && isFinite(window.__clickNoteDur))
-                    ? window.__clickNoteDur : 0.8;
-      if(window.__oscPlayNote) window.__oscPlayNote(hovered, hovered.sdss_name, dur);
-      if(window.__hciToast) window.__hciToast('♪ ' + hovered.sdss_name + ' · ' + dur.toFixed(2) + ' s', 'ok', 1400);
-    } else {
-      if(window.__hciToast) window.__hciToast(
-        'No sound yet: set up a mapping in Sonification → Data → sound mapping and press “Apply & activate”, then click a galaxy again.',
-        'warn', 6000);
-    }
+    const dur = (typeof window.__clickNoteDur === 'number' && isFinite(window.__clickNoteDur))
+                  ? window.__clickNoteDur : 0.8;
+    if(window.__oscPlayNote) window.__oscPlayNote(hovered, hovered.sdss_name, dur);
+    if(window.__hciToast) window.__hciToast('♪ ' + hovered.sdss_name, 'ok', 1400);
   }catch(e){
     if(window.__hciToast) window.__hciToast('This galaxy could not be played (' + e.message + '). Try another galaxy or reopen Sound-check.', 'err', 8000);
   }
@@ -3132,8 +3130,8 @@ const routeMeta   = document.getElementById('routeMeta');
 function routeEvent(name, detail){
   window.dispatchEvent(new CustomEvent('baryon:route-' + name, { detail: detail || {} }));
 }
-function armRoute(which){
-  routeArm = (routeArm === which) ? null : which;
+function armRoute(which, force){
+  routeArm = (!force && routeArm === which) ? null : which;
   btnSetStart.setAttribute('aria-pressed', String(routeArm==='start'));
   btnSetEnd  .setAttribute('aria-pressed', String(routeArm==='end'));
   canvas.style.cursor = routeArm ? 'crosshair' : 'grab';
@@ -3151,10 +3149,17 @@ function setRouteEndpoint(which, g){
     chipEnd.innerHTML = `<b>End</b> ${g.sdss_name} · id ${g.catalog_id}`;
     chipEnd.className = 'endpoint end is-set';
   }
-  routeMeta.textContent = (routeStart && routeEnd)
-    ? 'Start and end are set. Press “Plan routes”.'
-    : (which==='start' ? 'Start set. Now pick the end.' : 'End set. Now pick the start.');
   armRoute(null);
+  if(routeStart && routeEnd){
+    // both ends known: plan straight away, no extra button press needed
+    btnPlan.click();
+  } else {
+    // go straight on to the other end
+    armRoute(which === 'start' ? 'end' : 'start');
+    routeMeta.textContent = which === 'start'
+      ? 'Start set. Now click the galaxy where the route should end.'
+      : 'End set. Now click the galaxy where the route should start.';
+  }
   display();
 }
 btnSetStart.addEventListener('click', ()=> armRoute('start'));
@@ -3350,8 +3355,19 @@ function animStep(ts){
   }
   requestAnimationFrame(animStep);
 }
+let startAfterPlan = false;
+window.addEventListener('baryon:route-planned', (ev)=>{
+  const go = startAfterPlan; startAfterPlan = false;
+  if(go && ev.detail && ev.detail.ok) startRoutePlayback();
+});
 function startRoutePlayback(){
-  if(!routeActive){ routeMeta.textContent='plan routes first.'; return false; }
+  if(!routeActive){
+    if(routeStart && routeEnd){ startAfterPlan = true; btnPlan.click(); return false; }   // plan, then play
+    armRoute(routeStart ? 'end' : 'start', true);
+    routeMeta.textContent = routeStart ? 'Click the galaxy where the route should end.'
+                                       : 'Click the galaxy where the route should start, then the one where it should end.';
+    return false;
+  }
   if(!routeActive.path){
     routeMeta.textContent='part of this route is outside the field — pan/zoom out first.';
     return false;
@@ -3384,6 +3400,12 @@ window.__routeTogglePlay = function(){
   if(routeActive){ return startRoutePlayback() ? 'playing' : 'blocked'; }
   if(routeStart && routeEnd){ btnPlan.click(); return 'planning'; }
   return 'needs-endpoints';
+};
+window.__routeArm = (which)=>{
+  armRoute(which, true);
+  routeMeta.textContent = which === 'start'
+    ? 'Click a galaxy in the sky to set where the route starts.'
+    : 'Click a galaxy in the sky to set where the route ends.';
 };
 window.__routeState = ()=>({
   running: animState.running, planned: routePlans.length, active: !!routeActive,
@@ -3443,7 +3465,7 @@ layout(); dirty=true; display();
 
   // Independent "play notes on route" toggle
   const activeBtn = document.getElementById('oscActive');
-  let routeNotesActive = false;
+  let routeNotesActive = true;      // a played route is heard unless the user turns notes off
   activeBtn.addEventListener('click', ()=>{
     routeNotesActive = !routeNotesActive;
     activeBtn.setAttribute('aria-pressed', String(routeNotesActive));
@@ -4417,10 +4439,24 @@ layout(); dirty=true; display();
   window.__lrFillInputsFromGalaxy = fillInputsFromGalaxy;
   window.__allRecs     = ()=> ALL_RECS;
 
+  //  Out of the box the app already sonifies: one Direct pair, brightness
+  //  (flux r) → pitch, switched on. In the default field this input varies
+  //  widely from galaxy to galaxy, so the very first clicks sound
+  //  different. "Reset all groups" clears it; everything can be changed.
+  function defaultGroup(){
+    const g = newGroup();
+    g.inputs = ['flux_r']; g.outputs = ['freq'];
+    return g;
+  }
   const sonifState = {
-    active : false,
-    groups : [ newGroup() ]
+    active : true,
+    userOff: false,          // the user switched the mapping off on purpose
+    groups : [ defaultGroup() ]
   };
+  function groupIsUsable(g){
+    if(g.mode === 'lr') return !!(g.lr && g.lr.trained && g.lr.W);
+    return g.inputs.length > 0 && g.outputs.length > 0;
+  }
 
   // ----  Resampler (graph mode) ----------------------------------------
   //  y : array of length N, desired length M. Returns Float64Array(M).
@@ -4789,7 +4825,15 @@ layout(); dirty=true; display();
     // Chip renderer
     function renderChips(registry, container, arr, titleOf){
       container.innerHTML = '';
+      const heads = registry === SONIF_INPUTS
+        ? { mag_u:'Faintness (magnitudes)', flux_u:'Brightness (fluxes)', ug:'Colour', redshift:'Distance, shape and size', ra:'Position in the sky' }
+        : { amp:'Loudness and pitch', envA:'Shape of each note (envelope)', fmtF1:'Tone colour (three formants)', h0:'Overtones (harmonics)' };
       registry.forEach(def=>{
+        if(heads[def.id]){
+          const h = document.createElement('span');
+          h.className = 'chip-group'; h.textContent = heads[def.id];
+          container.appendChild(h);
+        }
         const c = document.createElement('button');
         c.type = 'button';
         c.className = 'chip';
@@ -4802,6 +4846,7 @@ layout(); dirty=true; display();
           const i = arr.indexOf(def.id);
           if(i >= 0) arr.splice(i,1); else arr.push(def.id);
           redraw();
+          window.__sonifAutoActivate();
         });
         container.appendChild(c);
       });
@@ -4847,8 +4892,27 @@ layout(); dirty=true; display();
         if(!(inp && out)) li.style.color = 'var(--text-secondary)';
         dPairsEl.appendChild(li);
       }
+      const oldQuick = dWarnEl.parentNode.querySelector('.quick-picks');
+      if(oldQuick) oldQuick.remove();
       if(P === 0){
-        dWarnEl.textContent = 'Pick inputs and outputs; the first input drives the first output, and so on.';
+        dWarnEl.textContent = 'Pick an input and an output above: the first input drives the first output, and so on.';
+        const q = document.createElement('div');
+        q.className = 'quick-picks';
+        q.append('Or start from one of these:');
+        [['Brighter → higher pitch', ['flux_r'], ['freq']],
+         ['Farther → higher pitch',  ['redshift'], ['freq']],
+         ['Brighter → louder',       ['flux_r'], ['amp']],
+         ['Larger → longer ring',    ['R50'], ['envR']]].forEach(([label, ins, outs])=>{
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn--sm'; b.textContent = label;
+          b.addEventListener('click', ()=>{
+            grp.inputs.length = 0; grp.outputs.length = 0;
+            ins.forEach(i=>grp.inputs.push(i)); outs.forEach(o=>grp.outputs.push(o));
+            redraw(); window.__sonifAutoActivate();
+          });
+          q.append(b);
+        });
+        dWarnEl.after(q);
       } else if(N !== M){
         dWarnEl.textContent = `${N} input(s) vs ${M} output(s): only the first ${Math.min(N,M)} pair(s) are used. ` +
           'Add or remove chips (or reorder with ↑/↓) so every input has an output.';
@@ -5127,8 +5191,11 @@ layout(); dirty=true; display();
     updateStatus();
   }
   function updateStatus(){
+    const sOff = document.getElementById('sonifOff'), sApply = document.getElementById('sonifApply');
+    if(sOff)   sOff.hidden = !sonifState.active;
+    if(sApply) sApply.hidden = sonifState.active;
     if(!sonifState.active){
-      sStatus.textContent = 'inactive';
+      sStatus.textContent = 'off';
       sStatus.style.color = 'var(--text-secondary)';
       return;
     }
@@ -5144,7 +5211,7 @@ layout(); dirty=true; display();
       const kind = n===m ? '=' : n<m ? '↑' : '↓';
       return `G${i+1}: graph · ${n}${kind}${m}${(g.normalize && n>1)?'·norm':''}`;
     });
-    sStatus.textContent = 'active · ' + parts.join(' | ');
+    sStatus.textContent = 'on · ' + parts.join(' | ');
     sStatus.style.color = 'var(--text-success)';
   }
   // Other modules change groups programmatically.
@@ -5163,13 +5230,34 @@ layout(); dirty=true; display();
   window.addEventListener('baryon:dataset-changed', ()=>{
     if(sPanel.classList.contains('open')) renderAll();
   });
-  document.getElementById('sonifApply').addEventListener('click', ()=>{
-    sonifState.active = true; updateStatus();
+  const sApplyBtn = document.getElementById('sonifApply');
+  const sOffBtn   = document.getElementById('sonifOff');
+  sApplyBtn.addEventListener('click', ()=>{
+    sonifState.active = true; sonifState.userOff = false;
+    renderAll();                       // group cards show the new state
+    if(window.__hciToast) window.__hciToast('Mapping is on. Click a galaxy to hear it.', 'ok', 2600);
+    sOffBtn.focus();
   });
+  sOffBtn.addEventListener('click', ()=>{
+    sonifState.active = false; sonifState.userOff = true;
+    renderAll();
+    if(window.__hciToast) window.__hciToast('Mapping is off. Galaxies now play with the Sound design settings only.', 'info', 3200);
+    sApplyBtn.focus();
+  });
+  //  A mapping that becomes usable switches itself on (unless the user
+  //  turned it off on purpose): no separate step between "I chose
+  //  something" and "I can hear it".
+  window.__sonifAutoActivate = function(){
+    if(sonifState.active || sonifState.userOff) return false;
+    if(!sonifState.groups.some(groupIsUsable)) return false;
+    sonifState.active = true; updateStatus();
+    if(window.__hciToast) window.__hciToast('Mapping is on. Click a galaxy to hear it.', 'ok', 2600);
+    return true;
+  };
   document.getElementById('sonifReset').addEventListener('click', ()=>{
     sonifState.groups.length = 0;
     sonifState.groups.push(newGroup());
-    sonifState.active = false;
+    sonifState.active = false; sonifState.userOff = false;
     renderAll();
   });
   document.getElementById('sonifClose').addEventListener('click', ()=>{
@@ -5330,6 +5418,9 @@ layout(); dirty=true; display();
     for(const k in PANELS) closePanel(k);
     rbar.classList.add('open'); syncBarH();
     document.getElementById('btnSetStart').focus();
+    // Nothing chosen yet: the next click on a galaxy sets the start.
+    const rs = window.__routeState ? window.__routeState() : null;
+    if(rs && !rs.start && !rs.active && window.__routeArm) window.__routeArm('start');
   }
   function closeRoute(){ if(rbar.classList.contains('open')){ rbar.classList.remove('open'); syncBarH(); } }
 
@@ -6170,10 +6261,10 @@ layout(); dirty=true; display();
         body:'Baryon shows a real patch of sky from the Sloan Digital Sky Survey and can turn its galaxies into sound. This tour has four short steps; close it whenever you like.' },
       { t:'Look around',
         body:'Drag the sky to move, scroll to zoom — or use the arrow and ＋/− buttons at the bottom-right. Move the pointer over a galaxy (or focus the sky and press [ or ]) to read its full record on the right.' },
-      { t:'Make it safe, then make it sound',
-        body:'First open Sound-check and set a comfortable loudness cap (−12 dBFS by default). Then open Sonification → Data → sound mapping, pick a galaxy value and a sound (for example redshift → base pitch), and press “Apply & activate”.' },
-      { t:'Listen',
-        body:'Click any galaxy to hear one note for it; the “♪ click note” slider at the bottom-left sets its length. Or open Sonification → Route planner, pick a start and an end galaxy, press “Plan routes” and then “Start”. “Mute all” at the top-right silences everything at once.' }
+      { t:'Click a galaxy to hear it',
+        body:'Every galaxy plays a note when you click it — brighter galaxies sound higher to begin with. The “♪ click note” slider at the bottom-left sets how long each note lasts. If it is too loud or too quiet, open Sound-check; “Mute all” at the top-right silences everything at once.' },
+      { t:'Change what you hear, or play a route',
+        body:'Sonification → Data → sound mapping decides which galaxy values change which parts of the sound; changes are heard at once. Sonification → Route planner plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
     ];
     const ob = document.createElement('div');
     ob.id = 'hciOnboard';
@@ -6933,6 +7024,7 @@ layout(); dirty=true; display();
         window.__lrTrain(grp);
         st.trainedSig = signature(grp); st.error = '';
         st.note = `Learned from ${rs.length} examples.`;
+        if(window.__sonifAutoActivate) window.__sonifAutoActivate();
         if(api && api.updateStatus) api.updateStatus();
         rerender(grp, 'learned');
       }catch(e){ st.error = 'The model could not learn from these examples: ' + e.message; rerender(grp, 'err'); }
@@ -7056,8 +7148,8 @@ layout(); dirty=true; display();
       const active = window.__sonifActive && window.__sonifActive();
       const useBox = el('div', { class: active ? 'teach__on' : 'teach__galaxy', 'data-role':'use' });
       useBox.append(el('p', { class:'teach__p', role:'status', text: active
-        ? 'The mapping is active: click any galaxy in the sky, or play a route, to hear this model.'
-        : 'To hear this model whenever you click a galaxy or play a route, activate the mapping.' }));
+        ? 'The mapping is on: click any galaxy in the sky, or play a route, to hear this model.'
+        : 'The mapping is switched off. Turn it on to hear this model when you click a galaxy or play a route.' }));
       if(!active) useBox.append(el('div', { class:'teach__row' }, btn('Apply & activate', ()=>{ document.getElementById('sonifApply').click(); rerender(grp); }, { cls:'btn--primary', icon:'check', act:'activate' })));
       container.append(useBox);
 

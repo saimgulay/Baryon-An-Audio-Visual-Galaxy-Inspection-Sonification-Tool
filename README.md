@@ -68,14 +68,16 @@ model as JSON.
 ## Quick start
 
 1. Open `sky_patch_interactive.html`.
-2. Drag the canvas to slew, wheel to zoom.
-3. Top bar → **🔊 Sound-check** → confirm the master cap is **−12 dBFS**.
-4. **Sonification Settings → Semantics** → pick an input and an output
-   (e.g. *redshift z* → *Base frequency*) → **Apply & activate**. Now a
-   click on any galaxy plays its note.
-5. **Sonification Settings → Syntax** → *Set start* / *Set end* on two
-   galaxies → **Plan routes** → **♪ Notes** on → **Start** (or
-   <kbd>Space</kbd>).
+2. **Click any galaxy** — it plays at once. A default mapping
+   (brightness → pitch) is on, so brighter galaxies sound higher.
+   Too loud or too quiet? Top bar → **Sound-check** (cap −12 dBFS).
+3. Drag the sky to move, wheel to zoom; hover a galaxy for its record.
+4. **Sonification → Route planner**: click a start galaxy, click an end
+   galaxy, press **Start** (or <kbd>Space</kbd>). The route is planned
+   for you and every stop plays a note.
+5. **Sonification → Data → sound mapping**: choose which galaxy values
+   change which parts of the sound; changes are heard at once. Set a
+   group to **Linear Regression** to teach the mapping by example.
 
 ## Repository layout
 

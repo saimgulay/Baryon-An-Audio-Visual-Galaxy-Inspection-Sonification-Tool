@@ -85,3 +85,56 @@ How far the light has travelled: distant galaxies sound lower, softer, darker an
 | All three tone colours are brought out more in intrinsically luminous galaxies. | 0.93 | 0.93 |
 | The width of all three tone colours follows foreground dust in our own Galaxy: more dust in the line of sight, a softer, wider resonance. | 0.74 | 0.76 |
 | Overtones 1–16 follow the galaxy’s spectrum (z band → u band), with the upper overtones lowered for distant galaxies — as redshift moves light to lower frequencies. | 1.00 (median of 16) | — |
+
+## Singing galaxies: I – E – A (`vowels.lr.json`)
+
+Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”.
+
+| Rule | R² (fit) | R² (unseen) |
+|---|---|---|
+| The vowel follows stellar age (the 4000 Å break): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.) | 0.83 | 0.82 |
+| Pitch follows stellar mass: the more massive the galaxy, the lower the voice. | 0.92 | 0.91 |
+| Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note. | 1.00 | 1.00 |
+| The note shape follows star formation (Hα): quiet galaxies swell in like a choir, actively star-forming ones are plucked. | 0.66 | 0.65 |
+| The tone follows colour: blue galaxies have a bright tone, red ones a mellow one. | 1.00 (median of 16) | — |
+
+## Singing galaxies: A – O – U (`vowels-distance.lr.json`)
+
+Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”.
+
+| Rule | R² (fit) | R² (unseen) |
+|---|---|---|
+| The vowel follows distance (redshift): near galaxies sing “A”, then “O”, the farthest “U”. (All nine tone-colour controls move along this path.) | 0.95 | 0.95 |
+| Pitch follows redshift: the farther the galaxy, the lower the voice. | 1.00 | 1.00 |
+| Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note. | 1.00 | 1.00 |
+| The note shape follows apparent size: galaxies that look small give a short note, large ones a long swell. | 1.00 | 1.00 |
+| The tone follows colour: blue galaxies have a bright tone, red ones a mellow one. | 1.00 (median of 16) | — |
+
+## Flute to bell (shape) (`orchestra.lr.json`)
+
+The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two.
+
+| Rule | R² (fit) | R² (unseen) |
+|---|---|---|
+| The instrument follows shape (Sérsic index): a flute for spread-out discs, a bell for the most packed galaxies, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.) | — | — |
+| Pitch follows stellar mass: the more massive the galaxy, the lower the note. | 0.92 | 0.91 |
+| Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note. | 1.00 | 1.00 |
+
+## Violin to piano (star formation) (`strings.lr.json`)
+
+How actively a galaxy forms stars chooses its instrument: quiet galaxies are bowed like a violin, star-forming ones struck like a piano.
+
+| Rule | R² (fit) | R² (unseen) |
+|---|---|---|
+| The instrument follows star formation (Hα): a violin for quiet galaxies, a piano for active ones, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.) | — | — |
+| Pitch follows stellar age: the older the stars, the lower the note. | 0.85 | 0.83 |
+| Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note. | 1.00 | 1.00 |
+
+## Near and far (characters) (`voices.lr.json`)
+
+Distance sets the character of the sound: nearby galaxies are warm and close, the most distant a faint, long echo, with every shade in between.
+
+| Rule | R² (fit) | R² (unseen) |
+|---|---|---|
+| The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. (Pitch, loudness, note shape and the 16 overtones move along this path.) | 1.00 | 1.00 |
+| The resonance follows distance too: plain for near galaxies, muffled for far ones. | 1.00 | 1.00 |

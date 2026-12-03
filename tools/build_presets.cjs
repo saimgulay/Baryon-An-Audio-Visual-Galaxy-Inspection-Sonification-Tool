@@ -92,6 +92,26 @@ function buildInPage() {
   const WIDTHS = (qk, why) => [['fmtW1', lin(qk, R.wNarrow, R.wWide), why], ['fmtW2', lin(qk, R.wNarrow, R.wWide), null], ['fmtW3', lin(qk, R.wNarrow, R.wWide), null]];
   const SIGW = 'The width of all three tone colours follows velocity dispersion: fast-moving stars broaden the resonances, exactly as they broaden spectral lines.';
 
+  // ---------- models built from the app's own named sound choices ----------
+  // A "path" walks through several named choices as a physical quantity grows:
+  // each control is interpolated, on its hearing scale, between neighbouring
+  // choices. The values are read from the app (window.__lrEasy.soundChoices),
+  // so a ready-made model and the buttons in the card can never disagree.
+  const CHOICES = {};
+  for (const P of __lrEasy.soundChoices()) { CHOICES[P.key] = {}; for (const o of P.opts) CHOICES[P.key][o.label] = o.values; }
+  const DEF_RES = { fmtF1:500, fmtB1:0, fmtW1:1, fmtF2:1500, fmtB2:0, fmtW2:1, fmtF3:2500, fmtB3:0, fmtW3:1 };   // Sound design defaults
+  const withRes = (v) => Object.assign({}, DEF_RES, v);
+  function path(qk, anchors, text) {
+    const ids = Object.keys(anchors[0]).filter(id => anchors.every(a => id in a));
+    const n = anchors.length - 1;
+    return ids.map((id, j) => [id, (g) => {
+      const x = U[qk](g) * n, k = Math.min(n - 1, Math.floor(x)), f = x - k;
+      const a = __sonifOutputToUnit(anchors[k][id], id), b = __sonifOutputToUnit(anchors[k + 1][id], id);
+      return a + f * (b - a);
+    }, j === 0 ? text : null]);
+  }
+  const V = CHOICES.vowel, SH = CHOICES.shape, TN = CHOICES.tone, IN = CHOICES.instrument, CH = CHOICES.character, RS = CHOICES.reson;
+
   const MODELS = [
     { id:'portrait', title:'Galaxy portrait',
       summary:'One physical property per part of the sound: mass sets the pitch, brightness the loudness, star formation the attack, structure the envelope, stellar populations the tone colour, and the spectrum the overtones.',
@@ -157,7 +177,54 @@ function buildInPage() {
         ['fmtB2', lin('lum', R.bNone, R.bFull),  null],
         ['fmtB3', lin('lum', R.bNone, R.bFull),  null],
         ...WIDTHS('ext', 'The width of all three tone colours follows foreground dust in our own Galaxy: more dust in the line of sight, a softer, wider resonance.'),
-        ...SED(true) ] }
+        ...SED(true) ] },
+    // A linear model can only follow a path along which every control moves
+    // steadily in one direction. I → E → A and A → O → U are such vowel paths
+    // (the full circle I-E-A-O-U is not: the first formant rises and falls
+    // again), and two-choice paths are exactly linear.
+    { id:'vowels', title:'Singing galaxies: I – E – A',
+      summary:'Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”.',
+      rules:[
+        ...path('age', [V['I'], V['E'], V['A']],
+          'The vowel follows stellar age (the 4000 Å break): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.)'),
+        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the voice.'],
+        AMP,
+        ...path('sf', [SH['Swell'], SH['Pluck']],
+          'The note shape follows star formation (Hα): quiet galaxies swell in like a choir, actively star-forming ones are plucked.'),
+        ...path('gr', [TN['Bright'], TN['Mellow']],
+          'The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.') ] },
+    { id:'vowels-distance', title:'Singing galaxies: A – O – U',
+      summary:'Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”.',
+      rules:[
+        ...path('z', [V['A'], V['O'], V['U']],
+          'The vowel follows distance (redshift): near galaxies sing “A”, then “O”, the farthest “U”. (All nine tone-colour controls move along this path.)'),
+        ['freq',  lin('z', R.pitchHigh, R.pitchLow), 'Pitch follows redshift: the farther the galaxy, the lower the voice.'],
+        AMP,
+        ...path('ang', [SH['Staccato'], SH['Swell']],
+          'The note shape follows apparent size: galaxies that look small give a short note, large ones a long swell.'),
+        ...path('gr', [TN['Bright'], TN['Mellow']],
+          'The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.') ] },
+    { id:'orchestra', title:'Flute to bell (shape)',
+      summary:'The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two.',
+      rules:[
+        ...path('sersic', [withRes(IN['Flute']), withRes(IN['Bell'])],
+          'The instrument follows shape (Sérsic index): a flute for spread-out discs, a bell for the most packed galaxies, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)'),
+        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the note.'],
+        AMP ] },
+    { id:'strings', title:'Violin to piano (star formation)',
+      summary:'How actively a galaxy forms stars chooses its instrument: quiet galaxies are bowed like a violin, star-forming ones struck like a piano.',
+      rules:[
+        ...path('sf', [withRes(IN['Violin']), withRes(IN['Piano'])],
+          'The instrument follows star formation (Hα): a violin for quiet galaxies, a piano for active ones, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)'),
+        ['freq',  lin('age', R.pitchHigh, R.pitchLow), 'Pitch follows stellar age: the older the stars, the lower the note.'],
+        AMP ] },
+    { id:'voices', title:'Near and far (characters)',
+      summary:'Distance sets the character of the sound: nearby galaxies are warm and close, the most distant a faint, long echo, with every shade in between.',
+      rules:[
+        ...path('z', [CH['Warm and close'], CH['Distant echo']],
+          'The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. (Pitch, loudness, note shape and the 16 overtones move along this path.)'),
+        ...path('z', [withRes(RS['None (plain)']), withRes(RS['Muffled'])],
+          'The resonance follows distance too: plain for near galaxies, muffled for far ones.') ] }
   ];
 
   // ---------- representative examples kept in the file (deterministic farthest-point sampling) ----------

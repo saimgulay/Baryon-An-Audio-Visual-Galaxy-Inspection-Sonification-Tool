@@ -392,6 +392,49 @@ const TAP = () => {
     rt.v === 2 && rt.names && rt.n === 6 && cards2.length === 3 && /Distance: from near to far/.test(cards2[0]), { rt, n: cards2.length });
   await page.evaluate(() => { const S = __sonifState(); S.groups.length = 1; S.active = false; __sonifRefresh(); });
 
+  console.log('12 · ready-made Linear Regression models');
+  const presetFiles = ['portrait', 'body', 'life', 'depth'].map(id => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'models', id + '.lr.json'), 'utf8')));
+  check('four model files: all 22 inputs, all 31 outputs, trained on every valid galaxy, hold-out recorded',
+    presetFiles.every(f => f.version === 2 && f.inputIds.length === 22 && f.outputIds.length === 31 && f.preset.trainedOn > 6000 &&
+      f.weights.length === 23 && f.dataset.length >= 23 && Array.isArray(f.preset.holdout.r2) && f.preset.rules.length >= 10),
+    presetFiles.map(f => [f.inputIds.length, f.outputIds.length, f.preset.trainedOn, f.dataset.length]));
+  const genOk = presetFiles.every(f => { const o = f.outputIds; const r2 = f.metrics.r2, ho = f.preset.holdout.r2;
+    return o.every((id, i) => id === 'h0' || r2[i] === null || ho[i] === null || (r2[i] - ho[i]) < 0.12) && r2[o.indexOf('freq')] > 0.8; });
+  check('models generalise: R² on unseen galaxies stays within 0.12 of the fit; pitch rule R² > 0.8', genOk);
+  await page.reload(); await page.waitForTimeout(500);
+  await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
+  await page.click('#sonifReset');
+  await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
+  const nPresetBtns = await page.locator(F + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
+  check('the Linear Regression group offers the four ready-made models', nPresetBtns === 4, nPresetBtns);
+  await page.click(F + ' >> [data-act="preset-portrait"]');
+  const pr = await page.evaluate((file) => {
+    const S = __sonifState(), g = S.groups[0];
+    const valid = ALL_RECS.filter(x => x._raw.lm > 6 && x._raw.d4 > 0.5 && x._raw.vd >= 10 && x._raw.vd <= 500);
+    const byMass = valid.slice().sort((a, b) => a._raw.lm - b._raw.lm);
+    const lowM = byMass.slice(0, 300), highM = byMass.slice(-300);
+    const mean = (arr, k) => arr.reduce((s, x) => s + __sonifCompute(x)[k], 0) / arr.length;
+    const sameW = JSON.stringify(g.lr.W.map(r => Array.from(r))) === JSON.stringify(file.weights);
+    return { active: S.active, n: [g.inputs.length, g.outputs.length, g.lr.dataset.length], title: g.lr.preset && g.lr.preset.title, sameW,
+             fLow: mean(lowM, 'freq'), fHigh: mean(highM, 'freq'), keys: Object.keys(__sonifCompute(valid[0])).length,
+             design: !!document.querySelector('#sonifGroups [data-role="design"]'), listed: document.querySelectorAll('#sonifGroups .teach__examples li').length,
+             more: (document.querySelector('#sonifGroups [data-role="more"]') || {}).textContent };
+  }, presetFiles[0]);
+  check('loading one fills the group (22 → 31), switches the mapping on and equals the model file',
+    pr.active && pr.n[0] === 22 && pr.n[1] === 31 && pr.title === 'Galaxy portrait' && pr.sameW && pr.keys === 31, pr);
+  check('“Galaxy portrait”: massive galaxies really sound lower than low-mass ones', pr.fLow > pr.fHigh * 1.5, [pr.fLow, pr.fHigh]);
+  check('the card shows what the model was taught and keeps the list short', pr.design && pr.listed === 20 && /20 more examples/.test(pr.more || ''), pr);
+  await page.click(F + ' >> [data-act="preset-depth"]');
+  const dp = await page.evaluate(() => {
+    const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
+    const near = sorted.slice(100, 400), far = sorted.slice(-400, -100);
+    const mean = (arr, k) => arr.reduce((s, x) => s + __sonifCompute(x)[k], 0) / arr.length;
+    return { fNear: mean(near, 'freq'), fFar: mean(far, 'freq'), rNear: mean(near, 'envR'), rFar: mean(far, 'envR') };
+  });
+  check('“Distance and depth”: far galaxies sound lower and ring longer', dp.fNear > dp.fFar * 1.5 && dp.rFar > dp.rNear * 2, dp);
+  await page.click(F + ' >> [data-act="preset-undo"]');
+  check('loading a ready-made model can be undone', await page.evaluate(() => __sonifState().groups[0].lr.preset.id === 'portrait'));
+
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {
     const r = window.__loadCatalogueText('galaxy_catalog.csv', csv);

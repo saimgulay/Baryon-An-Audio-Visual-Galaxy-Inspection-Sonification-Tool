@@ -53,6 +53,15 @@ model as JSON.
   activate* as with any other group. The numeric table, λ, metrics and
   JSON import/export (v2; v1 files still load) stay under *Advanced*
   and edit the same examples.
+- **Ready-made models.** Four Linear Regression models ship with the app
+  (*Galaxy portrait*, *Mass and structure*, *Stars: age and birth*,
+  *Distance and depth*). Each uses all 22 inputs and sets all 31 outputs,
+  and was trained — deterministically, with the app's own engine — on
+  every bundled galaxy with valid spectroscopy, from physical rules such
+  as "the more massive, the lower the pitch" or "velocity dispersion
+  widens the resonances as it widens spectral lines". Rules and R²
+  (fit and unseen galaxies) are in [`models/README.md`](models/README.md);
+  rebuild with `node tools/build_presets.cjs`.
 - **Route engine.** Dijkstra over k-nearest-neighbour graphs (24-NN and
   6-NN) in 3-D comoving coordinates (Planck 2018 ΛCDM), greedy
   nearest-step as a baseline. One note per stop, so the rhythm follows
@@ -91,6 +100,8 @@ model as JSON.
 ├── README.md                    # this file
 ├── LICENSE                      # Baryon NC + Mandatory-Attribution license
 ├── CITATION.cff                 # machine-readable citation metadata
+├── models/                      # ready-made Linear Regression models (.lr.json) + their rules
+├── tools/build_presets.cjs      # deterministic builder of those models
 └── tests/                       # end-to-end checks in headless Chromium
     ├── baryon.test.cjs
     └── package.json

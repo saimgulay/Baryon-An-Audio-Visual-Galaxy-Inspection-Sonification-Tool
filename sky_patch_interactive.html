@@ -4860,10 +4860,13 @@ layout(); dirty=true; display();
         const li = document.createElement('li');
         li.innerHTML = `<span style="color:var(--text-secondary)">${i+1}.</span>
           <span class="lbl"></span>
-          <button class="ord-btn" data-act="up">↑</button>
-          <button class="ord-btn" data-act="down">↓</button>
-          <button class="ord-btn" data-act="del">×</button>`;
+          <button type="button" class="ord-btn" data-act="up" title="Move up" aria-label="Move up">↑</button>
+          <button type="button" class="ord-btn" data-act="down" title="Move down" aria-label="Move down">↓</button>
+          <button type="button" class="ord-btn" data-act="del" title="Remove" aria-label="Remove">×</button>`;
         li.querySelector('.lbl').textContent = def.label;
+        li.querySelector('[data-act=up]').setAttribute('aria-label', 'Move ' + def.label + ' up');
+        li.querySelector('[data-act=down]').setAttribute('aria-label', 'Move ' + def.label + ' down');
+        li.querySelector('[data-act=del]').setAttribute('aria-label', 'Remove ' + def.label);
         li.querySelector('[data-act=up]').addEventListener('click', ()=>{
           if(i===0) return;
           [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; redraw();

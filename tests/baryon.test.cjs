@@ -489,14 +489,14 @@ const TAP = () => {
   });
   check('a filter narrows the offered galaxy and rings the matching ones in the sky', /galaxies in view match \(colour: blue, activity: forming stars\)/.test(flt.count) && flt.ringed > 50 && flt.curBlue && flt.curSF && flt.allMatch, flt);
   const pick = async (key, i) => { await page.click(`${LF} >> [data-act="p-${key}-${i}"]`); await page.waitForTimeout(60); };
-  await pick('vowel', 0); await pick('pitch', 2); await pick('shape', 1);
+  await pick('vowel', 0); await pick('pitch', 4); await pick('shape', 3);      // A · High · Pluck
   const afterChoice = await page.evaluate(() => { const g = __sonifState().groups[0]; return { outs: g.outputs.slice(), fine: document.querySelector('#sonifGroups [data-role="fine"] summary').textContent }; });
   check('choosing “A”, “High”, “Pluck” adds the 9 formant, pitch and 4 envelope outputs by itself', afterChoice.outs.length === 14 && afterChoice.outs.includes('fmtF2') && afterChoice.outs.includes('freq') && afterChoice.outs.includes('envR') && /Fine-tune each control \(14\)/.test(afterChoice.fine), afterChoice);
   await page.click(LF + ' >> [data-act="addbulk"]');
   // kind 2: red galaxies without emission lines → vowel U, low, swell
   await page.click(LF + ' >> [data-act="f-colour-2"]');
   await page.click(LF + ' >> [data-act="f-type-3"]');
-  await pick('vowel', 4); await pick('pitch', 0); await pick('shape', 3);
+  await pick('vowel', 4); await pick('pitch', 2); await pick('shape', 8);      // U · Low · Swell
   await page.click(LF + ' >> [data-act="addbulk"]');
   const two = await page.evaluate(() => { const g = __sonifState().groups[0]; const d = g.lr.dataset;
     return { n: d.length, firstA: Math.round(d[0].out.fmtF1), lastU: Math.round(d[d.length - 1].out.fmtF1), f0: Math.round(d[0].out.freq), f1: Math.round(d[d.length - 1].out.freq), named: d.every(r => !!r.name) }; });
@@ -515,11 +515,27 @@ const TAP = () => {
   check('the taught model generalises to ALL such galaxies: blue star-formers high / “A” / plucked, red quiet ones low / “U” / swelling',
     taught.trained && taught.active && taught.fBlue > taught.fRed * 1.8 && taught.F1Blue > taught.F1Red * 1.5 && taught.aRed > taught.aBlue * 5, taught);
   // the galaxy's own spectrum as tone
-  await pick('tone', 4);
+  await pick('tone', 11);
   const own = await page.evaluate(() => { const g = __sonifState().groups[0]; return g.outputs.filter(id => /^h\d/.test(id)).length; });
   check('“The galaxy’s own spectrum” adds the 16 overtone outputs', own === 16, own);
-  const vow = await page.locator(LF + ' >> [data-role="choices"] .teach__facet >> nth=3 >> button').allTextContents();
-  check('vowels A E I O U (and Ö, Ü, dotless I) are offered by name', ['A', 'E', 'I', 'O', 'U', 'Ö', 'Ü'].every(v => vow.includes(v)), vow);
+  const vow = await page.locator(LF + ' >> [data-act^="p-vowel-"]').allTextContents();
+  check('vowels A E I O U (and Ö, Ü, dotless I, and more) are offered by name', ['A', 'E', 'I', 'O', 'U', 'Ö', 'Ü'].every(v => vow.includes(v)) && vow.length >= 13, vow);
+  const counts = await page.evaluate(() => { const c = {}; document.querySelectorAll('#sonifGroups .lr-front [data-act^="p-"]').forEach(b => { const k = b.getAttribute('data-act').split('-')[1]; c[k] = (c[k] || 0) + 1; });
+    c.kinds = document.querySelectorAll('#sonifGroups .lr-front [data-act^="kind-"]').length; return c; });
+  check('a wide range of named choices: instruments, characters, notes, shapes, resonances, tones, kinds of galaxy',
+    counts.instrument >= 15 && counts.character >= 8 && counts.pitch >= 7 && counts.note >= 18 && counts.loud >= 5 && counts.shape >= 11 &&
+    counts.reson >= 7 && counts.tone >= 12 && counts.kinds >= 13, counts);
+  await pick('instrument', 2);   // Violin
+  const violin = await page.evaluate(() => { const g = __sonifState().groups[0]; const b = document.querySelector('#sonifGroups [data-act="p-instrument-2"]');
+    return { outs: g.outputs.length, pressed: b.getAttribute('aria-pressed'), vowelStill: !!document.querySelector('#sonifGroups [data-act^="p-vowel-"][aria-pressed="true"]') }; });
+  check('an instrument sets note shape, tone and resonance together (and un-highlights the vowel it replaced)', violin.outs === 30 && violin.pressed === 'true' && !violin.vowelStill, violin);
+  await page.click(LF + ' >> [data-act="kind-1"]');   // Red quiet ellipticals
+  const kind = await page.evaluate(() => ({ txt: document.querySelector('#sonifGroups [data-role="filter-count"]').textContent,
+    ok: (window.__skyHighlight || []).length > 20 && (window.__skyHighlight || []).every(x => x._raw.bp === -1 && inputUnit(sonifInputDef('gr'), x) > 2 / 3 && inputUnit(sonifInputDef('sersic'), x) > 2 / 3) }));
+  check('a ready-made kind of galaxy sets its filters in one press', /colour: red, shape: packed \(ball-like\), activity: no emission lines/.test(kind.txt) && kind.ok, kind);
+  await page.click('#sonifReset');
+  const starts = await page.locator('#sonifGroups .quick-picks button').count();
+  check('an empty Direct group offers a dozen starting points', starts >= 12, starts);
 
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {

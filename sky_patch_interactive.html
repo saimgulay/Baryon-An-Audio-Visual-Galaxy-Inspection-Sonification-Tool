@@ -1696,12 +1696,17 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           brightness, colour, size, shape, activity (forming stars, active
           nucleus, no emission lines), mass and age of the stars; matching
           galaxies are ringed in the sky and can be added twenty at a time
-          with one sound. <i>How should it sound?</i> offers named choices
-          that set several controls at once and add the outputs they need:
-          pitch, loudness, note shape (click, pluck, bell, swell, organ),
-          vowel (A, E, I, O, U, Ö, Ü, dotless I) and tone (pure, warm,
-          bright, hollow, or the galaxy's own spectrum); every control can
-          still be fine-tuned with its slider. A galaxy is shown with its
+with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
+          star-forming discs, red quiet ellipticals, active nuclei, giants,
+          dwarfs, …) set the filters in one press. <i>How should it
+          sound?</i> offers about a hundred named choices that set several
+          controls at once and add the outputs they need: instruments
+          (flute, violin, piano, bell, choir, …), characters (soft and calm,
+          dark and heavy, …), pitch and musical notes, loudness, note shape,
+          vowels (A, E, I, O, U, Ö, Ü, dotless I and more), resonances and
+          tones (pure, warm, bright, hollow, organ, glassy, … or the
+          galaxy's own spectrum); every control can still be fine-tuned with
+          its slider. A galaxy is shown with its
           chosen inputs in words (e.g. “Distance: very far”); press
           <i>Listen</i>, then <i>Add this example</i>. The
           next galaxy offered is the one that differs most from your
@@ -4971,9 +4976,17 @@ layout(); dirty=true; display();
         q.className = 'quick-picks';
         q.append('Or start from one of these:');
         [['Brighter → higher pitch', ['flux_r'], ['freq']],
+         ['Fainter → higher pitch',  ['mag_r'], ['freq']],
          ['Farther → higher pitch',  ['redshift'], ['freq']],
+         ['Redder → higher pitch',   ['gr'], ['freq']],
+         ['Larger → higher pitch',   ['R50'], ['freq']],
          ['Brighter → louder',       ['flux_r'], ['amp']],
-         ['Larger → longer ring',    ['R50'], ['envR']]].forEach(([label, ins, outs])=>{
+         ['Larger → longer ring',    ['R50'], ['envR']],
+         ['Packed → slower start',   ['sersic'], ['envA']],
+         ['Farther → longer ring',   ['redshift'], ['envR']],
+         ['Brighter → louder and higher', ['flux_r','flux_r'], ['amp','freq']],
+         ['Distance → pitch, brightness → loudness, size → ring', ['redshift','flux_r','R50'], ['freq','amp','envR']],
+         ['Spectrum u g r i z → five overtones', ['flux_z','flux_i','flux_r','flux_g','flux_u'], ['h0','h1','h2','h3','h4']]].forEach(([label, ins, outs])=>{
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'btn--sm'; b.textContent = label;
           b.addEventListener('click', ()=>{
@@ -6967,27 +6980,107 @@ layout(); dirty=true; display();
   const dBamp = (db)=> Math.pow(10, db/20);
   const vowel = (f1, f2, f3)=> ({ fmtF1:f1, fmtB1:15, fmtW1:0.45, fmtF2:f2, fmtB2:15, fmtW2:0.40, fmtF3:f3, fmtB3:12, fmtW3:0.40 });
   const harm = (fn)=>{ const o = {}; for(let k=1;k<=16;k++) o['h'+(k-1)] = fn(k); return o; };
+  const env = (a, d, s_, r)=> ({ envA:a, envD:d, envS:s_, envR:r });
+  const flat = ()=> ({ fmtB1:0, fmtB2:0, fmtB3:0 });
+  const reson = (f1,b1,w1, f2,b2,w2, f3,b3,w3)=> ({ fmtF1:f1, fmtB1:b1, fmtW1:w1, fmtF2:f2, fmtB2:b2, fmtW2:w2, fmtF3:f3, fmtB3:b3, fmtW3:w3 });
+  const H = {
+    pure:   harm(k => k === 1 ? 1 : 0),
+    warm:   harm(k => 1/(k*k)),
+    bright: harm(k => 1/k),
+    hollow: harm(k => k % 2 ? 1/k : 0),
+    organ:  harm(k => [1,2,4,8,16].includes(k) ? 1/Math.sqrt(k) : 0),
+    nasal:  harm(k => (k >= 3 && k <= 6) ? 1 : 0.25/k),
+    glassy: harm(k => k === 1 ? 0.6 : k >= 8 ? 0.5 : 0.08),
+    buzzy:  harm(() => 1),
+    fifths: harm(k => [1,3,6,12].includes(k) ? 1/Math.sqrt(k) : (k === 2 || k === 4) ? 0.3 : 0),
+    sparkle:harm(k => k === 1 ? 1 : k >= 12 ? 0.45 : 0.03),
+    mellow: harm(k => Math.exp(-0.9*(k-1)))
+  };
+  const note = (n)=> 440 * Math.pow(2, (n - 69)/12);          // MIDI note number → Hz
   const SOUND_PRESETS = [
+    { key:'instrument', label:'Instrument', hint:'Sets note shape, tone and resonance together.', opts:[
+        ['Flute',       Object.assign({}, env(0.08, 0.10, 0.85, 0.25), H.mellow, flat())],
+        ['Clarinet',    Object.assign({}, env(0.04, 0.08, 0.90, 0.15), H.hollow, flat())],
+        ['Violin',      Object.assign({}, env(0.12, 0.10, 0.85, 0.30), H.bright, reson(500,6,0.6, 1500,5,0.6, 3000,8,0.5))],
+        ['Cello',       Object.assign({}, env(0.15, 0.12, 0.85, 0.40), H.bright, reson(250,8,0.6, 700,5,0.6, 1800,3,0.6), { freq:110 })],
+        ['Trumpet',     Object.assign({}, env(0.03, 0.10, 0.80, 0.15), H.bright, reson(1200,10,0.5, 2400,8,0.5, 3600,4,0.5))],
+        ['Piano',       Object.assign({}, env(0.005, 0.40, 0.30, 0.50), H.warm, flat())],
+        ['Harp',        Object.assign({}, env(0.003, 0.50, 0.05, 0.80), H.mellow, flat())],
+        ['Marimba',     Object.assign({}, env(0.002, 0.18, 0.0, 0.20), harm(k => k === 1 ? 1 : k === 4 ? 0.35 : 0), flat())],
+        ['Church organ',Object.assign({}, env(0.03, 0.05, 1.0, 0.30), H.organ, flat())],
+        ['Bell',        Object.assign({}, env(0.002, 0.60, 0.10, 1.80), harm(k => [1,3,5,8,11].includes(k) ? 1/Math.sqrt(k) : 0), flat())],
+        ['Choir “aah”', Object.assign({}, env(0.30, 0.20, 0.90, 0.70), H.warm, vowel(730, 1090, 2440))],
+        ['Choir “ooh”', Object.assign({}, env(0.30, 0.20, 0.90, 0.70), H.warm, vowel(300, 870, 2240))],
+        ['Bass',        Object.assign({}, env(0.005, 0.30, 0.50, 0.25), H.warm, flat(), { freq:82.4 })],
+        ['Drum hit',    Object.assign({}, env(0.001, 0.12, 0.0, 0.08), H.buzzy, reson(180,12,1.2, 400,4,1.0, 2500,0,1.0), { freq:82.4 })],
+        ['Glass',       Object.assign({}, env(0.002, 0.35, 0.05, 1.20), H.glassy, flat(), { freq:880 })] ] },
+    { key:'character', label:'Character', hint:'Sets pitch, loudness, note shape and tone together.', opts:[
+        ['Soft and calm',       Object.assign({ freq:220, amp:dBamp(-20) }, env(0.30, 0.20, 0.85, 0.90), H.mellow)],
+        ['Sharp and bright',    Object.assign({ freq:660, amp:dBamp(-8)  }, env(0.003, 0.10, 0.30, 0.12), H.bright)],
+        ['Dark and heavy',      Object.assign({ freq:73.4, amp:dBamp(-6) }, env(0.08, 0.30, 0.80, 0.80), H.warm)],
+        ['Tiny and sparkling',  Object.assign({ freq:1318.5, amp:dBamp(-18) }, env(0.002, 0.15, 0.05, 0.40), H.sparkle)],
+        ['Big and slow',        Object.assign({ freq:98, amp:dBamp(-6) }, env(0.60, 0.30, 0.90, 1.80), H.organ)],
+        ['Nervous and quick',   Object.assign({ freq:523.3, amp:dBamp(-12) }, env(0.002, 0.04, 0.0, 0.03), H.buzzy)],
+        ['Distant echo',        Object.assign({ freq:330, amp:dBamp(-26) }, env(0.20, 0.50, 0.30, 2.50), H.mellow)],
+        ['Warm and close',      Object.assign({ freq:196, amp:dBamp(-8) }, env(0.02, 0.20, 0.80, 0.30), H.warm)] ] },
     { key:'pitch', label:'Pitch', opts:[
-        ['Low', { freq:110 }], ['Middle', { freq:220 }], ['High', { freq:440 }], ['Very high', { freq:880 }] ] },
+        ['Lowest', { freq:55 }], ['Very low', { freq:82.4 }], ['Low', { freq:110 }], ['Middle', { freq:220 }],
+        ['High', { freq:440 }], ['Very high', { freq:880 }], ['Highest', { freq:1760 }] ] },
+    { key:'note', label:'Musical note', opts:
+        [['C2',36],['G2',43],['C3',48],['D3',50],['E3',52],['F3',53],['G3',55],['A3',57],['B3',59],['C4',60],['D4',62],['E4',64],['G4',67],['A4',69],['C5',72],['E5',76],['G5',79],['C6',84]]
+          .map(([n, m]) => [n, { freq: note(m) }]) },
     { key:'loud', label:'Loudness', opts:[
-        ['Soft', { amp:dBamp(-24) }], ['Medium', { amp:dBamp(-12) }], ['Loud', { amp:dBamp(-4) }] ] },
+        ['Whisper', { amp:dBamp(-36) }], ['Soft', { amp:dBamp(-24) }], ['Medium', { amp:dBamp(-12) }], ['Loud', { amp:dBamp(-4) }], ['Full', { amp:1 }] ] },
     { key:'shape', label:'Note shape', opts:[
-        ['Click',           { envA:0.002, envD:0.03, envS:0.0,  envR:0.03 }],
-        ['Pluck',           { envA:0.005, envD:0.25, envS:0.15, envR:0.25 }],
-        ['Bell',            { envA:0.002, envD:0.60, envS:0.10, envR:1.50 }],
-        ['Swell',           { envA:0.35,  envD:0.20, envS:0.90, envR:0.80 }],
-        ['Organ (steady)',  { envA:0.02,  envD:0.05, envS:1.0,  envR:0.08 }] ] },
-    { key:'vowel', label:'Vowel', opts:[
+        ['Click',          env(0.002, 0.03, 0.0,  0.03)],
+        ['Staccato',       env(0.005, 0.06, 0.40, 0.04)],
+        ['Drum hit',       env(0.001, 0.12, 0.0,  0.08)],
+        ['Pluck',          env(0.005, 0.25, 0.15, 0.25)],
+        ['Piano',          env(0.005, 0.40, 0.30, 0.50)],
+        ['Bell',           env(0.002, 0.60, 0.10, 1.50)],
+        ['Gong',           env(0.01,  1.50, 0.20, 3.00)],
+        ['Bowed string',   env(0.12,  0.10, 0.85, 0.30)],
+        ['Swell',          env(0.35,  0.20, 0.90, 0.80)],
+        ['Slow breath',    env(1.00,  0.30, 0.80, 1.50)],
+        ['Organ (steady)', env(0.02,  0.05, 1.0,  0.08)] ] },
+    { key:'vowel', label:'Vowel', hint:'Spoken vowels, made with the three tone colours.', opts:[
         ['A', vowel(730, 1090, 2440)], ['E', vowel(530, 1840, 2480)], ['I', vowel(270, 2290, 3010)],
         ['O', vowel(570, 840, 2410)],  ['U', vowel(300, 870, 2240)],
-        ['Ö', vowel(400, 1600, 2400)], ['Ü', vowel(290, 1800, 2200)], ['I without dot (ı)', vowel(370, 1350, 2400)] ] },
-    { key:'tone', label:'Tone', opts:[
-        ['Pure',   harm(k => k === 1 ? 1 : 0)],
-        ['Warm',   harm(k => 1/(k*k))],
-        ['Bright', harm(k => 1/k)],
-        ['Hollow', harm(k => k % 2 ? 1/k : 0)],
+        ['Ö', vowel(400, 1600, 2400)], ['Ü', vowel(290, 1800, 2200)], ['I without dot (ı)', vowel(370, 1350, 2400)],
+        ['Æ (as in “cat”)', vowel(660, 1720, 2410)], ['Ih (as in “sit”)', vowel(390, 1990, 2550)],
+        ['Uh (as in “cup”)', vowel(640, 1190, 2390)], ['Oo (as in “book”)', vowel(440, 1020, 2240)],
+        ['Er (as in “bird”)', vowel(490, 1350, 1690)] ] },
+    { key:'reson', label:'Resonance', hint:'Colours the tone without making a vowel.', opts:[
+        ['None (plain)',   flat()],
+        ['Muffled',        reson(200,10,1.2, 500,4,1.0, 1500,-12,1.5)],
+        ['Telephone',      reson(1000,10,0.8, 2000,10,0.8, 3000,6,0.8)],
+        ['Nasal',          reson(1000,14,0.3, 2500,6,0.4, 3500,0,0.5)],
+        ['Bright and airy',reson(2500,6,1.0, 4000,8,1.0, 5500,8,1.0)],
+        ['Hollow tube',    reson(350,12,0.3, 1050,10,0.3, 1750,8,0.3)],
+        ['Boomy',          reson(120,14,0.8, 300,6,0.8, 2000,-6,1.5)] ] },
+    { key:'tone', label:'Tone', hint:'The strength of the 16 overtones.', opts:[
+        ['Pure', H.pure], ['Mellow', H.mellow], ['Warm', H.warm], ['Bright', H.bright], ['Hollow', H.hollow],
+        ['Organ (octaves)', H.organ], ['Open fifths', H.fifths], ['Nasal', H.nasal], ['Glassy', H.glassy],
+        ['Sparkling', H.sparkle], ['Buzzy', H.buzzy],
         ['The galaxy’s own spectrum', 'own'] ] }
+  ];
+  const presetIds = (vals)=> vals === 'own' ? Array.from({length:16}, (_,k)=>'h'+k) : Object.keys(vals);
+
+  //  Ready-made kinds of galaxy: one press sets several filters.
+  const KINDS = [
+    ['Blue star-forming discs', { colour:0, type:0, shape:0 }],
+    ['Red quiet ellipticals',   { colour:2, type:3, shape:2 }],
+    ['Active nuclei',           { type:2 }],
+    ['Young galaxies',          { age:0 }],
+    ['Old galaxies',            { age:1 }],
+    ['Giants (heavy)',          { mass:2 }],
+    ['Dwarfs (light)',          { mass:0 }],
+    ['Nearby and bright',       { dist:0, bright:2 }],
+    ['Distant and faint',       { dist:2, bright:0 }],
+    ['Large in the sky',        { size:2 }],
+    ['Small and compact',       { size:0, shape:2 }],
+    ['Red discs',               { colour:2, shape:0 }],
+    ['Blue compact',            { colour:0, shape:2 }]
   ];
   const HARM_IDS = Array.from({length:16}, (_,k)=>'h'+k);
 
@@ -7162,6 +7255,19 @@ layout(); dirty=true; display();
     const fbox = el('div', { class:'teach__galaxy', 'data-role':'filter' });
     fbox.append(el('div', { class:'teach__value', text:'Which galaxies do you want to teach?' }));
     fbox.append(el('p', { class:'teach__p teach__p--sub', text:'Leave everything on “any” to be offered all kinds, or narrow it down — for example blue galaxies that are forming stars. Matching galaxies are ringed in the sky.' }));
+    const availKeys = new Set(FACETS.filter(facetAvailable).map(f => f.key));
+    const kinds = KINDS.filter(([, flt]) => Object.keys(flt).every(k => availKeys.has(k)));
+    if(kinds.length){
+      const krow = el('div', { class:'teach__facet', role:'group', 'aria-label':'Ready-made kinds of galaxy', 'data-role':'kinds' });
+      krow.append(el('span', { class:'teach__facet-label', text:'Kinds of galaxy' }));
+      kinds.forEach(([label, flt], i)=>{
+        const on = Object.keys(st.filter).length === Object.keys(flt).length && Object.keys(flt).every(k => st.filter[k] === flt[k]);
+        krow.append(btn(label, ()=>{ st.filter = Object.assign({}, flt); st.galaxy = null; st.error = ''; rerender(grp, 'filter'); },
+          { cls:'btn--sm', pressed:String(on), act:'kind-' + i }));
+      });
+      fbox.append(krow);
+      fbox.append(el('p', { class:'teach__p teach__p--sub', text:'…or build your own kind:' }));
+    }
     const grid = el('div', { class:'teach__facets' });
     for(const f of FACETS){
       if(!facetAvailable(f)) continue;
@@ -7246,12 +7352,18 @@ layout(); dirty=true; display();
       container.append(el('h5', { class:'teach__q teach__q--sub', text:'How should it sound?' }));
       // named choices: one click sets several controls and adds the outputs they need
       const applyChoice = (P, label, vals)=>{
-        const ids = vals === 'own' ? HARM_IDS : Object.keys(vals);
+        const ids = presetIds(vals);
         for(const id of ids){
           if(!grp.outputs.includes(id)) grp.outputs.push(id);
           st.sliders[id] = vals === 'own' ? toUnit(id, g ? g._harm[+id.slice(1)] : 0) : toUnit(id, vals[id]);
         }
-        if(P.key === 'tone') st.ownSpectrum = (vals === 'own');
+        if(ids.some(id => HARM_IDS.includes(id))) st.ownSpectrum = (vals === 'own');
+        // another row's choice stays highlighted only if none of its controls were just changed
+        for(const Q of SOUND_PRESETS){
+          const cur = st.picked[Q.key]; if(cur === undefined || Q === P) continue;
+          const o = Q.opts.find(x => x[0] === cur);
+          if(o && presetIds(o[1]).some(id => ids.includes(id))) delete st.picked[Q.key];
+        }
         st.picked[P.key] = label; st.error = '';
         refreshAll();
         const gNow = st.editIdx >= 0 ? galaxyByName(rs[st.editIdx].name) : st.galaxy;
@@ -7263,7 +7375,9 @@ layout(); dirty=true; display();
       for(const P of SOUND_PRESETS){
         const pid = `${st.uid}-p-${P.key}`;
         const group = el('div', { class:'teach__facet', role:'group', 'aria-labelledby':pid });
-        group.append(el('span', { class:'teach__facet-label', id:pid, text:P.label }));
+        const lab = el('span', { class:'teach__facet-label', id:pid, text:P.label });
+        if(P.hint) lab.title = P.hint;
+        group.append(lab);
         P.opts.forEach(([label, vals], i)=> group.append(btn(label, ()=> applyChoice(P, label, vals),
           { cls:'btn--sm', pressed:String(st.picked[P.key] === label), act:`p-${P.key}-${i}` })));
         cgrid.append(group);
@@ -7288,7 +7402,8 @@ layout(); dirty=true; display();
         range.addEventListener('input', ()=>{
           st.sliders[id] = +range.value;
           // a hand-set control no longer matches the named choice it came from
-          for(const P of SOUND_PRESETS) if(P.opts.some(o => o[1] === 'own' ? HARM_IDS.includes(id) : (id in o[1]))){ delete st.picked[P.key]; if(P.key === 'tone') st.ownSpectrum = false; }
+          for(const P of SOUND_PRESETS) if(P.opts.some(o => presetIds(o[1]).includes(id))) delete st.picked[P.key];
+          if(HARM_IDS.includes(id)) st.ownSpectrum = false;
           const ww = word5(d.lo, d.hi, st.sliders[id]);
           range.setAttribute('aria-valuetext', ww); w.textContent = cap(ww);
         });

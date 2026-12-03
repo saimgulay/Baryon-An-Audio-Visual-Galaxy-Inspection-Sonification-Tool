@@ -58,9 +58,13 @@ model as JSON.
   activate* as with any other group. The numeric table, λ, metrics and
   JSON import/export (v2; v1 files still load) stay under *Advanced*
   and edit the same examples.
-- **Ready-made models.** Four Linear Regression models ship with the app
-  (*Galaxy portrait*, *Mass and structure*, *Stars: age and birth*,
-  *Distance and depth*). Each uses all 22 inputs and sets all 31 outputs,
+- **Ready-made models.** Nine Linear Regression models ship with the app:
+  four physical ones (*Galaxy portrait*, *Mass and structure*, *Stars:
+  age and birth*, *Distance and depth*) and five built from the app's
+  named sound choices — two vowel models (*Singing galaxies: I – E – A*
+  by stellar age, *A – O – U* by distance), two instrument models
+  (*Flute to bell* by shape, *Violin to piano* by star formation) and
+  *Near and far (characters)*. Each uses all 22 inputs and sets all 31 outputs,
   and was trained — deterministically, with the app's own engine — on
   every bundled galaxy with valid spectroscopy, from physical rules such
   as "the more massive, the lower the pitch" or "velocity dispersion

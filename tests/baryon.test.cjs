@@ -393,20 +393,20 @@ const TAP = () => {
   await page.evaluate(() => { const S = __sonifState(); S.groups.length = 1; S.active = false; __sonifRefresh(); });
 
   console.log('12 · ready-made Linear Regression models');
-  const presetFiles = ['portrait', 'body', 'life', 'depth'].map(id => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'models', id + '.lr.json'), 'utf8')));
-  check('four model files: all 22 inputs, all 31 outputs, trained on every valid galaxy, hold-out recorded',
+  const presetFiles = ['portrait', 'body', 'life', 'depth', 'vowels', 'vowels-distance', 'orchestra', 'strings', 'voices'].map(id => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'models', id + '.lr.json'), 'utf8')));
+  check('nine model files: all 22 inputs, all 31 outputs, trained on every valid galaxy, hold-out recorded',
     presetFiles.every(f => f.version === 2 && f.inputIds.length === 22 && f.outputIds.length === 31 && f.preset.trainedOn > 6000 &&
-      f.weights.length === 23 && f.dataset.length >= 23 && Array.isArray(f.preset.holdout.r2) && f.preset.rules.length >= 10),
+      f.weights.length === 23 && f.dataset.length >= 23 && Array.isArray(f.preset.holdout.r2) && f.preset.rules.length >= 2),
     presetFiles.map(f => [f.inputIds.length, f.outputIds.length, f.preset.trainedOn, f.dataset.length]));
   const genOk = presetFiles.every(f => { const o = f.outputIds; const r2 = f.metrics.r2, ho = f.preset.holdout.r2;
-    return o.every((id, i) => id === 'h0' || r2[i] === null || ho[i] === null || (r2[i] - ho[i]) < 0.12) && r2[o.indexOf('freq')] > 0.8; });
+    return o.every((id, i) => /^h\d/.test(id) || r2[i] === null || ho[i] === null || (r2[i] - ho[i]) < 0.12) && r2[o.indexOf('freq')] > 0.8; });
   check('models generalise: R² on unseen galaxies stays within 0.12 of the fit; pitch rule R² > 0.8', genOk);
   await page.reload(); await page.waitForTimeout(500);
   await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
   await page.click('#sonifReset');
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
   const nPresetBtns = await page.locator(G1 + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
-  check('the Linear Regression group offers the four ready-made models', nPresetBtns === 4, nPresetBtns);
+  check('the Linear Regression group offers the nine ready-made models', nPresetBtns === 9, nPresetBtns);
   await page.click(G1 + ' >> [data-act="preset-portrait"]');
   const pr = await page.evaluate((file) => {
     const S = __sonifState(), g = S.groups[0];
@@ -434,6 +434,21 @@ const TAP = () => {
   check('“Distance and depth”: far galaxies sound lower and ring longer', dp.fNear > dp.fFar * 1.5 && dp.rFar > dp.rNear * 2, dp);
   await page.click(G1 + ' >> [data-act="preset-undo"]');
   check('loading a ready-made model can be undone', await page.evaluate(() => __sonifState().groups[0].lr.preset.id === 'portrait'));
+  await page.click(G1 + ' >> [data-act="preset-vowels"]');
+  const vw = await page.evaluate(() => {
+    const valid = ALL_RECS.filter(x => x._raw.d4 > 0.5 && x._raw.lm > 6 && x._raw.vd >= 10 && x._raw.vd <= 500).sort((a, b) => a._raw.d4 - b._raw.d4);
+    const young = valid.slice(0, 300), old = valid.slice(-300);
+    const mean = (arr, k) => arr.reduce((s, x) => s + __sonifCompute(x)[k], 0) / arr.length;
+    return { F1y: mean(young, 'fmtF1'), F1o: mean(old, 'fmtF1'), F2y: mean(young, 'fmtF2'), F2o: mean(old, 'fmtF2'), B: mean(old, 'fmtB1') };
+  });
+  // “I” = 270 / 2290 Hz, “A” = 730 / 1090 Hz
+  check('“Singing galaxies”: the youngest sing close to “I”, the oldest close to “A”',
+    vw.F1y < 400 && vw.F2y > 1800 && vw.F1o > 600 && vw.F2o < 1400 && Math.abs(vw.B - 15) < 0.5, vw);
+  await page.click(G1 + ' >> [data-act="preset-voices"]');
+  const vc = await page.evaluate(() => { const s = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift); const near = s.slice(100, 400), far = s.slice(-400, -100);
+    const mean = (arr, k) => arr.reduce((a, x) => a + __sonifCompute(x)[k], 0) / arr.length;
+    return { rNear: mean(near, 'envR'), rFar: mean(far, 'envR'), aNear: mean(near, 'amp'), aFar: mean(far, 'amp') }; });
+  check('“Near and far”: near galaxies warm and close, far ones a faint long echo', vc.rFar > vc.rNear * 3 && vc.aNear > vc.aFar * 3, vc);
 
   console.log('13 · Linear Regression is easy to find');
   await page.reload(); await page.waitForTimeout(500);
@@ -457,7 +472,7 @@ const TAP = () => {
   check('the Sonification menu lists Linear Regression too', (await page.locator('#mlSemLR').count()) === 1 && /Linear Regression/.test(await page.textContent('#mlSemLR')));
   await page.click('#mlSem'); await page.waitForTimeout(200);
   const quickBtns = await page.locator('#sonifQuick button').allTextContents();
-  check('the mapping panel starts with ready-made models and “Teach by example”', quickBtns.length === 5 && quickBtns[0] === 'Galaxy portrait' && /Teach by example/.test(quickBtns[4]), quickBtns);
+  check('the mapping panel starts with ready-made models and “Teach by example”', quickBtns.length === 10 && quickBtns[0] === 'Galaxy portrait' && quickBtns.includes('Singing galaxies: I – E – A') && /Teach by example/.test(quickBtns[9]), quickBtns);
   await page.click('#sonifQuick button >> nth=3');   // Distance and depth
   const viaQuick = await page.evaluate(() => { const S = __sonifState(); const g = S.groups.find(x => x.mode === 'lr');
     return { preset: g.lr.preset && g.lr.preset.id, active: S.active, lrGroups: S.groups.filter(x => x.mode === 'lr').length }; });

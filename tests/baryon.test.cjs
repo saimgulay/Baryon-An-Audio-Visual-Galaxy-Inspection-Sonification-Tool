@@ -57,6 +57,24 @@ const TAP = () => {
   check('embedded catalogue hydrated (6377 rows)', boot.all === 6377, boot);
   check('default 1° field has galaxies', boot.cat > 100, boot);
 
+  console.log('0 · works out of the box');
+  const oob = await page.evaluate(async () => {
+    const played = []; const orig = window.__oscPlayNote;
+    window.__oscPlayNote = function (g, label, dur, forced) { played.push(label); return orig.apply(this, arguments); };
+    const g = cat[40], pt = project(g.ra_deg, g.dec_deg), r = canvas.getBoundingClientRect();
+    const ev = (type) => canvas.dispatchEvent(new MouseEvent(type, { clientX: r.left + pt[0], clientY: r.top + pt[1], bubbles: true }));
+    ev('mousemove'); ev('click');
+    window.__oscPlayNote = orig;
+    const S = __sonifState();
+    const f = cat.slice(0, 200).map(x => __sonifCompute(x).freq);
+    return { played, active: S.active, pair: [S.groups[0].inputs, S.groups[0].outputs], distinct: new Set(f.map(v => Math.round(v))).size,
+             notes: document.getElementById('oscActive').getAttribute('aria-pressed'),
+             offBtn: !document.getElementById('sonifOff').hidden, applyHidden: document.getElementById('sonifApply').hidden };
+  });
+  check('a first click on a galaxy plays it — no set-up', oob.played.length === 1, oob);
+  check('a default mapping (brightness → pitch) is on and galaxies differ', oob.active && oob.pair[0][0] === 'flux_r' && oob.pair[1][0] === 'freq' && oob.distinct > 100 && oob.offBtn && oob.applyHidden, oob);
+  check('route notes are on by default', oob.notes === 'true', oob.notes);
+
   console.log('1 · single-input mapping is no longer constant');
   const f1 = await page.evaluate(() => {
     const out = {};
@@ -208,6 +226,28 @@ const TAP = () => {
   check('route out of view is kept but disabled', f7.outOfView, f7);
   check('route is restored when back in view', f7.restored, f7);
 
+  console.log('7b · route in three clicks');
+  const quick = await page.evaluate(async () => {
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    resetRouteState();
+    const byDist = cat.slice().sort((a, b) => Math.hypot(a.ra_deg - RA0, a.dec_deg - DEC0) - Math.hypot(b.ra_deg - RA0, b.dec_deg - DEC0));
+    __routeArm('start');
+    setRouteEndpoint('start', byDist[0]);
+    const armedEnd = routeArm === 'end';
+    setRouteEndpoint('end', byDist[7]);            // both ends → plans by itself
+    await sleep(300);
+    const planned = __routeState().planned;
+    resetRouteState();
+    routeStart = byDist[0]; routeEnd = byDist[7];
+    document.getElementById('btnGo').click();        // Start with nothing planned → plans, then plays
+    await sleep(400);
+    const st = __routeState();
+    stopRoutePlayback();
+    return { armedEnd, planned, running: st.running, plannedAfterStart: st.planned };
+  });
+  check('picking the start arms the end; both ends plan automatically', quick.armedEnd && quick.planned > 0, quick);
+  check('Start plans and plays in one press', quick.running && quick.plannedAfterStart > 0, quick);
+
   console.log('9 · keyboard + audio status');
   await page.click('#c', { position: { x: 5, y: 5 } });
   await page.keyboard.press('Space');
@@ -265,6 +305,8 @@ const TAP = () => {
   check('there is one sonification path (no separate teacher button or panel)',
     (await page.locator('#mlTeach').count()) === 0 && (await page.locator('#teachPanel').count()) === 0);
   await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
+  await page.click('#sonifReset');     // start from an empty group (the default one maps brightness → pitch)
+  check('Reset all groups clears the default mapping and switches it off', await page.evaluate(() => !__sonifActive() && __sonifState().groups[0].inputs.length === 0 && document.getElementById('sonifOff').hidden));
   const G1 = '#sonifGroups .sgroup >> nth=0';
   const F = G1 + ' >> .lr-front';
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
@@ -322,7 +364,9 @@ const TAP = () => {
     /Colour: from blue to red, it moves strongly toward “quiet”/.test(cards[1]) && /about the same setting/.test(cards[2]), cards);
   const tryTxt = await page.textContent(F + ' >> [data-role="tryouts"]');
   check('“Try any galaxy” says what the model chooses for it', /Pitch:/.test(tryTxt) && /Loudness:/.test(tryTxt) && /Ringing out:/.test(tryTxt), tryTxt);
-  check('before activation it points to the panel’s own Apply & activate', /activate the mapping/.test(await page.textContent(F + ' >> [data-role="use"]')));
+  check('learning switches the mapping on by itself', /The mapping is on/.test(await page.textContent(F + ' >> [data-role="use"]')));
+  await page.click('#sonifOff');
+  check('“turn off” switches it off and offers Apply & activate again', await page.evaluate(() => !__sonifActive() && !document.getElementById('sonifApply').hidden));
   await page.click(F + ' >> [data-act="activate"]');
   const use = await page.evaluate(() => {
     const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
@@ -330,7 +374,7 @@ const TAP = () => {
     return { active: __sonifActive(), status: document.getElementById('sonifStatus').textContent,
              nearF: __sonifCompute(near).freq, farF: __sonifCompute(far).freq, keys: Object.keys(__sonifCompute(near)).sort() };
   });
-  check('Apply & activate makes clicked galaxies follow the taught model', use.active && /lr/.test(use.status) && use.farF > use.nearF * 2 && use.keys.join() === 'amp,envR,freq', use);
+  check('Apply & activate makes clicked galaxies follow the taught model', use.active && /^on · .*lr/.test(use.status) && use.farF > use.nearF * 2 && use.keys.join() === 'amp,envR,freq', use);
   // the Advanced table is the same data
   const adv = await page.evaluate(() => { const d = document.querySelector('#sonifGroups .lr-adv'); d.open = true;
     return { rows: d.querySelectorAll('.lr-ds-body tr').length, metrics: d.querySelector('.lr-metrics').textContent }; });

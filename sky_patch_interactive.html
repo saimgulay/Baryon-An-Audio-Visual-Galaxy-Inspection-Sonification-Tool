@@ -565,6 +565,13 @@ canvas#c{ display:block; cursor:grab; }
 .explain b{ color:var(--text); }
 details.explain > summary{ cursor:pointer; min-height:var(--target-min); font-weight:var(--fw-semibold); color:var(--text); }
 details.explain[open] > summary{ margin-bottom:var(--space-2); }
+.sonif-quick{ display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3);
+  background:var(--surface-inset); border:1px solid var(--border-subtle); border-left:4px solid var(--accent); border-radius:var(--radius-sm); }
+.sonif-quick p{ margin:0; font-size:var(--fs-caption); line-height:var(--lh-body); color:var(--text-secondary); }
+.sonif-quick b{ color:var(--text); }
+.sonif-quick .row{ gap:var(--space-2); }
+.sg-modehint{ margin:0; font-size:var(--fs-caption); line-height:var(--lh-body); color:var(--text-secondary); }
+.sg-mode button{ white-space:normal; text-align:left; height:auto; min-height:var(--control-h); padding-top:2px; padding-bottom:2px; }
 .chip-group{ flex-basis:100%; font-size:var(--fs-caption); color:var(--text-secondary); font-weight:var(--fw-medium); margin-top:var(--space-1); }
 .chip-group:first-child{ margin-top:0; }
 .quick-picks{ display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; margin-top:var(--space-2); font-size:var(--fs-caption); color:var(--text-secondary); }
@@ -846,6 +853,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
     </div>
 
     <div class="appbar__group" role="group" aria-label="Sound">
+      <button type="button" id="mlLR" title="Linear Regression: show a few galaxies and how each should sound, and the app learns the rule — or load a ready-made model. Opens the Linear Regression group in Data → sound mapping."><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Teach by example · Linear Regression</button>
       <div class="disclosure" id="musicWrap">
         <button type="button" id="musicBtn" aria-expanded="false" aria-controls="musicMenu">
           <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
@@ -856,6 +864,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           <button type="button" id="mlPhon" class="disclosure__item"><strong>Sound design</strong><span>Phonetics — the oscillator's tone, envelope and harmonics</span></button>
           <button type="button" id="mlSyn"  class="disclosure__item"><strong>Route planner</strong><span>Syntax — the order in which galaxies are played</span></button>
           <button type="button" id="mlSem"  class="disclosure__item"><strong>Data → sound mapping</strong><span>Semantics — which catalogue values shape which sound</span></button>
+          <button type="button" id="mlSemLR" class="disclosure__item"><strong>Linear Regression</strong><span>Inside Data → sound mapping: teach the sound by example, or load a ready-made model</span></button>
         </div>
       </div>
       <button type="button" id="mlSnd"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg>Sound-check</button>
@@ -1085,6 +1094,8 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           Changes take effect at once: click a galaxy in the sky to hear them. Groups are independent —
           add another group to drive other outputs from other inputs.
         </div>
+
+        <div id="sonifQuick" class="sonif-quick" role="group" aria-label="Quick start"></div>
 
         <div id="sonifGroups"></div>
         <button type="button" id="sonifAddGroup" class="add-group"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add group</button>
@@ -1663,8 +1674,11 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
         <section class="help-section" id="hp-lr" tabindex="-1">
         <h3>9 · Linear Regression — teach the mapping by example</h3>
         <div class="hint">
-          In <b>Data → sound mapping</b>, set a group to <b>Linear
-          Regression</b>. Instead of wiring inputs to outputs yourself, you
+          Press <b>Teach by example · Linear Regression</b> in the top bar
+          (also in the Sonification menu, and at the top of Data → sound
+          mapping). It opens a group of <b>Data → sound mapping</b> in
+          <b>Linear Regression</b> mode, with four <b>ready-made models</b>
+          at the top: one click loads a model and switches it on. Instead of wiring inputs to outputs yourself, you
           show the group a few galaxies and how each should sound; it works
           out the rule, tells you what it learned and plays it. No numbers
           have to be typed.
@@ -1815,6 +1829,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           <h3>No galaxy selected</h3>
           <p>Hover a galaxy in the sky to see its complete SDSS catalogue record here. With a keyboard, focus the sky and press <kbd>[</kbd> or <kbd>]</kbd>.</p>
           <p><b>Click any galaxy to hear it.</b> Brighter galaxies sound higher to begin with; change that in <b>Sonification → Data → sound mapping</b>. If it is too loud or too quiet, open <b>Sound-check</b>.</p>
+          <p><b>Want richer sound without any wiring?</b> Use <b>Teach by example · Linear Regression</b> (top left): load a ready-made model, or show a few galaxies and how each should sound.</p>
           <div class="row">
             <button type="button" id="emptyTour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Take the 30-second tour</button>
           </div>
@@ -4668,9 +4683,9 @@ layout(); dirty=true; display();
       <div class="sg-head">
         <span class="sg-title">Group ${idx+1}</span>
         <div class="sg-mode">
-          <button data-m="direct" title="Each selected input drives the output at the same position in the output list">Direct 1:1</button>
-          <button data-m="graph" title="All inputs form one ordered profile that is resampled onto the outputs">Graph (profile)</button>
-          <button data-m="lr">Linear Regression</button>
+          <button type="button" data-m="direct" title="Each selected input drives the output at the same position in the output list">Direct 1:1</button>
+          <button type="button" data-m="graph" title="All inputs form one ordered profile that is resampled onto the outputs">Graph (profile)</button>
+          <button type="button" data-m="lr" title="Teach by example: show a few galaxies and how each should sound, or load a ready-made model">Linear Regression · teach by example</button>
         </div>
         <button class="sg-del" title="Delete group">×</button>
       </div>
@@ -4805,7 +4820,7 @@ layout(); dirty=true; display();
     function renderLRFront(){
       if(!window.__lrEasy) return;
       window.__lrEasy.render(lrFront, grp, {
-        refresh: renderLR, redraw, updateStatus, outputDefs: SONIF_OUTPUTS,
+        refresh: renderLR, redraw, updateStatus, outputDefs: SONIF_OUTPUTS, presetHost: lrTop,
         saveModel: ()=> lrSaveBt.click(), loadModel: ()=> lrLoadBtn.click()
       });
     }
@@ -4815,8 +4830,23 @@ layout(); dirty=true; display();
     nrmLbl.addEventListener('click', ()=>{ if(!nrmEl.disabled) nrmEl.click(); });
 
     // Reflect mode
+    const modeHint = document.createElement('p');
+    modeHint.className = 'sg-modehint';
+    card.querySelector('.sg-head').after(modeHint);
+    const MODE_HINT = {
+      direct:'Direct 1:1 — you wire it yourself: the 1st input drives the 1st output, the 2nd the 2nd. Don’t want to wire? Choose “Linear Regression · teach by example”.',
+      graph: 'Graph (profile) — the inputs, in order, form one curve that is spread over the outputs. Don’t want to wire? Choose “Linear Regression · teach by example”.',
+      lr:    'Linear Regression — you show a few galaxies and how each should sound (or load a ready-made model); the group works out the rule itself.'
+    };
+    // In Linear Regression mode the ready-made models sit right under the
+    // mode switch, above the input/output boxes, so they are the first thing seen.
+    const lrTop = document.createElement('div');
+    lrTop.className = 'lr-top teach';
+    modeHint.after(lrTop);
     const applyMode = ()=>{
-      modeBtns.forEach(b=>b.classList.toggle('on', b.dataset.m === grp.mode));
+      lrTop.style.display = grp.mode === 'lr' ? 'block' : 'none';
+      modeHint.textContent = MODE_HINT[grp.mode] || '';
+      modeBtns.forEach(b=>{ b.classList.toggle('on', b.dataset.m === grp.mode); b.setAttribute('aria-pressed', String(b.dataset.m === grp.mode)); });
       directWrap.style.display = grp.mode==='direct' ? 'block' : 'none';
       graphWrap .style.display = grp.mode==='graph'  ? 'block' : 'none';
       lrWrap    .style.display = grp.mode==='lr'     ? 'block' : 'none';
@@ -5200,6 +5230,7 @@ layout(); dirty=true; display();
   }
 
   function renderAll(){
+    renderQuick();
     sGroups.innerHTML = '';
     sonifState.groups.forEach((grp, i)=>{
       sGroups.appendChild(renderGroup(grp, i));
@@ -5230,6 +5261,45 @@ layout(); dirty=true; display();
     sStatus.textContent = 'on · ' + parts.join(' | ');
     sStatus.style.color = 'var(--text-success)';
   }
+  //  Bring the user to the Linear Regression group of this panel. Reuses an
+  //  existing LR group, or an untouched empty one; otherwise adds a group at
+  //  the top (first group wins, so the taught model takes precedence over
+  //  the default mapping once it has learned).
+  window.__sonifOpenLR = function(presetId){
+    let g = sonifState.groups.find(x => x.mode === 'lr');
+    if(!g){
+      const empty = sonifState.groups.find(x => x.inputs.length === 0 && x.outputs.length === 0 && x.lr.dataset.length === 0);
+      if(empty){ g = empty; g.mode = 'lr'; }
+      else { g = newGroup(); g.mode = 'lr'; sonifState.groups.unshift(g); }
+    }
+    if(presetId && window.__lrEasy) window.__lrEasy.loadPreset(g, presetId);
+    renderAll();
+    const cardEl = sGroups.children[sonifState.groups.indexOf(g)];
+    if(cardEl){
+      cardEl.scrollIntoView({ block:'start', behavior:'auto' });
+      const target = cardEl.querySelector('[data-role="presets"] button, .lr-front button, .sg-mode button[data-m="lr"]');
+      if(target) target.focus({ preventScroll:true });
+    }
+    return g;
+  };
+  function renderQuick(){
+    const box = document.getElementById('sonifQuick');
+    if(!box) return;
+    box.textContent = '';
+    const p = document.createElement('p');
+    const b = document.createElement('b'); b.textContent = 'New here? ';
+    p.append(b, 'Let the app do the wiring: load a ready-made model, or teach your own by showing a few galaxies and how each should sound (Linear Regression).');
+    const row = document.createElement('div'); row.className = 'row';
+    const mk = (label, title, fn, primary)=>{
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn--sm' + (primary ? ' btn--primary' : '');
+      x.textContent = label; if(title) x.title = title; x.addEventListener('click', fn); row.append(x);
+    };
+    const presets = window.__lrEasy ? window.__lrEasy.presets() : [];
+    presets.forEach(pr => mk(pr.title, pr.summary, ()=> window.__sonifOpenLR(pr.id)));
+    mk('Teach by example…', 'Open a Linear Regression group and teach it yourself', ()=> window.__sonifOpenLR(), true);
+    box.append(p, row);
+  }
+  window.addEventListener('DOMContentLoaded', renderQuick);
   // Other modules change groups programmatically.
   window.__sonifRefresh = ()=>{ if(sPanel.classList.contains('open')) renderAll(); else updateStatus(); };
   sBtn.addEventListener('click', ()=>{
@@ -5451,6 +5521,15 @@ layout(); dirty=true; display();
   phon.addEventListener('click', ()=>{ closeMenu(false); togglePanel('osc', mBtn); });
   syn .addEventListener('click', ()=>{ closeMenu(false); rbar.classList.contains('open') ? (closeRoute(), mBtn.focus()) : openRoute(); });
   sem .addEventListener('click', ()=>{ closeMenu(false); togglePanel('sonif', mBtn); });
+  // Shortcuts to the SAME place: the Linear Regression group of the mapping panel.
+  function openLR(opener, presetId){
+    closeMenu(false);
+    if(!isOpen('sonif')) openPanel('sonif', opener);
+    window.__sonifOpenLR(presetId);
+  }
+  window.__openLinearRegression = (presetId)=> openLR(document.getElementById('mlLR'), presetId);
+  document.getElementById('mlLR').addEventListener('click', ()=> openLR(document.getElementById('mlLR')));
+  document.getElementById('mlSemLR').addEventListener('click', ()=> openLR(mBtn));
   snd .addEventListener('click', ()=> togglePanel('sound', snd));
   dat .addEventListener('click', ()=> togglePanel('data',  dat));
   a11y.addEventListener('click', ()=> togglePanel('a11y',  a11y));
@@ -6280,7 +6359,7 @@ layout(); dirty=true; display();
       { t:'Click a galaxy to hear it',
         body:'Every galaxy plays a note when you click it — brighter galaxies sound higher to begin with. The “♪ click note” slider at the bottom-left sets how long each note lasts. If it is too loud or too quiet, open Sound-check; “Mute all” at the top-right silences everything at once.' },
       { t:'Change what you hear, or play a route',
-        body:'Sonification → Data → sound mapping decides which galaxy values change which parts of the sound; changes are heard at once. Sonification → Route planner plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
+        body:'“Teach by example · Linear Regression” (top left) gives the richest sound with the least work: load a ready-made model, or show a few galaxies and how each should sound. Sonification → Data → sound mapping lets you wire galaxy values to the sound yourself; changes are heard at once. Sonification → Route planner plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
     ];
     const ob = document.createElement('div');
     ob.id = 'hciOnboard';
@@ -6853,6 +6932,20 @@ layout(); dirty=true; display();
     if(e.key === 'Escape' && pickOwner){ e.stopPropagation(); const g = pickOwner; stopPick(); rerender(g); }
   }, true);
 
+  // Load a ready-made model into a group (undoable from the card).
+  function loadPreset(grp, id){
+    const P = LR_PRESETS.find(x => x.preset.id === id);
+    if(!P) return false;
+    const st = S(grp);
+    st.undoPreset = { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
+    window.__lrLoad(grp, JSON.parse(JSON.stringify(P)));
+    st.trainedSig = ''; st.editIdx = -1; st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.error = '';
+    st.note = `Loaded “${P.preset.title}”. Click any galaxy to hear it.`;
+    if(window.__sonifAutoActivate) window.__sonifAutoActivate();
+    if(window.__hciToast) window.__hciToast(`“${P.preset.title}” is loaded and on. Click any galaxy to hear it.`, 'ok', 3200);
+    return true;
+  }
+
   // ---- rendering ----
   const mounts = new WeakMap();      // grp → { container, api }
   function rerender(grp, focusKey){
@@ -6884,6 +6977,7 @@ layout(); dirty=true; display();
     // ---- ready-made models (load into this group; can be undone) ----
     if(LR_PRESETS.length){
       const pbox = el('div', { class:'teach__galaxy', 'data-role':'presets' });
+      pbox.setAttribute('style', 'font-size:var(--fs-title)');
       pbox.append(el('div', { class:'teach__value', text:'Ready-made models' }));
       pbox.append(el('p', { class:'teach__p teach__p--sub', text:
         `Each was trained on every valid galaxy of the bundled catalogue, uses all ${SONIF_INPUTS.length} inputs and sets all ${((api && api.outputDefs) || []).length || 31} outputs, following physical rules. Load one to hear it, then change it if you like.` }));
@@ -6891,14 +6985,10 @@ layout(); dirty=true; display();
       for(const P of LR_PRESETS){
         const on = grp.lr.preset && grp.lr.preset.id === P.preset.id;
         const b = btn(P.preset.title, ()=>{
-          st.undoPreset = { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
-          window.__lrLoad(grp, JSON.parse(JSON.stringify(P)));
-          st.trainedSig = ''; st.editIdx = -1; st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.error = '';
-          st.note = `Loaded “${P.preset.title}”. Click any galaxy to hear it.`;
-          if(window.__sonifAutoActivate) window.__sonifAutoActivate();
+          loadPreset(grp, P.preset.id);
           if(api && api.redraw) api.redraw(); else rerender(grp);
           if(api && api.updateStatus) api.updateStatus();
-        }, { cls: on ? 'btn--sm' : 'btn--sm', pressed: String(!!on), act:'preset-' + P.preset.id });
+        }, { cls:'btn--sm', pressed: String(!!on), act:'preset-' + P.preset.id });
         b.title = P.preset.summary;
         prow.append(b);
       }
@@ -6910,7 +7000,11 @@ layout(); dirty=true; display();
       }, { cls:'btn--sm btn--ghost', icon:'undo', act:'preset-undo' }));
       pbox.append(prow);
       if(grp.lr.preset) pbox.append(el('p', { class:'teach__p', 'data-role':'preset-summary' }, el('b', { text: grp.lr.preset.title + '. ' }), document.createTextNode(grp.lr.preset.summary)));
-      container.append(pbox);
+      pbox.append(el('p', { class:'teach__p teach__p--sub', text:
+        'Or teach your own: choose Inputs and Outputs in the two boxes below, then add examples under “1 · Examples”.' }));
+      const host = (api && api.presetHost) || container;
+      if(host !== container) host.textContent = '';
+      host.append(pbox);
     }
 
     // ---- nothing to teach yet: say exactly what to pick, in this card's own terms ----
@@ -7278,7 +7372,8 @@ layout(); dirty=true; display();
   }
 
   window.__lrEasy = {
-    render,
+    render, loadPreset,
+    presets: ()=> LR_PRESETS.map(P => ({ id:P.preset.id, title:P.preset.title, summary:P.preset.summary })),
     // plain description of an input / output chip, used for chip tooltips
     describeInput:  (id)=>{ const d = inT(id);  return `${d.label} — ${d.desc} (${d.lo} → ${d.hi})`; },
     describeOutput: (id)=>{ const d = outT(id); return `${d.label} — ${d.desc} (${d.lo} → ${d.hi})`; },

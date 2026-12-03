@@ -85,8 +85,10 @@ model as JSON.
    galaxy, press **Start** (or <kbd>Space</kbd>). The route is planned
    for you and every stop plays a note.
 5. **Sonification → Data → sound mapping**: choose which galaxy values
-   change which parts of the sound; changes are heard at once. Set a
-   group to **Linear Regression** to teach the mapping by example.
+   change which parts of the sound; changes are heard at once.
+6. **Teach by example · Linear Regression** (top bar): load one of the
+   four ready-made models with one click, or show a few galaxies and how
+   each should sound and let the group learn the rule.
 
 ## Repository layout
 

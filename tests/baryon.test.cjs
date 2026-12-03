@@ -405,9 +405,9 @@ const TAP = () => {
   await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
   await page.click('#sonifReset');
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
-  const nPresetBtns = await page.locator(F + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
+  const nPresetBtns = await page.locator(G1 + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
   check('the Linear Regression group offers the four ready-made models', nPresetBtns === 4, nPresetBtns);
-  await page.click(F + ' >> [data-act="preset-portrait"]');
+  await page.click(G1 + ' >> [data-act="preset-portrait"]');
   const pr = await page.evaluate((file) => {
     const S = __sonifState(), g = S.groups[0];
     const valid = ALL_RECS.filter(x => x._raw.lm > 6 && x._raw.d4 > 0.5 && x._raw.vd >= 10 && x._raw.vd <= 500);
@@ -424,7 +424,7 @@ const TAP = () => {
     pr.active && pr.n[0] === 22 && pr.n[1] === 31 && pr.title === 'Galaxy portrait' && pr.sameW && pr.keys === 31, pr);
   check('“Galaxy portrait”: massive galaxies really sound lower than low-mass ones', pr.fLow > pr.fHigh * 1.5, [pr.fLow, pr.fHigh]);
   check('the card shows what the model was taught and keeps the list short', pr.design && pr.listed === 20 && /20 more examples/.test(pr.more || ''), pr);
-  await page.click(F + ' >> [data-act="preset-depth"]');
+  await page.click(G1 + ' >> [data-act="preset-depth"]');
   const dp = await page.evaluate(() => {
     const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
     const near = sorted.slice(100, 400), far = sorted.slice(-400, -100);
@@ -432,8 +432,38 @@ const TAP = () => {
     return { fNear: mean(near, 'freq'), fFar: mean(far, 'freq'), rNear: mean(near, 'envR'), rFar: mean(far, 'envR') };
   });
   check('“Distance and depth”: far galaxies sound lower and ring longer', dp.fNear > dp.fFar * 1.5 && dp.rFar > dp.rNear * 2, dp);
-  await page.click(F + ' >> [data-act="preset-undo"]');
+  await page.click(G1 + ' >> [data-act="preset-undo"]');
   check('loading a ready-made model can be undone', await page.evaluate(() => __sonifState().groups[0].lr.preset.id === 'portrait'));
+
+  console.log('13 · Linear Regression is easy to find');
+  await page.reload(); await page.waitForTimeout(500);
+  const topBtn = await page.textContent('#mlLR');
+  check('a plainly named top-bar button leads to it', /Teach by example/.test(topBtn) && /Linear Regression/.test(topBtn), topBtn);
+  await page.click('#mlLR'); await page.waitForTimeout(300);
+  const found = await page.evaluate(() => {
+    const S = __sonifState(); const i = S.groups.findIndex(g => g.mode === 'lr');
+    const cardEl = document.querySelectorAll('#sonifGroups .sgroup')[i];
+    const r = cardEl.querySelector('[data-role="presets"]').getBoundingClientRect();
+    const pb = document.querySelector('#sonifPanel .panel__body').getBoundingClientRect();
+    return { open: document.getElementById('sonifPanel').classList.contains('open'), lrIndex: i, groups: S.groups.length,
+             keptDefault: S.groups.some(g => g.mode === 'direct' && g.inputs[0] === 'flux_r'),
+             visible: r.top >= pb.top - 4 && r.top < pb.bottom, focusInCard: cardEl.contains(document.activeElement),
+             hint: cardEl.querySelector('.sg-modehint').textContent };
+  });
+  check('it opens the mapping panel on a Linear Regression group, in view and focused, keeping the default mapping',
+    found.open && found.lrIndex === 0 && found.keptDefault && found.visible && found.focusInCard && /works out the rule itself/.test(found.hint), found);
+  await page.click('#sonifClose');
+  await page.click('#musicBtn');
+  check('the Sonification menu lists Linear Regression too', (await page.locator('#mlSemLR').count()) === 1 && /Linear Regression/.test(await page.textContent('#mlSemLR')));
+  await page.click('#mlSem'); await page.waitForTimeout(200);
+  const quickBtns = await page.locator('#sonifQuick button').allTextContents();
+  check('the mapping panel starts with ready-made models and “Teach by example”', quickBtns.length === 5 && quickBtns[0] === 'Galaxy portrait' && /Teach by example/.test(quickBtns[4]), quickBtns);
+  await page.click('#sonifQuick button >> nth=3');   // Distance and depth
+  const viaQuick = await page.evaluate(() => { const S = __sonifState(); const g = S.groups.find(x => x.mode === 'lr');
+    return { preset: g.lr.preset && g.lr.preset.id, active: S.active, lrGroups: S.groups.filter(x => x.mode === 'lr').length }; });
+  check('one click on a ready-made model loads it into that same group and switches it on', viaQuick.preset === 'depth' && viaQuick.active && viaQuick.lrGroups === 1, viaQuick);
+  const hints = await page.locator('#sonifGroups .sg-modehint').allTextContents();
+  check('every group says what its mode does and points to Linear Regression', hints.length === 2 && /wire it yourself/.test(hints[1]) && /Linear Regression/.test(hints[1]), hints);
 
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {

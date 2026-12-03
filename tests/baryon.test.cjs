@@ -310,7 +310,7 @@ const TAP = () => {
   const G1 = '#sonifGroups .sgroup >> nth=0';
   const F = G1 + ' >> .lr-front';
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
-  check('with nothing chosen it says what to pick, in the card’s own terms', /First choose, in the two boxes above: one or more Inputs .* and one or more Outputs/.test(await page.textContent(F)));
+  check('with nothing chosen it asks, in plain words, what the model should look at', /First: what should the model look at\?/.test(await page.textContent(F)) && (await page.locator(F + ' >> [data-act="in-all5"]').count()) === 1);
   const chipCounts = await page.evaluate(() => [document.querySelectorAll('#sonifGroups .ic .chip').length, document.querySelectorAll('#sonifGroups .oc .chip').length,
     document.querySelector('#sonifGroups .ic .chip').tagName, document.querySelector('#sonifGroups .ic .chip').title]);
   check('all 22 inputs and 31 outputs stay available, as buttons with plain-language tooltips',
@@ -464,6 +464,62 @@ const TAP = () => {
   check('one click on a ready-made model loads it into that same group and switches it on', viaQuick.preset === 'depth' && viaQuick.active && viaQuick.lrGroups === 1, viaQuick);
   const hints = await page.locator('#sonifGroups .sg-modehint').allTextContents();
   check('every group says what its mode does and points to Linear Regression', hints.length === 2 && /wire it yourself/.test(hints[1]) && /Linear Regression/.test(hints[1]), hints);
+
+  console.log('14 · teaching your own model: galaxy filters and named sound choices');
+  await page.reload(); await page.waitForTimeout(500);
+  await page.click('#mlLR'); await page.waitForTimeout(300);
+  const L1 = '#sonifGroups .sgroup >> nth=0';
+  const LF = L1 + ' >> .lr-front';
+  await page.click(LF + ' >> [data-act="in-all5"]');
+  const afterIn = await page.evaluate(() => __sonifState().groups[0].inputs.join());
+  check('“All five” picks distance, brightness, colour, size and shape as inputs', afterIn === 'redshift,flux_r,gr,R50,sersic', afterIn);
+  await page.click(LF + ' >> [data-act="showall"]').catch(() => {});
+  await page.evaluate(() => document.getElementById('camFit').click());
+  await page.waitForTimeout(400);
+  const facets = await page.locator(LF + ' >> [data-role="filter"] .teach__facet-label').allTextContents();
+  check('filters cover appearance and physics in plain words', ['Distance', 'Brightness', 'Colour', 'Size in the sky', 'Shape', 'Activity', 'Mass of its stars', 'Age of its stars'].every(x => facets.includes(x)), facets);
+  // kind 1: blue galaxies that are forming stars → vowel A, high, plucked
+  await page.click(LF + ' >> [data-act="f-colour-0"]');
+  await page.click(LF + ' >> [data-act="f-type-0"]');
+  const flt = await page.evaluate(() => {
+    const g = __sonifState().groups[0], cur = ALL_RECS.find(r => r.sdss_name === __lrEasy.state(g).galaxy);
+    return { count: document.querySelector('#sonifGroups [data-role="filter-count"]').textContent, ringed: (window.__skyHighlight || []).length,
+             curBlue: inputUnit(sonifInputDef('gr'), cur) < 1 / 3, curSF: [1, 2].includes(cur._raw.bp),
+             allMatch: (window.__skyHighlight || []).every(x => inputUnit(sonifInputDef('gr'), x) < 1 / 3 && [1, 2].includes(x._raw.bp)) };
+  });
+  check('a filter narrows the offered galaxy and rings the matching ones in the sky', /galaxies in view match \(colour: blue, activity: forming stars\)/.test(flt.count) && flt.ringed > 50 && flt.curBlue && flt.curSF && flt.allMatch, flt);
+  const pick = async (key, i) => { await page.click(`${LF} >> [data-act="p-${key}-${i}"]`); await page.waitForTimeout(60); };
+  await pick('vowel', 0); await pick('pitch', 2); await pick('shape', 1);
+  const afterChoice = await page.evaluate(() => { const g = __sonifState().groups[0]; return { outs: g.outputs.slice(), fine: document.querySelector('#sonifGroups [data-role="fine"] summary').textContent }; });
+  check('choosing “A”, “High”, “Pluck” adds the 9 formant, pitch and 4 envelope outputs by itself', afterChoice.outs.length === 14 && afterChoice.outs.includes('fmtF2') && afterChoice.outs.includes('freq') && afterChoice.outs.includes('envR') && /Fine-tune each control \(14\)/.test(afterChoice.fine), afterChoice);
+  await page.click(LF + ' >> [data-act="addbulk"]');
+  // kind 2: red galaxies without emission lines → vowel U, low, swell
+  await page.click(LF + ' >> [data-act="f-colour-2"]');
+  await page.click(LF + ' >> [data-act="f-type-3"]');
+  await pick('vowel', 4); await pick('pitch', 0); await pick('shape', 3);
+  await page.click(LF + ' >> [data-act="addbulk"]');
+  const two = await page.evaluate(() => { const g = __sonifState().groups[0]; const d = g.lr.dataset;
+    return { n: d.length, firstA: Math.round(d[0].out.fmtF1), lastU: Math.round(d[d.length - 1].out.fmtF1), f0: Math.round(d[0].out.freq), f1: Math.round(d[d.length - 1].out.freq), named: d.every(r => !!r.name) }; });
+  check('two kinds of galaxy, 20 examples each, carry their own vowel and pitch', two.n === 40 && two.firstA === 730 && two.lastU === 300 && two.f0 === 440 && two.f1 === 110 && two.named, two);
+  await page.click(LF + ' >> [data-act="f-clear"]');
+  await page.click(LF + ' >> [data-act="learn"]');
+  const taught = await page.evaluate(() => {
+    const S = __sonifState(), g = S.groups[0];
+    const blueSF = ALL_RECS.filter(x => inputUnit(sonifInputDef('gr'), x) < 1 / 3 && [1, 2].includes(x._raw.bp));
+    const redQ  = ALL_RECS.filter(x => inputUnit(sonifInputDef('gr'), x) > 2 / 3 && x._raw.bp === -1);
+    const mean = (arr, k) => arr.reduce((a, x) => a + __sonifComputeGroup(g, x)[k], 0) / arr.length;
+    return { trained: g.lr.trained, active: S.active, nBlue: blueSF.length, nRed: redQ.length,
+             fBlue: mean(blueSF, 'freq'), fRed: mean(redQ, 'freq'), F1Blue: mean(blueSF, 'fmtF1'), F1Red: mean(redQ, 'fmtF1'),
+             aBlue: mean(blueSF, 'envA'), aRed: mean(redQ, 'envA') };
+  });
+  check('the taught model generalises to ALL such galaxies: blue star-formers high / “A” / plucked, red quiet ones low / “U” / swelling',
+    taught.trained && taught.active && taught.fBlue > taught.fRed * 1.8 && taught.F1Blue > taught.F1Red * 1.5 && taught.aRed > taught.aBlue * 5, taught);
+  // the galaxy's own spectrum as tone
+  await pick('tone', 4);
+  const own = await page.evaluate(() => { const g = __sonifState().groups[0]; return g.outputs.filter(id => /^h\d/.test(id)).length; });
+  check('“The galaxy’s own spectrum” adds the 16 overtone outputs', own === 16, own);
+  const vow = await page.locator(LF + ' >> [data-role="choices"] .teach__facet >> nth=3 >> button').allTextContents();
+  check('vowels A E I O U (and Ö, Ü, dotless I) are offered by name', ['A', 'E', 'I', 'O', 'U', 'Ö', 'Ü'].every(v => vow.includes(v)), vow);
 
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {

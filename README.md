@@ -45,8 +45,13 @@ model as JSON.
 - **Linear regression, taught by example.** In *Data → sound mapping*
   a group in Linear Regression mode learns the mapping from examples
   instead of wiring: pick any of the 22 inputs and 31 outputs with the
-  group's chips, then for a few galaxies (shown with their values in
-  words) set one slider per output, listen and add. The group learns a
+  group's chips (or the plain quick picks), filter the galaxies you want
+  to teach in plain words (distance, brightness, colour, size, shape,
+  activity, mass, age — matching galaxies are ringed in the sky and can
+  be added twenty at a time), and say how they should sound with named
+  choices — pitch, loudness, note shape (click, pluck, bell, swell,
+  organ), vowel (A E I O U Ö Ü ı) and tone — or fine-tune any control
+  with its slider. The group learns a
   ridge model `(XᵀX + λI)⁻¹ XᵀY` in the outputs' perceptual space and
   explains, for every output, which input moves it, which way and how
   strongly; you can try any galaxy, tour the range, and *Apply &

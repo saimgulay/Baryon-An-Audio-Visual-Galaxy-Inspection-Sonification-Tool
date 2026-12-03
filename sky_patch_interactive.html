@@ -713,6 +713,10 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 .teach__table caption{ text-align:left; font-family:var(--font-ui); font-weight:var(--fw-semibold); padding:var(--space-2) 0 var(--space-1); color:var(--text); }
 .teach__scroll{ overflow-x:auto; }
 .teach__adv input[type=number]{ width:8rem; min-height:40px; }
+.teach__facets{ display:flex; flex-direction:column; gap:var(--space-2); }
+.teach__facet{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1) var(--space-2); }
+.teach__facet-label{ flex:0 0 9.5rem; font-size:var(--fs-body); font-weight:var(--fw-semibold); color:var(--text); }
+.teach .teach__facet .btn--sm{ min-height:36px; padding:0 var(--space-3); }
 .teach__hint{ font-size:var(--fs-body); color:var(--text-warning); margin:0; display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; }
 
 /* =====================================================================
@@ -1687,9 +1691,19 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           <b>Choose.</b> In the group's two boxes pick the Inputs (what the
           model looks at) and the Outputs (what it may change) — any number
           of each. Hover a chip to read what it means in plain words.<br>
-          <b>1 · Examples.</b> A galaxy is shown with its chosen inputs in
-          words (e.g. “Distance: very far”). Set one slider per chosen
-          output, press <i>Listen</i>, then <i>Add this example</i>. The
+          <b>1 · Examples.</b> <i>Which galaxies do you want to teach?</i>
+          narrows the galaxies offered with plain filters — distance,
+          brightness, colour, size, shape, activity (forming stars, active
+          nucleus, no emission lines), mass and age of the stars; matching
+          galaxies are ringed in the sky and can be added twenty at a time
+          with one sound. <i>How should it sound?</i> offers named choices
+          that set several controls at once and add the outputs they need:
+          pitch, loudness, note shape (click, pluck, bell, swell, organ),
+          vowel (A, E, I, O, U, Ö, Ü, dotless I) and tone (pure, warm,
+          bright, hollow, or the galaxy's own spectrum); every control can
+          still be fine-tuned with its slider. A galaxy is shown with its
+          chosen inputs in words (e.g. “Distance: very far”); press
+          <i>Listen</i>, then <i>Add this example</i>. The
           next galaxy offered is the one that differs most from your
           examples; you can also pick one in the sky. Examples can be
           listened to, changed and removed. One more example than the
@@ -2773,6 +2787,17 @@ function drawOverlay(){
     ctx.moveTo(x,y-r-6); ctx.lineTo(x,y-r);
     ctx.moveTo(x,y+r);   ctx.lineTo(x,y+r+6);
     ctx.stroke();
+  }
+  // Galaxies selected by the filter of a Linear Regression group.
+  if(window.__skyHighlight && window.__skyHighlight.length &&
+     document.getElementById('sonifPanel').classList.contains('open')){
+    ctx.strokeStyle = 'rgba(125,211,252,0.9)'; ctx.lineWidth = 1.2;
+    for(const g of window.__skyHighlight){
+      const [x,y] = project(+g.ra_deg, +g.dec_deg);
+      if(x < -20 || y < -20 || x > W+20 || y > H+20) continue;
+      const r = Math.max(g._R50*2.2/arcsecPerPx, 7);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.stroke();
+    }
   }
   drawRouteOverlay();
 }
@@ -6783,6 +6808,7 @@ layout(); dirty=true; display();
   // ---- per-group view state (not saved with the model) ----
   function S(grp){
     if(!grp.__easy) grp.__easy = { uid:'lre' + (++uidSeq), galaxy:null, sliders:{}, editIdx:-1, tryGalaxy:null,
+                                   filter:{}, picked:{}, ownSpectrum:false,
                                    trainedSig:'', error:'', note:'', hint:'', picking:false, tourTimer:null };
     return grp.__easy;
   }
@@ -6828,8 +6854,8 @@ layout(); dirty=true; display();
   // (farthest-point sampling over the chosen inputs).
   function suggestGalaxy(grp, exclude){
     const st = S(grp);
-    const pool = cat.filter(g => usable(grp, g) && g !== exclude && g !== st.galaxy);
-    if(!pool.length) return cat.find(g => usable(grp, g)) || null;
+    const pool = poolOf(grp).filter(g => g !== exclude && g !== st.galaxy);
+    if(!pool.length) return poolOf(grp)[0] || null;
     const pts = rowsOf(grp).filter(r => grp.inputs.every(id => isFinite(inUnitRaw(id, r.in[id]))))
                            .map(r => grp.inputs.map(id => inUnitRaw(id, r.in[id])));
     if(exclude && usable(grp, exclude)) pts.push(grp.inputs.map(id => inUnit(id, exclude)));
@@ -6874,6 +6900,96 @@ layout(); dirty=true; display();
     }
     return out;
   }
+
+  // -----------------------------------------------------------------
+  //  "Which galaxies?" — plain-language filters for choosing training
+  //  examples. The five appearance filters split each property into
+  //  thirds of the active catalogue's range; the three physical ones use
+  //  the spectroscopic columns when the catalogue has them (BPT class,
+  //  stellar mass, D4000 with the usual 1.6 young/old divide).
+  // -----------------------------------------------------------------
+  const third = (id)=> (g)=>{ const t = inUnit(id, g); return !isFinite(t) ? null : t < 1/3 ? 0 : t < 2/3 ? 1 : 2; };
+  let massCut = null, massCutFor = null;
+  function massThird(g){
+    if(massCutFor !== ALL_RECS){
+      const v = ALL_RECS.map(x => x._raw && x._raw.lm).filter(x => typeof x === 'number' && x > 6).sort((a,b)=>a-b);
+      massCut = v.length >= 3 ? [v[Math.floor(v.length/3)], v[Math.floor(2*v.length/3)]] : null; massCutFor = ALL_RECS;
+    }
+    const m = g._raw && g._raw.lm;
+    if(!massCut || !(typeof m === 'number' && m > 6)) return null;
+    return m < massCut[0] ? 0 : m < massCut[1] ? 1 : 2;
+  }
+  const FACETS = [
+    { key:'dist',   label:'Distance',         opts:['near','middle','far'],                 of: third('redshift') },
+    { key:'bright', label:'Brightness',       opts:['faint','medium','bright'],             of: third('flux_r') },
+    { key:'colour', label:'Colour',           opts:['blue','in between','red'],             of: third('gr') },
+    { key:'size',   label:'Size in the sky',  opts:['small','medium','large'],              of: third('R50') },
+    { key:'shape',  label:'Shape',            opts:['spread out (disc-like)','in between','packed (ball-like)'], of: third('sersic') },
+    { key:'type',   label:'Activity',         opts:['forming stars','mixed','active nucleus','no emission lines'], raw:'bp',
+      of:(g)=>{ const b = g._raw && g._raw.bp; return (b === 1 || b === 2) ? 0 : b === 3 ? 1 : (b === 4 || b === 5) ? 2 : b === -1 ? 3 : null; } },
+    { key:'mass',   label:'Mass of its stars',opts:['light','medium','heavy'], raw:'lm', of: massThird },
+    { key:'age',    label:'Age of its stars', opts:['young','old'], raw:'d4',
+      of:(g)=>{ const d = g._raw && g._raw.d4; return !(typeof d === 'number' && d > 0.5) ? null : d < 1.6 ? 0 : 1; } }
+  ];
+  const facetAvailable = (f)=> !f.raw || ALL_RECS.some(g => g._raw && typeof g._raw[f.raw] === 'number' && f.of(g) !== null);
+  function matches(grp, g){
+    const flt = S(grp).filter;
+    for(const f of FACETS){ const sel = flt[f.key]; if(sel !== undefined && f.of(g) !== sel) return false; }
+    return true;
+  }
+  const filterActive = (grp)=> Object.keys(S(grp).filter).length > 0;
+  const poolOf = (grp)=> cat.filter(g => usable(grp, g) && matches(grp, g));
+  function filterWords(grp){
+    const flt = S(grp).filter;
+    return FACETS.filter(f => flt[f.key] !== undefined).map(f => `${f.label.toLowerCase()}: ${f.opts[flt[f.key]]}`).join(', ');
+  }
+  // up to n galaxies of a list, spread over the chosen inputs (deterministic farthest-point sampling)
+  function spread(grp, list, n){
+    if(list.length <= n) return list.slice();
+    const V = list.map(g => grp.inputs.map(id => inUnit(id, g)));
+    const picks = [0], dmin = V.map(v => v.reduce((a,x,k)=>a + (x - V[0][k])**2, 0));
+    while(picks.length < n){
+      let best = 0; for(let i=1;i<list.length;i++) if(dmin[i] > dmin[best]) best = i;
+      picks.push(best);
+      for(let i=0;i<list.length;i++){ const d = V[i].reduce((a,x,k)=>a + (x - V[best][k])**2, 0); if(d < dmin[i]) dmin[i] = d; }
+    }
+    return picks.map(i => list[i]);
+  }
+  const MAX_BULK = 20;
+
+  // -----------------------------------------------------------------
+  //  "How should it sound?" — named choices that set several controls at
+  //  once, in native units. A choice adds the outputs it needs to the
+  //  group (so nobody has to know which chips make a vowel).
+  //  Vowel formants: Peterson & Barney (1952) adult-male averages for
+  //  A E I O U; Ö, Ü and dotless I are typical values for those vowels.
+  // -----------------------------------------------------------------
+  const dBamp = (db)=> Math.pow(10, db/20);
+  const vowel = (f1, f2, f3)=> ({ fmtF1:f1, fmtB1:15, fmtW1:0.45, fmtF2:f2, fmtB2:15, fmtW2:0.40, fmtF3:f3, fmtB3:12, fmtW3:0.40 });
+  const harm = (fn)=>{ const o = {}; for(let k=1;k<=16;k++) o['h'+(k-1)] = fn(k); return o; };
+  const SOUND_PRESETS = [
+    { key:'pitch', label:'Pitch', opts:[
+        ['Low', { freq:110 }], ['Middle', { freq:220 }], ['High', { freq:440 }], ['Very high', { freq:880 }] ] },
+    { key:'loud', label:'Loudness', opts:[
+        ['Soft', { amp:dBamp(-24) }], ['Medium', { amp:dBamp(-12) }], ['Loud', { amp:dBamp(-4) }] ] },
+    { key:'shape', label:'Note shape', opts:[
+        ['Click',           { envA:0.002, envD:0.03, envS:0.0,  envR:0.03 }],
+        ['Pluck',           { envA:0.005, envD:0.25, envS:0.15, envR:0.25 }],
+        ['Bell',            { envA:0.002, envD:0.60, envS:0.10, envR:1.50 }],
+        ['Swell',           { envA:0.35,  envD:0.20, envS:0.90, envR:0.80 }],
+        ['Organ (steady)',  { envA:0.02,  envD:0.05, envS:1.0,  envR:0.08 }] ] },
+    { key:'vowel', label:'Vowel', opts:[
+        ['A', vowel(730, 1090, 2440)], ['E', vowel(530, 1840, 2480)], ['I', vowel(270, 2290, 3010)],
+        ['O', vowel(570, 840, 2410)],  ['U', vowel(300, 870, 2240)],
+        ['Ö', vowel(400, 1600, 2400)], ['Ü', vowel(290, 1800, 2200)], ['I without dot (ı)', vowel(370, 1350, 2400)] ] },
+    { key:'tone', label:'Tone', opts:[
+        ['Pure',   harm(k => k === 1 ? 1 : 0)],
+        ['Warm',   harm(k => 1/(k*k))],
+        ['Bright', harm(k => 1/k)],
+        ['Hollow', harm(k => k % 2 ? 1/k : 0)],
+        ['The galaxy’s own spectrum', 'own'] ] }
+  ];
+  const HARM_IDS = Array.from({length:16}, (_,k)=>'h'+k);
 
   // ---- sound ----
   const noteDur = (grp)=> grp.outputs.some(id => /^env/.test(id)) ? undefined : NOTE_SEC;
@@ -7007,19 +7123,32 @@ layout(); dirty=true; display();
       host.append(pbox);
     }
 
-    // ---- nothing to teach yet: say exactly what to pick, in this card's own terms ----
-    if(!grp.inputs.length || !grp.outputs.length){
-      const need = [];
-      if(!grp.inputs.length)  need.push('one or more Inputs (what the model looks at — for example “redshift z” for distance)');
-      if(!grp.outputs.length) need.push('one or more Outputs (what it may change — for example “Base frequency” for pitch)');
-      container.append(el('p', { class:'teach__empty', 'data-focus':'empty',
-        text: 'First choose, in the two boxes above: ' + need.join(', and ') + '. Hover a chip to read what it means.' }));
-      container.append(live);
+    const refreshAll = ()=>{ if(api && api.redraw) api.redraw(); else rerender(grp); };
+    // ---- no inputs yet: offer the usual ones in plain words (the Inputs box above has all 22) ----
+    if(!grp.inputs.length){
+      const box = el('div', { class:'teach__galaxy', 'data-focus':'empty', 'data-role':'need-inputs' });
+      box.append(el('div', { class:'teach__value', text:'First: what should the model look at?' }));
+      box.append(el('p', { class:'teach__p teach__p--sub', text:'Choose one or more. All 22 catalogue values are in the Inputs box above — hover a chip to read what it means.' }));
+      const row = el('div', { class:'teach__row' });
+      [['Distance','redshift'], ['Brightness','flux_r'], ['Colour','gr'], ['Size','R50'], ['Shape','sersic']].forEach(([label, id])=>{
+        row.append(btn(label, ()=>{ grp.inputs.push(id); refreshAll(); }, { cls:'btn--sm', icon:'plus', act:'in-' + id }));
+      });
+      row.append(btn('All five', ()=>{ ['redshift','flux_r','gr','R50','sersic'].forEach(id => grp.inputs.push(id)); refreshAll(); }, { cls:'btn--sm btn--primary', act:'in-all5' }));
+      box.append(row);
+      container.append(box, live);
+      window.__skyHighlight = null;
       return;
     }
     const filled = syncRows(grp);
     if(filled.length) st.hint = `Your earlier examples were given the current Sound design setting for “${filled.map(id=>outT(id).label).join(', ')}”. Press “Change” on an example to set it yourself.`;
     for(const id of grp.outputs) if(typeof st.sliders[id] !== 'number') st.sliders[id] = defaultUnit(id);
+    // The sound as currently set, for one galaxy. With "the galaxy's own
+    // spectrum" chosen, the overtones are that galaxy's, not the sliders'.
+    const currentOuts = (gal)=>{
+      const o = {};
+      for(const id of grp.outputs) o[id] = (st.ownSpectrum && gal && HARM_IDS.includes(id)) ? gal._harm[+id.slice(1)] : toVal(id, st.sliders[id]);
+      return o;
+    };
 
     // =================== 1 · Examples ===================
     container.append(el('h4', { class:'teach__q', text:'1 · Examples' }));
@@ -7029,10 +7158,44 @@ layout(); dirty=true; display();
         el('span', { text: `In the part of the sky you are looking at, most galaxies have nearly the same ${narrow.map(id=>'“'+inT(id).label+'”').join(', ')}, so they will sound much alike here. The whole catalogue has far more variety.` }),
         btn('Show the whole catalogue', ()=>{ document.getElementById('camFit').click(); st.galaxy = null; st.tryGalaxy = null; rerender(grp); }, { cls:'btn--sm', icon:'fit', act:'showall' })));
     }
+    // ---- which galaxies? ----
+    const fbox = el('div', { class:'teach__galaxy', 'data-role':'filter' });
+    fbox.append(el('div', { class:'teach__value', text:'Which galaxies do you want to teach?' }));
+    fbox.append(el('p', { class:'teach__p teach__p--sub', text:'Leave everything on “any” to be offered all kinds, or narrow it down — for example blue galaxies that are forming stars. Matching galaxies are ringed in the sky.' }));
+    const grid = el('div', { class:'teach__facets' });
+    for(const f of FACETS){
+      if(!facetAvailable(f)) continue;
+      const fid = `${st.uid}-f-${f.key}`;
+      const group = el('div', { class:'teach__facet', role:'group', 'aria-labelledby':fid });
+      group.append(el('span', { class:'teach__facet-label', id:fid, text:f.label }));
+      const sel = st.filter[f.key];
+      const chipBtn = (label, value)=> btn(label, ()=>{
+        if(value === undefined) delete st.filter[f.key]; else st.filter[f.key] = value;
+        st.galaxy = null; st.error = ''; rerender(grp, 'filter');
+      }, { cls:'btn--sm', pressed:String(sel === value), act:`f-${f.key}-${value === undefined ? 'any' : value}` });
+      group.append(chipBtn('any', undefined));
+      f.opts.forEach((o, i)=> group.append(chipBtn(o, i)));
+      grid.append(group);
+    }
+    fbox.append(grid);
+    const pool = poolOf(grp);
+    const fa = filterActive(grp);
+    window.__skyHighlight = fa ? pool.slice(0, 600) : null;
+    try{ display(); }catch(e){}
+    const frow = el('div', { class:'teach__row' });
+    frow.append(el('span', { class:'teach__p', 'data-focus':'filter', 'data-role':'filter-count', role:'status', text:
+      fa ? `${pool.length.toLocaleString('en-GB')} galax${pool.length === 1 ? 'y' : 'ies'} in view match (${filterWords(grp)}).`
+         : `All kinds: ${pool.length.toLocaleString('en-GB')} galaxies in view.` }));
+    if(fa) frow.append(btn('Clear filters', ()=>{ st.filter = {}; st.galaxy = null; rerender(grp, 'filter'); }, { cls:'btn--sm btn--ghost', icon:'x', act:'f-clear' }));
+    if(fa && pool.length < 5 && datasetFitSize() > (RA_HI - RA_LO) + 1e-6)
+      frow.append(btn('Show the whole catalogue', ()=>{ document.getElementById('camFit').click(); st.galaxy = null; rerender(grp, 'filter'); }, { cls:'btn--sm', icon:'fit', act:'f-showall' }));
+    fbox.append(frow);
+    container.append(fbox);
+
     const rs = rowsOf(grp);
     const editing = st.editIdx >= 0 ? rs[st.editIdx] : null;
     if(!editing){
-      if(!st.galaxy || !usable(grp, st.galaxy) || cat.indexOf(st.galaxy) < 0) st.galaxy = suggestGalaxy(grp);
+      if(!st.galaxy || !usable(grp, st.galaxy) || cat.indexOf(st.galaxy) < 0 || !matches(grp, st.galaxy)) st.galaxy = suggestGalaxy(grp);
     }
     const g = editing ? galaxyByName(editing.name) : st.galaxy;
     const card = el('div', { class:'teach__galaxy' });
@@ -7081,6 +7244,40 @@ layout(); dirty=true; display();
 
     if(g || editing){
       container.append(el('h5', { class:'teach__q teach__q--sub', text:'How should it sound?' }));
+      // named choices: one click sets several controls and adds the outputs they need
+      const applyChoice = (P, label, vals)=>{
+        const ids = vals === 'own' ? HARM_IDS : Object.keys(vals);
+        for(const id of ids){
+          if(!grp.outputs.includes(id)) grp.outputs.push(id);
+          st.sliders[id] = vals === 'own' ? toUnit(id, g ? g._harm[+id.slice(1)] : 0) : toUnit(id, vals[id]);
+        }
+        if(P.key === 'tone') st.ownSpectrum = (vals === 'own');
+        st.picked[P.key] = label; st.error = '';
+        refreshAll();
+        const gNow = st.editIdx >= 0 ? galaxyByName(rs[st.editIdx].name) : st.galaxy;
+        play(grp, gNow, currentOuts(gNow));          // hear the choice at once
+      };
+      const cbox = el('div', { class:'teach__galaxy', 'data-role':'choices' });
+      cbox.append(el('p', { class:'teach__p teach__p--sub', text:'Pick from these — each press plays the result. The sliders underneath are for fine-tuning.' }));
+      const cgrid = el('div', { class:'teach__facets' });
+      for(const P of SOUND_PRESETS){
+        const pid = `${st.uid}-p-${P.key}`;
+        const group = el('div', { class:'teach__facet', role:'group', 'aria-labelledby':pid });
+        group.append(el('span', { class:'teach__facet-label', id:pid, text:P.label }));
+        P.opts.forEach(([label, vals], i)=> group.append(btn(label, ()=> applyChoice(P, label, vals),
+          { cls:'btn--sm', pressed:String(st.picked[P.key] === label), act:`p-${P.key}-${i}` })));
+        cgrid.append(group);
+      }
+      cbox.append(cgrid);
+      container.append(cbox);
+      if(!grp.outputs.length){
+        container.append(el('p', { class:'teach__empty', 'data-role':'need-outputs', text:'Pick at least one choice above (or an Output chip in the box above) to say what the model may change.' }));
+      }
+      // open by default only while there are few controls; after that the user's own choice is kept
+      const fineOpen = (typeof st.fineOpen === 'boolean') ? st.fineOpen : grp.outputs.length <= 4;
+      const fineSum = el('summary', { text:`Fine-tune each control (${grp.outputs.length})` });
+      const fine = el('details', { class:'teach__more', 'data-role':'fine', open: fineOpen ? true : null }, fineSum);
+      fineSum.addEventListener('click', ()=>{ st.fineOpen = !fine.open; });
       const box = el('div', null);
       for(const id of grp.outputs){
         const d = outT(id);
@@ -7090,13 +7287,16 @@ layout(); dirty=true; display();
         const w = el('p', { class:'word', text: cap(word5(d.lo, d.hi, st.sliders[id])) });
         range.addEventListener('input', ()=>{
           st.sliders[id] = +range.value;
+          // a hand-set control no longer matches the named choice it came from
+          for(const P of SOUND_PRESETS) if(P.opts.some(o => o[1] === 'own' ? HARM_IDS.includes(id) : (id in o[1]))){ delete st.picked[P.key]; if(P.key === 'tone') st.ownSpectrum = false; }
           const ww = word5(d.lo, d.hi, st.sliders[id]);
           range.setAttribute('aria-valuetext', ww); w.textContent = cap(ww);
         });
         box.append(el('div', { class:'teach__sound', title:d.desc }, el('label', { for:sid, text:d.full }),
                       el('div', { class:'teach__slider' }, el('span', { text: cap(d.lo) }), range, el('span', { text: cap(d.hi) })), w));
       }
-      container.append(box);
+      fine.append(box);
+      if(grp.outputs.length) container.append(fine);
       const snap = window.__oscReadAll ? window.__oscReadAll() : {};
       for(const k of [1,2,3]){
         const usesShape = grp.outputs.includes('fmtF'+k) || grp.outputs.includes('fmtW'+k);
@@ -7105,25 +7305,43 @@ layout(); dirty=true; display();
             btn(`Also teach Boost ${k}`, ()=>{ grp.outputs.push('fmtB'+k); st.sliders['fmtB'+k] = 0.85; rerender(grp); }, { cls:'btn--sm', icon:'plus' })));
         }
       }
-      const sliderOuts = ()=>{ const o = {}; for(const id of grp.outputs) o[id] = toVal(id, st.sliders[id]); return o; };
       const r2 = el('div', { class:'teach__row' });
-      r2.append(btn('Listen', ()=> play(grp, g, sliderOuts()), { icon:'play', act:'listen' }));
+      r2.append(btn('Listen', ()=> play(grp, g, currentOuts(g)), { icon:'play', act:'listen' }));
       if(editing){
         r2.append(btn(`Save changes to example ${st.editIdx + 1}`, ()=>{
-          for(const id of grp.outputs) editing.out[id] = toVal(id, st.sliders[id]);
+          Object.assign(editing.out, currentOuts(g));
           const n = st.editIdx + 1; st.editIdx = -1; st.error = '';
           st.note = `Example ${n} changed.`; rerender(grp, 'list');
         }, { cls:'btn--primary', icon:'check', act:'savechange' }));
         r2.append(btn('Cancel', ()=>{ st.editIdx = -1; rerender(grp, 'list'); }, { icon:'x' }));
       } else {
-        r2.append(btn('Add this example', ()=>{
-          const row = { name: g.sdss_name, in:{}, out:{} };
+        const rowFor = (gal)=>{
+          const row = { name: gal.sdss_name, in:{}, out:currentOuts(gal) };
           for(const id of grp.inputs){
-            const raw = sonifInputDef(id).get(g);
-            if(!(typeof raw === 'number' && isFinite(raw))){ st.error = `This galaxy has no measurement for “${inT(id).label}”. Pick another galaxy.`; return rerender(grp, 'err'); }
+            const raw = sonifInputDef(id).get(gal);
+            if(!(typeof raw === 'number' && isFinite(raw))) return null;
             row.in[id] = raw;
           }
-          for(const id of grp.outputs) row.out[id] = toVal(id, st.sliders[id]);
+          return row;
+        };
+        if(fa){
+          const have = new Set(rs.map(r => r.name));
+          const fresh = pool.filter(x => !have.has(x.sdss_name));
+          const nBulk = Math.min(MAX_BULK, fresh.length);
+          if(nBulk > 1) r2.append(btn(`Add ${nBulk} matching galaxies with this sound`, ()=>{
+            if(!grp.outputs.length){ st.error = 'Choose how it should sound first.'; return rerender(grp, 'err'); }
+            const chosen = spread(grp, fresh, nBulk).map(rowFor).filter(Boolean);
+            chosen.forEach(r => rs.push(r));
+            st.error = '';
+            st.note = `${chosen.length} examples added (${filterWords(grp)}). You have ${rs.length}. Now choose another kind of galaxy and give it a different sound.`;
+            st.galaxy = suggestGalaxy(grp, g);
+            rerender(grp, 'list');
+          }, { icon:'plus', act:'addbulk' }));
+        }
+        r2.append(btn('Add this example', ()=>{
+          if(!grp.outputs.length){ st.error = 'Choose how it should sound first.'; return rerender(grp, 'err'); }
+          const row = rowFor(g);
+          if(!row){ st.error = 'This galaxy lacks one of the chosen measurements. Pick another galaxy.'; return rerender(grp, 'err'); }
           rs.push(row);
           st.error = '';
           st.galaxy = suggestGalaxy(grp, g);      // a contrasting galaxy next

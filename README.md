@@ -1,256 +1,154 @@
+<div align="center">
+
 # Baryon
 
-**A Galaxy Inspector & Sonification Tool**
+### Listen to galaxies.
 
-Baryon is a single-file, install-free instrument for browsing real SDSS
-galaxy fields *and* listening to them. Pan and zoom across a tangent-plane
-projection of the sky, hover any galaxy to see its catalogue record, build
-a route across a k-NN graph, then let the synth turn that route into
-sound. A built-in ridge-regression panel lets you teach the synth to
-predict its own settings from catalogue inputs, and export the resulting
-model as JSON.
+Explore a real patch of sky from the Sloan Digital Sky Survey in your browser,<br>
+click any of its 6 377 galaxies, and hear it.
 
-> Open `sky_patch_interactive.html` in any modern browser. That's it.
+**[▶ Open Baryon in your browser](https://saimgulay.github.io/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/)**
+· no install · no account · one HTML file
+
+<br>
+
+<img src="docs/screenshots/baryon-sky.png" alt="Baryon: a field of SDSS galaxies filling the window, with the navigation rail on the left and the galaxy card showing the catalogue record of the galaxy under the pointer" width="100%">
+
+</div>
 
 ---
 
-## Highlights
+## What it does
 
-- **Real data.** 6 377 galaxies from SDSS DR8 + the MPA-JHU value-added
-  catalogue (an 8° × 8° field), embedded directly in the HTML. Load your
-  own CSV / TSV / JSON from the Dataset panel — short keys or the long
-  column names of `galaxy_catalog.csv` both work.
-- **Reproducible renderer.** Sérsic light profiles → multi-band flux →
-  Lupton-asinh colour. Every pixel is computable from the schema.
-- **Web Audio synth.** PeriodicWave with 16 harmonics, three peaking
-  formant filters, ADSR, a master peak limiter and a sample-peak ceiling
-  that guarantees no sample leaves the app above the cap (default
-  −12 dBFS).
-- **Galaxy timbre = its spectrum.** Each galaxy's 16 harmonics are its
-  observed ugriz flux densities F<sub>ν</sub>, sampled at optical
-  frequencies rising linearly from the z band (H1) to the u band (H16):
-  bluer galaxies sound brighter, redder ones darker.
-- **Safety-critical audio controls.** 🚨 PANIC emergency mute as the
-  last node before the speakers (keyboard: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>.</kbd>),
-  plus an optional five-band parametric **Frequency EQ** on the master
-  bus — off by default, with *Low-cut*, *Presence +*, *Soft* presets
-  for hearing-accommodation.
-- **Sonification mappings.** Any catalogue input can drive any synth
-  output, in independent groups with three modes: **Direct 1:1** (input i
-  → output i, the default), **Graph** (an ordered profile of commensurable
-  inputs resampled onto several outputs) and **Linear Regression**.
-  Inputs are scaled to the active dataset's 1st–99th percentile range
-  (log scale for fluxes and radii); pitch-like outputs map
-  logarithmically, levels in dB.
-- **Linear regression, taught by example.** In *Data → sound mapping*
-  a group in Linear Regression mode learns the mapping from examples
-  instead of wiring: pick any of the 22 inputs and 31 outputs with the
-  group's chips (or the plain quick picks), filter the galaxies you want
-  to teach in plain words (distance, brightness, colour, size, shape,
-  activity, mass, age — matching galaxies are ringed in the sky and can
-  be added twenty at a time), and say how they should sound with named
-  choices — pitch, loudness, note shape (click, pluck, bell, swell,
-  organ), vowel (A E I O U Ö Ü ı) and tone — or fine-tune any control
-  with its slider. The group learns a
-  ridge model `(XᵀX + λI)⁻¹ XᵀY` in the outputs' perceptual space and
-  explains, for every output, which input moves it, which way and how
-  strongly; you can try any galaxy, tour the range, and *Apply &
-  activate* as with any other group. The numeric table, λ, metrics and
-  JSON import/export (v2; v1 files still load) stay under *Advanced*
-  and edit the same examples.
-- **Ready-made models.** Nine Linear Regression models ship with the app:
-  four physical ones (*Galaxy portrait*, *Mass and structure*, *Stars:
-  age and birth*, *Distance and depth*) and five built from the app's
-  named sound choices — two vowel models (*Singing galaxies: I – E – A*
-  by stellar age, *A – O – U* by distance), two instrument models
-  (*Flute to bell* by shape, *Violin to piano* by star formation) and
-  *Near and far (characters)*. Each uses all 22 inputs and sets all 31 outputs,
-  and was trained — deterministically, with the app's own engine — on
-  every bundled galaxy with valid spectroscopy, from physical rules such
-  as "the more massive, the lower the pitch" or "velocity dispersion
-  widens the resonances as it widens spectral lines". Rules and R²
-  (fit and unseen galaxies) are in [`models/README.md`](models/README.md);
-  rebuild with `node tools/build_presets.cjs`.
-- **Route engine.** Dijkstra over k-nearest-neighbour graphs (24-NN and
-  6-NN) in 3-D comoving coordinates (Planck 2018 ΛCDM), greedy
-  nearest-step as a baseline. One note per stop, so the rhythm follows
-  the 3-D spacing; routes stay attached to their galaxies while you pan
-  and zoom.
-- **Camera HUD.** Bottom-right translucent overlay; never covers the
-  scale-bar, lifts to full opacity on hover.
-- **Accessibility.** Layout-safe UI scaling via CSS `zoom` (90 %–120 %),
-  AAA contrast on default theme, single-key audio mute (<kbd>M</kbd>),
-  `prefers-reduced-motion` honoured.
-- **In-app How-to** + the project [wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki).
+Every galaxy in the field is a real spectroscopic measurement (SDSS DR8 with
+the MPA-JHU value-added catalogue). Baryon draws them physically — Sérsic light
+profiles and Lupton colour — and turns their properties into sound: brightness,
+colour, distance, size, shape, mass, the age of their stars, how actively they
+form stars.
 
-## Quick start
+| | |
+|---|---|
+| **Click a galaxy, hear it** | Works the moment the page opens. Each galaxy's timbre is its own spectrum: its 16 overtones are its measured flux from the infrared (z) to the ultraviolet (u) band, so bluer galaxies sound brighter. |
+| **Teach the sound** | Linear Regression for people who have never heard of it. Pick the kind of galaxies you want (*blue star-forming discs*, *red quiet ellipticals*, *giants*, …), give them a sound by name (*vowel A*, *violin*, *pluck*, *high*, …), and the app learns the rule, says it in a sentence and plays it across the whole catalogue. |
+| **Nine ready-made models** | One click each: *Galaxy portrait*, *Mass and structure*, *Stars: age and birth*, *Distance and depth*, *Singing galaxies* (vowels by age, or by distance), *Flute to bell*, *Violin to piano*, *Near and far*. |
+| **Map it yourself** | Wire any of 22 catalogue values to any of 31 sound controls (pitch, loudness, envelope, three formants, sixteen overtones) — directly, as a profile, or by regression. |
+| **Routes through space** | Click a start galaxy and an end galaxy; Baryon finds a path through 3-D comoving space and plays every stop, the rhythm following the real distances. |
+| **Safe to listen** | A level check, a hard output ceiling (default −12 dBFS), an optional EQ and a *Mute all* button that silences everything instantly. |
 
-Everything is on the rail at the left; each button opens one drawer on
-the right.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/baryon-teach.png" alt="The Teach drawer with nine ready-made models, the vowel model loaded"></td>
+<td width="50%"><img src="docs/screenshots/baryon-learned.png" alt="What the model was taught: the vowel follows stellar age, pitch follows stellar mass, each with how closely it is followed"></td>
+</tr>
+<tr>
+<td><b>Teach</b> — load a ready-made model, or teach your own by example.</td>
+<td><b>What it learned</b> — every rule in plain words, with how closely the model follows it.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/baryon-route.png" alt="A route planned through the field from a start to an end galaxy, playing"></td>
+<td align="center"><img src="docs/screenshots/baryon-phone.png" alt="Baryon on a phone: the rail becomes a bottom tab bar" width="46%"></td>
+</tr>
+<tr>
+<td><b>Route</b> — three clicks: start, end, Start.</td>
+<td><b>Phone</b> — the same app, with a bottom tab bar.</td>
+</tr>
+</table>
 
-1. Open `sky_patch_interactive.html`.
-2. **Click any galaxy** — it plays at once (brighter = higher to begin
-   with). Too loud or too quiet? **Level** (cap −12 dBFS). **Mute all**
-   is at the top right.
-3. Drag the sky to move, wheel to zoom; the **galaxy card** shows the
-   record of the galaxy under the pointer. **Sky** moves to a position
-   and changes how galaxies are drawn; **Data** switches catalogue.
-4. **Teach**: load a ready-made model with one click, or show a few
-   galaxies and how each should sound and let the app learn the rule.
-5. **Map** wires galaxy values to the sound yourself; **Voice** shapes
-   the basic sound; **Route** plays many galaxies in a row (click a
-   start, click an end, press Start).
+## Start in thirty seconds
 
-## Repository layout
+1. **[Open Baryon](https://saimgulay.github.io/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/)**
+   — or download this repository and open `sky_patch_interactive.html`.
+2. **Click any galaxy.** Brighter galaxies sound higher to begin with.
+   Too loud or too quiet? **Level** on the left. **Mute all** is at the top right.
+3. **Teach** on the left → press **Singing galaxies: I – E – A** → click galaxies:
+   young ones sing "I", old ones "A".
+4. **Route** on the left → click a galaxy, click another, press **Start**.
+
+Everything lives on the rail at the left — **Sky**, **Data** · **Teach**, **Map**,
+**Voice**, **Route** · **Level**, **EQ** · **Access**, **Help**, **About** — and
+opens in one drawer on the right.
+
+## Inside
+
+- **One self-contained HTML file.** The catalogue (6 377 galaxies, 8° × 8° around
+  α 239.75°, δ +27.27°) is embedded; no network access is needed. Load your own
+  CSV / TSV / JSON from **Data** (short keys or the long column names of
+  `galaxy_catalog.csv`).
+- **Renderer.** Gnomonic projection, Sérsic profiles from Petrosian
+  concentration, Lupton asinh colour or a CIE 1931 SED colour.
+- **Synth.** Web Audio additive synthesis (16 harmonics), ADSR, three formant
+  filters, a five-band EQ, a limiter with its make-up gain removed and a
+  sample-peak ceiling — no sample leaves the app above the cap.
+- **Mapping.** Inputs are scaled to the active catalogue's 1st–99th percentile
+  (log scale for fluxes and radii); pitch maps in octaves, levels in decibels.
+- **Regression.** Closed-form ridge regression `W = (XᵀX + λI)⁻¹ XᵀY`, learned on
+  each control's hearing scale; models save and load as `.lr.json`.
+- **Routes.** Dijkstra over 24- and 6-nearest-neighbour graphs and a greedy
+  baseline, in ΛCDM comoving coordinates (Planck 2018).
+
+### Ready-made models
+
+All nine use every catalogue input and every sound control and were trained —
+deterministically, with the app's own engine — on the 6 174 bundled galaxies
+with valid spectroscopy. Their targets come from physical rules ("the more
+massive, the lower the pitch", "velocity dispersion widens the resonances as it
+widens spectral lines", "young galaxies sing *I*, old ones *A*"). Every rule
+and how well the model follows it, on seen and unseen galaxies, is in
+[`models/README.md`](models/README.md). Rebuild them with
+`node tools/build_presets.cjs`.
+
+## Repository
 
 ```
 .
+├── index.html                   # GitHub Pages entry → the app
 ├── sky_patch_interactive.html   # the application (single file)
+├── models/                      # ready-made Linear Regression models + their rules
+├── tools/build_presets.cjs      # deterministic builder of those models
+├── tests/                       # end-to-end checks in headless Chromium
+├── docs/screenshots/            # images used here
 ├── galaxy_catalog.csv           # source CSV for provenance
 ├── download_spectra.py          # helper to mirror MPA-JHU spectra subsets
-├── sky_patch_image.png          # static reference render
-├── sky_patch_image_labeled.png  # same, with sdss_name labels
-├── README.md                    # this file
-├── LICENSE                      # Baryon NC + Mandatory-Attribution license
-├── CITATION.cff                 # machine-readable citation metadata
-├── models/                      # ready-made Linear Regression models (.lr.json) + their rules
-├── tools/build_presets.cjs      # deterministic builder of those models
-└── tests/                       # end-to-end checks in headless Chromium
-    ├── baryon.test.cjs
-    └── package.json
+├── sky_patch_image*.png         # static reference renders
+└── CITATION.cff · LICENSE
 ```
 
-## Documentation
-
-The full reference lives in the project's
-[GitHub Wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki); the in-app **❓ How to** panel
-covers every control.
-
-## Reproducibility
-
-Baryon is a **single self-contained HTML file** with no external
-runtime dependencies. The same file, opened on any modern browser,
-will:
-
-- Render the bundled field identically (the renderer is deterministic:
-  no random numbers are used).
-- Produce the same audio output for the same route + mapping + osc
-  state, sample-for-sample within host floating-point determinism.
-- Solve the same ridge regression to the same coefficients (closed-form,
-  no random init).
+Documentation: the in-app **Help** drawer covers every control; more in the
+[project wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki).
 
 ## Tests
 
-`tests/baryon.test.cjs` loads the real `sky_patch_interactive.html` in
-headless Chromium and checks, against the embedded catalogue:
-
-- single-input and multi-input mappings vary per galaxy and each Direct
-  pair depends only on its own input;
-- flux, RA and Dec inputs span their range instead of saturating;
-- pitch maps one octave per equal step, levels in dB; a ridge model
-  learns an exponential pitch law exactly, round-trips through save/load,
-  and version-1 model files still play as trained;
-- the galaxy timbre equals its u/z flux-density ratio and is brighter for
-  bluer galaxies;
-- planned routes stay attached to their galaxies through pans, pause when
-  out of view and come back;
-- <kbd>Space</kbd> plays/pauses, <kbd>M</kbd> mutes, the status strip
-  reads the real AudioContext;
-- the samples that reach the audio destination never exceed the cap
-  (−6, −12 and −20 dBFS, with full amplitude and +24 dB formant boosts);
-- Linear Regression group, taught by example inside *Data → sound
-  mapping* (the only sonification path): all 22 inputs and 31 outputs
-  available; missing choices and examples asked for in plain words;
-  a warning when galaxies in view would all sound alike; contrasting
-  galaxies offered; examples changed and removed; a three-input,
-  three-output model recovers which input drives which output and
-  explains it; try-a-galaxy; *Apply & activate*; the Advanced table
-  shows the same examples; model file round trip;
-- `galaxy_catalog.csv`, short-key JSON, RA-wraparound and quoted CSV
-  files load and really replace the catalogue; files missing required
-  columns are rejected with a clear message.
+`tests/baryon.test.cjs` drives the real page in headless Chromium — about a
+hundred checks: the sound of a first click, the mapping and its scales, the
+regression and its file format, the nine models and their generalisation to
+unseen galaxies, teaching by example through the interface, routes, dataset
+loading, keyboard shortcuts, the navigation shell, and that no sample ever
+exceeds the output cap.
 
 ```bash
 cd tests && npm install && npx playwright install chromium && npm test
 ```
 
-## Evaluation — HCI / usability layer
+## Data and credits
 
-Baryon's user interface is grounded in published HCI frameworks rather
-than ad-hoc preference. This evaluation is summarised here; the full
-audit lives in the project [wiki](https://github.com/saimgulay/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/wiki).
-**No existing feature was removed or hidden** during the usability pass
-— every change is additive.
-
-**Frameworks applied.** Nielsen's 10 usability heuristics (1994);
-Shneiderman & Plaisant's 8 Golden Rules; Fitts's Law (1954) for
-target-size and travel-cost optimisation; the Hick–Hyman Law (1952)
-for decision-cost reduction through progressive disclosure;
-Miller (1956, 7 ± 2) for grouping the sonification controls into
-three cognitively-manageable bundles (Phonetics / Syntax / Semantics);
-Norman (2013) signifier–feedback theory for the canvas grab-cursor
-and AudioContext-resume toast; Wickens (2008) multiple-resource
-theory to justify the orthogonal visual + aural channel split; and
-WCAG 2.2 Level AA for access compliance.
-
-**Instantiated mechanisms.** A first-run **onboarding tour** (4 steps,
-dismissable, persists in `localStorage`) addresses Nielsen H10 (help);
-a persistent **status strip** (audio state · live galaxy count · route
-state) addresses H1 (visibility); an **aria-live toast stack**
-(`role="status" aria-live="polite" aria-atomic="true"`) addresses H1
-and H9 (error recovery); a global **keyboard-shortcut layer** with an
-on-demand cheatsheet (`?` or `F1`) addresses H7 (flexibility and
-efficiency); `Esc` closes every modal, panel, and overlay (H3,
-user control); a gesture-gated **AudioContext resume** complies with
-modern browser autoplay policy without breaking Norman's feedback loop.
-
-**Accessibility.** Default-theme text contrast ≥ 14:1 (AAA); accent
-buttons ≥ 7:1 (AA). All panels, toasts, the tour, and the cheatsheet
-are keyboard-reachable; `:focus-visible` rings meet WCAG 2.2 § 2.4.7.
-CSS `zoom` is used for layout-safe UI scaling rather than `font-size`,
-preserving projection pixel-accuracy on the canvas. The
-`prefers-reduced-motion` media query disables toast slide-in and HUD
-opacity-fade.
-
-**Measurement plan (formative, SUS-anchored).** Targets for a between-
-subjects study with untrained participants: time-to-first-audible-note
-≤ 90 s (median); task-success rate on *"sonify a route between two
-galaxies you pick"* ≥ 0.90; mean error rate (toast-observed) ≤ 1.0 per
-completed task; System Usability Scale (Brooke, 1996) score ≥ 72
-corresponding to *"good"* per the adjective-rating calibration of
-Bangor, Kortum & Miller (2008). The toast pipeline, status strip and
-tour-completion event together provide the instrumentation needed for
-these measurements; telemetry is deliberately **opt-in** and disabled
-by default (privacy first).
-
-**Summary.** The usability layer (~300 lines, a single name-scoped
-IIFE) contains no private state other modules depend on, so it is
-both auditable and reversible. Under a standard Nielsen walk-through
-the current build exhibits no category-level gap, and under WCAG 2.2
-AA the instrumented UI surface is compliant.
+SDSS DR8 (Aihara et al. 2011, ApJS 193, 29) with MPA-JHU value-added products
+(Brinchmann et al. 2004, MNRAS 351, 1151); SDSS model magnitudes, AB system;
+Spectro-1D redshifts (Bolton et al. 2012). Projection: Calabretta & Greisen
+2002. Colour: Lupton et al. 2004. Light profile: Sérsic 1968, Ciotti & Bertin
+1999; concentration → index: Strateva et al. 2001. Cosmological distances:
+Hogg 1999. Vowel formants: Peterson & Barney 1952.
 
 ## License
 
-Baryon is open source under the **Baryon Non-Commercial Attribution
-License v1.0**, a CC BY-NC 4.0-style license with two binding extras:
-
-- **Attribution is mandatory** for any use, including non-commercial.
-- **Commercial use requires prior written permission** from the author.
-
-See [`LICENSE`](LICENSE) for the full text and definitions.
+**Baryon Non-Commercial Attribution License v1.0** — CC BY-NC 4.0 style, with
+two binding extras: attribution is mandatory for any use, and commercial use
+requires prior written permission. See [`LICENSE`](LICENSE).
 
 ## Citing
 
-If Baryon contributes to your research, teaching or art:
+> Gülay, S. (2026). *Baryon: A Galaxy Inspector & Sonification Tool* (v1).
 
-> Gülay, S. (2026). *Baryon: A Galaxy Inspector & Sonification Tool*
-> (v1).
-
-A `CITATION.cff` is provided for automatic resolution. The underlying
-data and methods (SDSS DR8, MPA-JHU, Sérsic, Lupton-asinh, ridge
-regression, Dijkstra, Hogg 1999 cosmological distances) are listed in the in-app
-**❓ How to → Citations** section and should be cited alongside the
-tool.
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Contact
 

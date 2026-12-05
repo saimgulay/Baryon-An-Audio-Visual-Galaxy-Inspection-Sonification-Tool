@@ -462,11 +462,11 @@ const TAP = () => {
     const r = cardEl.querySelector('[data-role="presets"]').getBoundingClientRect();
     const pb = document.querySelector('#sonifPanel .panel__body').getBoundingClientRect();
     return { open: document.getElementById('sonifPanel').classList.contains('open'), lrIndex: i, groups: S.groups.length,
-             keptDefault: S.groups.some(g => g.mode === 'direct' && g.inputs[0] === 'flux_r'),
+             keptDefault: S.groups.length === 1 && S.groups[0].inputs[0] === 'flux_r',
              visible: r.top >= pb.top - 4 && r.top < pb.bottom, focusInCard: cardEl.contains(document.activeElement),
              hint: cardEl.querySelector('.sg-modehint').textContent };
   });
-  check('it opens the mapping panel on a Linear Regression group, in view and focused, keeping the default mapping',
+  check('it opens the mapping panel with group 1 in Linear Regression mode — no extra group — in view and focused',
     found.open && found.lrIndex === 0 && found.keptDefault && found.visible && found.focusInCard && /works out the rule itself/.test(found.hint), found);
   await page.click('#sonifClose');
   check('the navigation rail has Teach and Map side by side', /Teach/.test(await page.textContent('#mlLR')) && /Map/.test(await page.textContent('#mlSem')));
@@ -478,13 +478,18 @@ const TAP = () => {
     return { preset: g.lr.preset && g.lr.preset.id, active: S.active, lrGroups: S.groups.filter(x => x.mode === 'lr').length }; });
   check('one click on a ready-made model loads it into that same group and switches it on', viaQuick.preset === 'depth' && viaQuick.active && viaQuick.lrGroups === 1, viaQuick);
   const hints = await page.locator('#sonifGroups .sg-modehint').allTextContents();
-  check('every group says what its mode does and points to Linear Regression', hints.length === 2 && /wire it yourself/.test(hints[1]) && /Linear Regression/.test(hints[1]), hints);
+  await page.click('#sonifGroups .sgroup >> nth=0 >> .sg-mode button[data-m="direct"]');
+  const hints2 = await page.locator('#sonifGroups .sg-modehint').allTextContents();
+  check('still one group; its mode line says what the mode does and points to Linear Regression', hints.length === 1 && /works out the rule itself/.test(hints[0]) && hints2.length === 1 && /wire it yourself/.test(hints2[0]), [hints, hints2]);
 
   console.log('14 · teaching your own model: galaxy filters and named sound choices');
   await page.reload(); await page.waitForTimeout(500);
   await page.click('#mlLR'); await page.waitForTimeout(300);
   const L1 = '#sonifGroups .sgroup >> nth=0';
   const LF = L1 + ' >> .lr-front';
+  // group 1 came over from the default mapping (flux r → pitch): clear its chips to teach from scratch
+  await page.click(L1 + ' >> .ic .chip:text-is("flux r (nmgy)")');
+  await page.click(L1 + ' >> .oc .chip:text-is("Base frequency")');
   await page.click(LF + ' >> [data-act="in-all5"]');
   const afterIn = await page.evaluate(() => __sonifState().groups[0].inputs.join());
   check('“All five” picks distance, brightness, colour, size and shape as inputs', afterIn === 'redshift,flux_r,gr,R50,sersic', afterIn);

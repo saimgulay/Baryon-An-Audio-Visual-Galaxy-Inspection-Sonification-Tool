@@ -85,19 +85,21 @@ model as JSON.
 
 ## Quick start
 
+Everything is on the rail at the left; each button opens one drawer on
+the right.
+
 1. Open `sky_patch_interactive.html`.
-2. **Click any galaxy** — it plays at once. A default mapping
-   (brightness → pitch) is on, so brighter galaxies sound higher.
-   Too loud or too quiet? Top bar → **Sound-check** (cap −12 dBFS).
-3. Drag the sky to move, wheel to zoom; hover a galaxy for its record.
-4. **Sonification → Route planner**: click a start galaxy, click an end
-   galaxy, press **Start** (or <kbd>Space</kbd>). The route is planned
-   for you and every stop plays a note.
-5. **Sonification → Data → sound mapping**: choose which galaxy values
-   change which parts of the sound; changes are heard at once.
-6. **Teach by example · Linear Regression** (top bar): load one of the
-   four ready-made models with one click, or show a few galaxies and how
-   each should sound and let the group learn the rule.
+2. **Click any galaxy** — it plays at once (brighter = higher to begin
+   with). Too loud or too quiet? **Level** (cap −12 dBFS). **Mute all**
+   is at the top right.
+3. Drag the sky to move, wheel to zoom; the **galaxy card** shows the
+   record of the galaxy under the pointer. **Sky** moves to a position
+   and changes how galaxies are drawn; **Data** switches catalogue.
+4. **Teach**: load a ready-made model with one click, or show a few
+   galaxies and how each should sound and let the app learn the rule.
+5. **Map** wires galaxy values to the sound yourself; **Voice** shapes
+   the basic sound; **Route** plays many galaxies in a row (click a
+   start, click an end, press Start).
 
 ## Repository layout
 

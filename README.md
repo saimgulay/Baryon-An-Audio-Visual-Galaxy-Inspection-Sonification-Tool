@@ -68,6 +68,26 @@ Everything lives on the rail at the left — **Sky**, **Data** · **Teach**, **M
 **Voice**, **Route** · **Level**, **EQ** · **Access**, **Help**, **About** — and
 opens in one drawer on the right.
 
+## The idea
+
+Baryon follows the musicolinguistic approach to sonification of Saim Gülay's
+MSc thesis, *A Musicolinguistic Approach to Data Sonification in Real-Time
+Immersive Systems* (University of Nottingham, 2025,
+[doi:10.5281/zenodo.17750142](https://doi.org/10.5281/zenodo.17750142)).
+As language has a phonetic form, a syntax and a meaning that together make a
+conceptual structure (Bierwisch), a sonification has three layers:
+
+| Layer | What it is | In Baryon |
+|---|---|---|
+| **Phonetics** | the sound material: pitch, loudness, envelope, formants (vowels), overtones | **Voice** |
+| **Semantics** | what each part of the sound stands for | **Map**, and **Teach** (linear regression learns it from examples, as in the thesis) |
+| **Syntax** | how sounds are ordered in time | **Route** (rhythm follows real distances) |
+
+In the thesis' pilot study (ten participants, a real-time simulation) the three
+layers together were rated more immersive than the phonetic or the syntactic
+layer alone, and 8 of 10 participants preferred them; workload and EEG
+attention showed no clear differences.
+
 ## Inside
 
 - **One self-contained HTML file.** The catalogue (6 377 galaxies, 8° × 8° around

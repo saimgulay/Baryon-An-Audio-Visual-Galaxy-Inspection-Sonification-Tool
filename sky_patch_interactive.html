@@ -755,6 +755,10 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 [data-step]:focus{ outline:none; }
 [data-step]:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:var(--radius-sm); }
 
+/* --- the musicolinguistic layer a panel belongs to --- */
+.layer-tag{ flex:none; font-size:var(--fs-caption); padding:1px var(--space-2); border-radius:var(--radius-pill);
+  border:1px solid var(--border-strong); color:var(--text-secondary); cursor:help; white-space:nowrap; }
+
 /* --- a ready-made model, rule by rule --- */
 .teach__rules{ display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3); background:var(--surface-raised);
   border:1px solid var(--border-subtle); border-radius:var(--radius-md); }
@@ -1107,9 +1111,9 @@ body{ background:var(--bg); }
     </div>
     <div class="rail__group" role="group" aria-label="Sound">
       <button type="button" id="mlLR" class="rail__item rail__item--hero" title="Teach by example · Linear Regression: load a ready-made model, or show a few galaxies and how each should sound, and the app learns the rule"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span>Teach</span></button>
-          <button type="button" id="mlSem"  class="rail__item" title="Data → sound mapping: choose which galaxy values change which parts of the sound"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg><span>Map</span></button>
-          <button type="button" id="mlPhon" class="rail__item" title="Sound design: the voice every note starts from — pitch, loudness, envelope, tone colour, overtones"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Voice</span></button>
-          <button type="button" id="mlSyn"  class="rail__item" title="Route: play many galaxies in a row — click a start, click an end, press Start"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg><span>Route</span></button>
+          <button type="button" id="mlSem"  class="rail__item" title="Map · Semantics: what the sound means — choose which galaxy values change which parts of the sound"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg><span>Map</span></button>
+          <button type="button" id="mlPhon" class="rail__item" title="Voice · Phonetics: the sound itself — the voice every note starts from: pitch, loudness, envelope, tone colour (formants, as in vowels), overtones"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Voice</span></button>
+          <button type="button" id="mlSyn"  class="rail__item" title="Route · Syntax: the order of sounds in time — play many galaxies in a row: click a start, click an end, press Start"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg><span>Route</span></button>
           <button type="button" id="mlSemLR" class="rail__item" hidden><span>Linear Regression</span></button>
     </div>
     <div class="rail__group" role="group" aria-label="Listening">
@@ -1143,6 +1147,18 @@ body{ background:var(--bg); }
           in the status strip). <b>Alt/⌘/Ctrl/Shift-click</b> (or
           middle-click) → open the SDSS DR17 Explore page for that galaxy.
           </div>
+          <div class="card" data-role="background">
+          <b>The idea behind the sound.</b> Baryon follows a musicolinguistic
+          approach to sonification (Gülay 2025, MSc thesis, University of
+          Nottingham, <a href="https://doi.org/10.5281/zenodo.17750142" target="_blank" rel="noopener">doi:10.5281/zenodo.17750142<span class="visually-hidden"> (opens in a new tab)</span> ↗</a>):
+          like a language, a sonification has a <b>phonetic</b> layer (the sound
+          itself — timbre, formants, vowels: <b>Voice</b>), a <b>semantic</b>
+          layer (what each sound stands for — <b>Map</b> and <b>Teach</b>) and a
+          <b>syntactic</b> layer (how sounds are ordered in time — <b>Route</b>).
+          Following Bierwisch, the three together form a conceptual structure.
+          Teach uses the same tool as the thesis: a linear regression that learns
+          the link between data and sound from examples.
+          </div>
           <div id="refbox" class="provenance">
         <p><b>Data provenance.</b>
         Catalog: SDSS DR8 spectroscopic galaxy sample with MPA-JHU
@@ -1175,6 +1191,7 @@ body{ background:var(--bg); }
   <!-- ============================================================ -->
   <section id="routebar" class="routebar" aria-labelledby="routeTitle">
     <h2 id="routeTitle">Route planner</h2>
+    <span class="layer-tag" title="Syntax: how sounds are put in order in time — a route arranges galaxies into a line, its rhythm following real distances. One of the three layers of Baryon's musicolinguistic sonification (Gülay 2025).">Syntax</span>
     <button type="button" id="btnSetStart" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Pick start</button>
     <span class="endpoint start" id="chipStart"><b>Start</b> not set</span>
     <button type="button" id="btnSetEnd" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Pick end</button>
@@ -1264,6 +1281,7 @@ body{ background:var(--bg); }
       <section id="oscPanel" class="panel" role="dialog" aria-modal="false" aria-labelledby="oscTitle">
         <div class="panel__head">
           <h2 id="oscTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>Sound design</h2>
+          <span class="layer-tag" title="Phonetics: the sound material itself — timbre, formants (vowels), envelope. One of the three layers of Baryon's musicolinguistic sonification (Gülay 2025).">Phonetics</span>
           <button type="button" class="btn--ghost icon-btn" data-panel-close aria-label="Close Sound design"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="panel__body">
@@ -1379,6 +1397,7 @@ body{ background:var(--bg); }
       <section id="sonifPanel" class="panel panel--wide" role="dialog" aria-modal="false" aria-labelledby="sonifTitle">
         <div class="panel__head">
           <h2 id="sonifTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span id="sonifTitleText">Data → sound mapping</span></h2>
+          <span class="layer-tag" title="Semantics: what the sound means — which galaxy property each part of the sound stands for. One of the three layers of Baryon's musicolinguistic sonification (Gülay 2025).">Semantics</span>
           <span id="sonifStatus" class="panel__status" role="status">inactive</span>
           <button type="button" class="btn--ghost icon-btn" data-panel-close aria-label="Close Data to sound mapping"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
@@ -1687,7 +1706,26 @@ body{ background:var(--bg); }
           measurement; you can render any sub-field, hover for the
           full catalogue record, plan an observer's "route" through
           space, and turn that route into sound by mapping galaxy
-          properties to oscillator parameters.
+          properties to oscillator parameters.<br><br>
+          <b>The idea.</b> Baryon is built on a musicolinguistic approach to
+          sonification (Gülay 2025, <i>A Musicolinguistic Approach to Data
+          Sonification in Real-Time Immersive Systems</i>, MSc thesis,
+          University of Nottingham,
+          <a href="https://doi.org/10.5281/zenodo.17750142" target="_blank" rel="noopener">doi:10.5281/zenodo.17750142<span class="visually-hidden"> (opens in a new tab)</span> ↗</a>).
+          Language has a phonetic form, a syntax and a meaning, which together
+          give a conceptual structure (Bierwisch); a sonification is read the
+          same way:
+          <b>Phonetics</b> — the sound material: pitch, loudness, envelope, the
+          three formants that make vowels, the overtones (<b>Voice</b>);
+          <b>Semantics</b> — what each part of the sound stands for: which galaxy
+          property it follows (<b>Map</b>, and <b>Teach</b>, where a linear
+          regression learns it from examples, as in the thesis);
+          <b>Syntax</b> — how sounds are put in order in time (<b>Route</b>, whose
+          rhythm follows real distances). The thesis tested these layers alone and
+          together in a real-time simulation: the combined “conceptual structure”
+          was rated more immersive than the phonetic or the syntactic layer alone,
+          and 8 of 10 participants preferred it (a pilot study; workload and EEG
+          attention showed no clear differences).
         </div>
         <div class="hint">
           The short version for first-time users:
@@ -2106,6 +2144,10 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
         <section class="help-section" id="hp-cite" tabindex="-1">
         <h3>12 · Citations</h3>
         <div class="card">
+          Sonification approach: Gülay, S. (2025). <i>A Musicolinguistic
+          Approach to Data Sonification in Real-Time Immersive Systems</i>.
+          MSc thesis, University of Nottingham.
+          <a href="https://doi.org/10.5281/zenodo.17750142" target="_blank" rel="noopener">doi:10.5281/zenodo.17750142<span class="visually-hidden"> (opens in a new tab)</span> ↗</a><br>
           Catalogue: SDSS DR8 spectroscopic galaxy sample with MPA-JHU
           value-added products
           (Aihara et al. 2011, ApJS 193, 29; Brinchmann et al. 2004,

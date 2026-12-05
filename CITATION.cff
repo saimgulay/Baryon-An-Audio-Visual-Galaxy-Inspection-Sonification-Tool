@@ -27,6 +27,16 @@ keywords:
   - ridge-regression
   - accessibility
 references:
+  - type: thesis
+    title: "A Musicolinguistic Approach to Data Sonification in Real-Time Immersive Systems"
+    authors:
+      - family-names: Gülay
+        given-names: Saim
+    year: 2025
+    institution:
+      name: "University of Nottingham"
+    thesis-type: "MSc dissertation"
+    doi: "10.5281/zenodo.17750142"
   - type: data
     title: "Sloan Digital Sky Survey, Data Release 8"
     authors:

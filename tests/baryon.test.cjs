@@ -304,7 +304,7 @@ const TAP = () => {
   await page.reload(); await page.waitForTimeout(500);
   check('there is one sonification path (no separate teacher button or panel)',
     (await page.locator('#mlTeach').count()) === 0 && (await page.locator('#teachPanel').count()) === 0);
-  await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
+  await page.click('#mlSem'); await page.waitForTimeout(200);
   await page.click('#sonifReset');     // start from an empty group (the default one maps brightness → pitch)
   check('Reset all groups clears the default mapping and switches it off', await page.evaluate(() => !__sonifActive() && __sonifState().groups[0].inputs.length === 0 && document.getElementById('sonifOff').hidden));
   const G1 = '#sonifGroups .sgroup >> nth=0';
@@ -402,7 +402,7 @@ const TAP = () => {
     return o.every((id, i) => /^h\d/.test(id) || r2[i] === null || ho[i] === null || (r2[i] - ho[i]) < 0.12) && r2[o.indexOf('freq')] > 0.8; });
   check('models generalise: R² on unseen galaxies stays within 0.12 of the fit; pitch rule R² > 0.8', genOk);
   await page.reload(); await page.waitForTimeout(500);
-  await page.click('#musicBtn'); await page.click('#mlSem'); await page.waitForTimeout(200);
+  await page.click('#mlSem'); await page.waitForTimeout(200);
   await page.click('#sonifReset');
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
   const nPresetBtns = await page.locator(G1 + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
@@ -453,7 +453,8 @@ const TAP = () => {
   console.log('13 · Linear Regression is easy to find');
   await page.reload(); await page.waitForTimeout(500);
   const topBtn = await page.textContent('#mlLR');
-  check('a plainly named top-bar button leads to it', /Teach by example/.test(topBtn) && /Linear Regression/.test(topBtn), topBtn);
+  const topTitle = await page.getAttribute('#mlLR', 'title');
+  check('a plainly named rail button leads to it', /Teach/.test(topBtn) && /Linear Regression/.test(topTitle), [topBtn, topTitle]);
   await page.click('#mlLR'); await page.waitForTimeout(300);
   const found = await page.evaluate(() => {
     const S = __sonifState(); const i = S.groups.findIndex(g => g.mode === 'lr');
@@ -468,8 +469,7 @@ const TAP = () => {
   check('it opens the mapping panel on a Linear Regression group, in view and focused, keeping the default mapping',
     found.open && found.lrIndex === 0 && found.keptDefault && found.visible && found.focusInCard && /works out the rule itself/.test(found.hint), found);
   await page.click('#sonifClose');
-  await page.click('#musicBtn');
-  check('the Sonification menu lists Linear Regression too', (await page.locator('#mlSemLR').count()) === 1 && /Linear Regression/.test(await page.textContent('#mlSemLR')));
+  check('the navigation rail has Teach and Map side by side', /Teach/.test(await page.textContent('#mlLR')) && /Map/.test(await page.textContent('#mlSem')));
   await page.click('#mlSem'); await page.waitForTimeout(200);
   const quickBtns = await page.locator('#sonifQuick button').allTextContents();
   check('the mapping panel starts with ready-made models and “Teach by example”', quickBtns.length === 10 && quickBtns[0] === 'Galaxy portrait' && quickBtns.includes('Singing galaxies: I – E – A') && /Teach by example/.test(quickBtns[9]), quickBtns);
@@ -551,6 +551,32 @@ const TAP = () => {
   await page.click('#sonifReset');
   const starts = await page.locator('#sonifGroups .quick-picks button').count();
   check('an empty Direct group offers a dozen starting points', starts >= 12, starts);
+
+  console.log('15 · the new shell: rail, one drawer at a time, galaxy card');
+  await page.reload(); await page.waitForTimeout(500);
+  const ids = ['mlExplore', 'mlData', 'mlLR', 'mlSem', 'mlPhon', 'mlSyn', 'mlSnd', 'mlEq', 'mlA11y', 'mlHelp', 'mlAbout'];
+  const opened = [];
+  for (const id of ids) {
+    await page.click('#' + id); await page.waitForTimeout(120);
+    opened.push(await page.evaluate((id) => {
+      const drawers = ['explorePanel', 'dataPanel', 'sonifPanel', 'oscPanel', 'routebar', 'soundPanel', 'eqPanel', 'a11yPanel', 'helpPanel', 'legend'];
+      const open = drawers.filter(d => document.getElementById(d).classList.contains('open'));
+      return { id, open, active: document.getElementById(id).classList.contains('is-active') };
+    }, id));
+  }
+  check('every rail button opens exactly one drawer and lights up', opened.every(o => o.open.length === 1 && o.active), opened);
+  await page.click('#aboutClose');
+  check('About closes from its own × button', await page.evaluate(() => !document.getElementById('legend').classList.contains('open')));
+  await page.click('#mlExplore');
+  await page.fill('#inSize', '2'); await page.click('#btnRender'); await page.waitForTimeout(200);
+  check('the Sky drawer moves the field', await page.evaluate(() => Math.abs((RA_HI - RA_LO) - 2) < 1e-9 && /2\.000° wide/.test(document.getElementById('regionMeta').textContent)));
+  await page.click('#inspectorToggle');
+  const folded = await page.evaluate(() => ({ f: document.getElementById('side').classList.contains('is-folded'), e: document.getElementById('inspectorToggle').getAttribute('aria-expanded') }));
+  await page.click('#inspectorToggle');
+  check('the galaxy card folds and unfolds', folded.f && folded.e === 'false' && await page.evaluate(() => !document.getElementById('side').classList.contains('is-folded')), folded);
+  const geom = await page.evaluate(() => { const c = document.getElementById('c').getBoundingClientRect(), r = document.getElementById('rail').getBoundingClientRect();
+    return { canvasW: c.width, canvasH: c.height, railW: r.width, vw: innerWidth }; });
+  check('the sky fills the window next to the rail', geom.canvasW > geom.vw - geom.railW - 4 && geom.canvasH > 600, geom);
 
   console.log('8 · dataset loading really switches the catalogue');
   const f8 = await page.evaluate((csv) => {

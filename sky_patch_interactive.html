@@ -785,6 +785,170 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
   .chip.sel, .chip[aria-pressed="true"], button[aria-pressed="true"]{ border:2px solid Highlight; }
   .icon{ stroke:CanvasText; }
 }
+
+/* =====================================================================
+   BARYON 2 — LAYOUT & LOOK
+   One stage (the sky, edge to edge), one navigation rail on the left,
+   one drawer on the right (every tool opens there, one at a time),
+   one slim bar on top (where you are · Mute all) and one at the bottom
+   (audio state · route · note length). The galaxy card floats on the
+   sky and can be folded away.
+   ===================================================================== */
+:root, :root[data-theme="dark"]{
+  --bg:#05070d;
+  --surface:#0b0f19;
+  --surface-raised:#0f1422;
+  --surface-inset:#080b14;
+  --control:#161c2b; --control-hover:#1f2738;
+  --text:#e9edf6; --text-secondary:#a9b3c7; --text-tertiary:#8791a6;
+  --border-subtle:#1c2435; --border-strong:#5b6782;
+  --accent:#8ab4ff; --on-accent:#06101f;
+  --primary:#4f7cff; --primary-hover:#3d68ea; --on-primary:#ffffff;
+  --selected-bg:#16244a; --selected-border:#8ab4ff;
+  --glass:rgba(11,15,25,.82);
+  --shadow-3:0 24px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03);
+}
+:root[data-theme="light"]{ --glass:rgba(255,255,255,.88); }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --glass:rgba(255,255,255,.88); } }
+:root{ --rail-w:84px; --head-h:56px; --drawer-w:min(30rem, calc(100vw - var(--rail-w) - 1rem)); }
+:root{ --font-ui:"Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body{ background:var(--bg); }
+
+/* ---- shell grid ---- */
+#app{ display:grid; height:100vh; height:100dvh;
+  grid-template-columns:var(--rail-w) minmax(0,1fr);
+  grid-template-rows:var(--head-h) minmax(0,1fr) auto;
+  grid-template-areas:"rail head" "rail stage" "rail status"; }
+#topbar{ grid-area:head; }
+#rail{ grid-area:rail; }
+#wrap{ grid-area:stage; position:relative; display:block; min-height:0; }
+#hciStatusBar{ grid-area:status; }
+#canvasWrap{ position:absolute; inset:0; background:#03050a; }
+
+/* ---- top bar: where you are, and the one emergency control ---- */
+.appbar{ display:flex; align-items:center; flex-wrap:nowrap; gap:var(--space-4);
+  padding:0 var(--space-4); height:var(--head-h); background:var(--surface);
+  border-bottom:1px solid var(--border-subtle); }
+.appbar__brand{ display:flex; flex-direction:row; align-items:center; gap:var(--space-3); min-height:0; margin:0; }
+.appbar__brand h1{ font-size:1.125rem; font-weight:700; letter-spacing:.02em; line-height:1.1; }
+.appbar__brand .tagline{ font-size:var(--fs-caption); color:var(--text-secondary); }
+.brand-mark{ width:28px; height:28px; fill:none; stroke:var(--accent); stroke-width:1.6; }
+.brand-mark circle{ fill:var(--accent); stroke:none; }
+.appbar__status{ flex:1; min-width:0; max-width:none; flex-direction:row; align-items:center; gap:var(--space-3); min-height:0;
+  justify-content:center; }
+.appbar__status .meta{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-secondary);
+  background:var(--surface-inset); border:1px solid var(--border-subtle); border-radius:var(--radius-pill);
+  padding:4px var(--space-3); }
+.appbar__end{ margin-left:0; align-items:center; }
+
+/* ---- navigation rail ---- */
+.rail{ display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-2) var(--space-2) var(--space-3);
+  background:var(--surface); border-right:1px solid var(--border-subtle); overflow-y:auto; overflow-x:hidden;
+  z-index:var(--z-panel); }
+.rail__group{ display:flex; flex-direction:column; gap:2px; padding-bottom:var(--space-2); border-bottom:1px solid var(--border-subtle); }
+.rail__group--end{ margin-top:auto; border-bottom:0; padding-bottom:0; }
+.rail__item{ flex-direction:column; gap:4px; height:auto; min-height:58px; width:100%; padding:var(--space-2) 2px;
+  background:transparent; border:1px solid transparent; border-radius:var(--radius-md);
+  color:var(--text-secondary); font-size:.6875rem; font-weight:var(--fw-semibold); letter-spacing:.02em; white-space:normal; }
+.rail__item .icon{ width:22px; height:22px; }
+@media (hover:hover){ .rail__item:hover{ background:var(--control); color:var(--text); } }
+.rail__item.is-active, .rail__item[aria-expanded="true"]{ background:var(--selected-bg); border-color:var(--selected-border); color:var(--text); }
+.rail__item--hero{ color:var(--text); }
+.rail__item--hero .icon{ color:var(--accent); }
+.rail__about{ position:static; }
+
+/* ---- the drawer: every tool panel, the route planner and About ---- */
+.panel, #legend, .routebar{
+  position:fixed; top:var(--head-h); right:0; bottom:var(--status-h, 44px); left:auto;
+  width:var(--drawer-w); max-height:none; margin:0;
+  background:var(--glass); -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
+  border:0; border-left:1px solid var(--border-subtle); border-radius:0; box-shadow:var(--shadow-3);
+  z-index:var(--z-panel); }
+.panel--wide{ --drawer-w:min(44rem, calc(100vw - var(--rail-w) - 1rem)); }
+.panel.open{ animation:drawer-in var(--dur-base) var(--ease-out); }
+@keyframes drawer-in{ from{ opacity:0; transform:translateX(16px); } to{ opacity:1; transform:none; } }
+.panel__head{ padding:var(--space-4) var(--space-4) var(--space-3) var(--space-5); border-bottom:1px solid var(--border-subtle); }
+.panel__head h2{ font-size:1.125rem; font-weight:700; letter-spacing:.005em; }
+.panel__body{ padding:var(--space-4) var(--space-5) var(--space-5); gap:var(--space-4); }
+.panel__foot{ padding:var(--space-3) var(--space-5); background:var(--surface); }
+.panel h3, .panel .subhead{ margin-top:var(--space-3); }
+
+/* About as a drawer */
+#legend{ display:none; flex-direction:column; padding:0; color:var(--text-secondary); font-size:var(--fs-body); }
+#legend.open{ display:flex; animation:drawer-in var(--dur-base) var(--ease-out); }
+#legend .panel__body{ overflow-y:auto; }
+#legend .provenance{ font-size:var(--fs-caption); line-height:var(--lh-body); color:var(--text-secondary); }
+
+/* Route planner as a drawer, laid out top to bottom */
+.routebar{ display:none; flex-direction:column; align-items:stretch; gap:var(--space-3);
+  padding:var(--space-5); overflow-y:auto; }
+.routebar.open{ display:flex; animation:drawer-in var(--dur-base) var(--ease-out); }
+.routebar h2{ font-size:1.125rem; font-weight:700; margin:0 0 var(--space-1); }
+.routebar .divider{ width:auto; height:1px; margin:var(--space-1) 0; }
+.routebar .endpoint{ min-width:0; }
+.routebar select{ width:100%; }
+.routebar .inline-field{ margin-top:var(--space-1); }
+.routebar #routeMeta{ order:-1; font-family:var(--font-ui); font-size:var(--fs-body); color:var(--text);
+  background:var(--surface-inset); border:1px solid var(--border-subtle); border-left:4px solid var(--accent);
+  border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); }
+.routebar h2{ order:-2; }
+
+/* Sky drawer */
+.field-form{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--space-2) var(--space-3); align-items:end; }
+.field-form .field input{ width:100%; }
+.field-form button{ grid-column:span 3; }
+.field-form #btnReset{ grid-column:span 3; }
+@media (min-width:520px){ .field-form button{ grid-column:span 1; } .field-form #btnRender{ grid-column:span 2; } }
+#explorePanel .view-controls{ position:static; max-width:none; display:flex; flex-direction:column; align-items:stretch;
+  gap:var(--space-2); padding:0; background:transparent; border:0; font-size:var(--fs-body); }
+#explorePanel .view-controls label{ justify-content:space-between; }
+#explorePanel .view-controls label:has(input[type=checkbox]){ justify-content:flex-start; gap:var(--space-3); }
+#explorePanel .view-controls input[type=range]{ width:60%; }
+#explorePanel .view-controls select{ max-width:60%; }
+
+/* ---- galaxy card floating on the sky ---- */
+.inspector{ position:absolute; right:calc(var(--drawer-open, 0px) + var(--space-3)); left:auto;
+  transition:right var(--dur-base) var(--ease-out); top:var(--space-3); width:min(22rem, calc(100% - 2 * var(--space-3)));
+  max-height:calc(100% - 16rem); overflow-y:auto; z-index:var(--z-hud);
+  background:var(--glass); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-2);
+  padding:var(--space-3) var(--space-4) var(--space-4); }
+.inspector__head{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-2);
+  position:sticky; top:calc(-1 * var(--space-3)); margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) var(--space-2);
+  padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4); background:var(--glass); z-index:1; }
+.inspector__title{ font-size:var(--fs-caption); text-transform:uppercase; letter-spacing:var(--track-caps); color:var(--text-secondary); margin:0; }
+.inspector.is-folded{ max-height:none; overflow:hidden; padding-bottom:var(--space-3); }
+.inspector.is-folded #detail{ display:none; }
+.inspector.is-folded .inspector__head{ margin-bottom:calc(-1 * var(--space-3)); }
+#inspectorToggle .icon{ transition:transform var(--dur-base) var(--ease-out); }
+.inspector.is-folded #inspectorToggle .icon{ transform:rotate(-90deg); }
+
+/* ---- bottom bar ---- */
+#hciStatusBar{ position:static; background:var(--surface); border-top:1px solid var(--border-subtle); min-height:44px; }
+
+/* ---- sky overlays ---- */
+.sky-chip, #camHUD{ border-radius:var(--radius-md); }
+
+/* ---- narrow windows: rail becomes a bottom tab bar, drawers become sheets ---- */
+@media (max-width: 899px){
+  :root{ --rail-w:0px; --drawer-w:100vw; }
+  #app{ grid-template-columns:minmax(0,1fr); grid-template-rows:var(--head-h) minmax(0,1fr) auto auto;
+    grid-template-areas:"head" "stage" "status" "rail"; }
+  #wrap{ flex-direction:initial; }
+  .rail{ flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:0; border-top:1px solid var(--border-subtle);
+    padding:var(--space-1); gap:var(--space-1); }
+  .rail__group{ flex-direction:row; border-bottom:0; border-right:1px solid var(--border-subtle); padding:0 var(--space-1) 0 0; }
+  .rail__group--end{ margin-top:0; margin-left:auto; border-right:0; }
+  .rail__item{ min-width:64px; min-height:52px; }
+  .panel, #legend, .routebar{ top:auto; height:min(72vh, calc(100dvh - var(--head-h) - 4rem)); bottom:var(--bottom-h, 104px); border-left:0;
+    border-top:1px solid var(--border-subtle); border-radius:var(--radius-lg) var(--radius-lg) 0 0; }
+  .appbar__brand .tagline{ display:none; }
+  .appbar__status{ justify-content:flex-start; }
+  .panel__status{ display:none; }
+  .inspector{ top:auto; bottom:var(--space-3); left:var(--space-3); right:var(--space-3); width:auto; max-height:45%; }
+  #hciStatusBar{ flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
+  #camHUD{ display:none; }
+}
 </style>
 </head>
 <body>
@@ -829,59 +993,65 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
   <!-- ============================================================ -->
   <header id="topbar" class="appbar">
     <div class="appbar__brand">
-      <h1>Baryon</h1>
-      <span class="tagline">Galaxy inspector &amp; sonification</span>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(-25 16 16)"/></svg>
+      <div><h1>Baryon</h1><span class="tagline">Listen to galaxies</span></div>
     </div>
-
-    <form class="appbar__group" role="group" aria-labelledby="fieldGroupLabel" id="fieldForm" novalidate>
-      <span id="fieldGroupLabel" class="visually-hidden">Sky field</span>
-      <div class="field">
-        <label class="field__label" for="inRa">Centre α (RA, °)</label>
-        <input type="number" id="inRa" step="0.01" min="0" max="360" value="239.499" aria-describedby="regionErr">
-      </div>
-      <div class="field">
-        <label class="field__label" for="inDec">Centre δ (Dec, °)</label>
-        <input type="number" id="inDec" step="0.01" min="-90" max="90" value="27.224" aria-describedby="regionErr">
-      </div>
-      <div class="field">
-        <label class="field__label" for="inSize">Field size (°)</label>
-        <input type="number" id="inSize" step="0.1" min="0.05" max="8" value="1.0" aria-describedby="regionErr">
-      </div>
-      <button type="submit" id="btnRender" class="btn--primary">Render field</button>
-      <button type="button" id="btnReset">Reset view</button>
-    </form>
 
     <div class="appbar__status">
       <div class="meta" id="regionMeta" aria-live="polite">—</div>
       <div class="error-text" id="regionErr" role="alert"></div>
     </div>
 
-    <div class="appbar__group" role="group" aria-label="Sound">
-      <button type="button" id="mlLR" title="Linear Regression: show a few galaxies and how each should sound, and the app learns the rule — or load a ready-made model. Opens the Linear Regression group in Data → sound mapping."><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>Teach by example · Linear Regression</button>
-      <div class="disclosure" id="musicWrap">
+    <div class="appbar__end">
+      <span class="panic-status" id="panicStatus" role="status"></span>
+      <button type="button" id="mlPanic" class="btn--danger" aria-pressed="false"
+              aria-describedby="panicHint">
+        <svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg>Mute all
+      </button>
+      <span id="panicHint" class="visually-hidden">Emergency mute: silences every sound instantly. Shortcut Control or Command plus period.</span>
+    </div>
+
+    <!-- kept for the panel manager (the rail replaces this menu) -->
+      <div class="disclosure" id="musicWrap" hidden>
         <button type="button" id="musicBtn" aria-expanded="false" aria-controls="musicMenu">
           <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
           Sonification
           <svg class="icon chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
         </button>
         <div id="musicMenu" class="disclosure__panel" role="group" aria-label="Sonification settings">
-          <button type="button" id="mlPhon" class="disclosure__item"><strong>Sound design</strong><span>Phonetics — the oscillator's tone, envelope and harmonics</span></button>
-          <button type="button" id="mlSyn"  class="disclosure__item"><strong>Route planner</strong><span>Syntax — the order in which galaxies are played</span></button>
-          <button type="button" id="mlSem"  class="disclosure__item"><strong>Data → sound mapping</strong><span>Semantics — which catalogue values shape which sound</span></button>
-          <button type="button" id="mlSemLR" class="disclosure__item"><strong>Linear Regression</strong><span>Inside Data → sound mapping: teach the sound by example, or load a ready-made model</span></button>
         </div>
       </div>
-      <button type="button" id="mlSnd"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg>Sound-check</button>
-      <button type="button" id="mlEq"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>EQ</button>
-    </div>
+  </header>
 
-    <div class="appbar__group" role="group" aria-label="Data and help">
-      <button type="button" id="mlData"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Dataset</button>
-      <button type="button" id="mlA11y"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg>Display &amp; access</button>
-      <button type="button" id="mlHelp"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
-      <div id="legendWrap" class="disclosure">
-        <button type="button" id="mlAbout" aria-expanded="false" aria-controls="legend"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>About</button>
-        <div id="legend" role="region" aria-label="About this view">
+  <!-- ============================================================ -->
+  <!-- Navigation rail: every tool of the app, one place             -->
+  <!-- ============================================================ -->
+  <nav id="rail" class="rail" aria-label="Tools">
+    <div class="rail__group" role="group" aria-label="Sky">
+      <button type="button" id="mlExplore" class="rail__item" title="Sky: move to another part of the sky, zoom, and change how the galaxies are drawn"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Sky</span></button>
+      <button type="button" id="mlData" class="rail__item" title="Dataset: switch catalogue or load your own file"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Data</span></button>
+    </div>
+    <div class="rail__group" role="group" aria-label="Sound">
+      <button type="button" id="mlLR" class="rail__item rail__item--hero" title="Teach by example · Linear Regression: load a ready-made model, or show a few galaxies and how each should sound, and the app learns the rule"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span>Teach</span></button>
+          <button type="button" id="mlSem"  class="rail__item" title="Data → sound mapping: choose which galaxy values change which parts of the sound"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg><span>Map</span></button>
+          <button type="button" id="mlPhon" class="rail__item" title="Sound design: the voice every note starts from — pitch, loudness, envelope, tone colour, overtones"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Voice</span></button>
+          <button type="button" id="mlSyn"  class="rail__item" title="Route: play many galaxies in a row — click a start, click an end, press Start"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg><span>Route</span></button>
+          <button type="button" id="mlSemLR" class="rail__item" hidden><span>Linear Regression</span></button>
+    </div>
+    <div class="rail__group" role="group" aria-label="Listening">
+      <button type="button" id="mlSnd" class="rail__item" title="Sound-check: set a safe, comfortable loudness"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span>Level</span></button>
+      <button type="button" id="mlEq" class="rail__item" title="EQ: optional five-band equaliser"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>EQ</span></button>
+    </div>
+    <div class="rail__group rail__group--end" role="group" aria-label="Settings and help">
+      <button type="button" id="mlA11y" class="rail__item" title="Display &amp; access: theme, text size, contrast, motion"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span>Access</span></button>
+      <button type="button" id="mlHelp" class="rail__item" title="Help: how everything works"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
+      <div id="legendWrap" class="rail__about">
+        <button type="button" id="mlAbout" class="rail__item" aria-expanded="false" aria-controls="legend" title="About this view and the data"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>About</span></button>
+        <div id="legend" role="region" aria-labelledby="aboutTitle">
+          <div class="panel__head"><h2 id="aboutTitle"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>About this view</h2>
+            <button type="button" class="btn--ghost icon-btn" id="aboutClose" aria-label="Close About"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+          <div class="panel__body">
+          <div class="card">
           <b>SDSS DR8 sky patch — user-specified field</b>.
           Each galaxy is placed at its catalogued <i>(α, δ)</i> via a gnomonic
           (TAN) projection; surface brightness follows a Sérsic profile with
@@ -898,19 +1068,33 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           no set-up; set note length with the ♪ click slider
           in the status strip). <b>Alt/⌘/Ctrl/Shift-click</b> (or
           middle-click) → open the SDSS DR17 Explore page for that galaxy.
+          </div>
+          <div id="refbox" class="provenance">
+        <p><b>Data provenance.</b>
+        Catalog: SDSS DR8 spectroscopic galaxy sample with MPA-JHU
+        value-added products (Aihara et al. 2011, ApJS 193, 29;
+        Brinchmann et al. 2004, MNRAS 351, 1151).
+        Photometry: SDSS model magnitudes, AB system, <i>u g r i z</i>
+        (3551, 4686, 6166, 7480, 8932 Å).
+        Redshifts: SDSS Spectro-1D pipeline (Bolton et al. 2012),
+        <tt>zWarning = 0</tt>.
+        Projection: gnomonic tangent plane (Calabretta &amp; Greisen 2002,
+        A&amp;A 395, 1077).
+        Colour: Lupton et al. 2004, PASP 116, 133.
+        Light profile: Sérsic 1968; <i>b<sub>n</sub></i> from Ciotti &amp;
+        Bertin 1999. Concentration → <i>n</i> mapping: Strateva et al. 2001,
+        AJ 122, 1861.</p>
+        <p><b>Embedded sample.</b> This single HTML file ships with an
+        8° × 8° sub-catalog centred on the densest MPA-JHU region
+        (α = 239.75°, δ = +27.27°) — <span id="nEmbedded" class="num">—</span>
+        spectroscopic galaxies. The renderer accepts any field fully
+        contained within that square.</p>
+      </div>
+          </div>
         </div>
       </div>
     </div>
-
-    <div class="appbar__end">
-      <span class="panic-status" id="panicStatus" role="status"></span>
-      <button type="button" id="mlPanic" class="btn--danger" aria-pressed="false"
-              aria-describedby="panicHint">
-        <svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg>Mute all
-      </button>
-      <span id="panicHint" class="visually-hidden">Emergency mute: silences every sound instantly. Shortcut Control or Command plus period.</span>
-    </div>
-  </header>
+  </nav>
 
   <!-- ============================================================ -->
   <!-- Route planner                                                 -->
@@ -954,19 +1138,51 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
       <div id="skyAnnounce" class="visually-hidden" role="status" aria-live="polite"></div>
       <div id="tooltip" class="on-sky" aria-hidden="true"></div>
       <div id="status" class="sky-chip on-sky" aria-hidden="true"></div>
-      <div id="controls" class="view-controls on-sky" role="group" aria-label="Display of the sky field">
-        <label for="chkLabels"><input type="checkbox" id="chkLabels"> Galaxy ids</label>
-        <label for="chkGrid"><input type="checkbox" id="chkGrid" checked> Grid</label>
-        <label for="stretch">Stretch <input type="range" id="stretch" min="2" max="30" value="12" step="1"></label>
-        <label for="bright">Brightness <input type="range" id="bright" min="1" max="40" value="14" step="1"></label>
-        <label for="colorMode">Colour
-          <select id="colorMode">
-            <option value="lupton" selected>Lupton g-r-i (SDSS standard)</option>
-            <option value="sed">SED → sRGB (CIE 1931)</option>
-          </select>
-        </label>
-        <button type="button" id="oscToggle" hidden>Osc</button>
-      </div>
+
+      <!-- ======================================================== -->
+      <!-- Sky (Explore): where to look and how it is drawn            -->
+      <!-- ======================================================== -->
+      <section id="explorePanel" class="panel" role="dialog" aria-modal="false" aria-labelledby="exploreTitle">
+        <div class="panel__head">
+          <h2 id="exploreTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Sky</h2>
+          <button type="button" class="btn--ghost icon-btn" id="exploreClose" aria-label="Close Sky"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="panel__body">
+          <p class="hint">Drag the sky to move and scroll to zoom — or type a position here. The whole bundled catalogue is 8° × 8° around α 239.75°, δ +27.27°.</p>
+          <h3>Where to look</h3>
+      <form class="field-form" role="group" aria-labelledby="fieldGroupLabel" id="fieldForm" novalidate>
+        <span id="fieldGroupLabel" class="visually-hidden">Sky field</span>
+        <div class="field">
+            <label class="field__label" for="inRa">Centre α (RA, °)</label>
+            <input type="number" id="inRa" step="0.01" min="0" max="360" value="239.499" aria-describedby="regionErr">
+        </div>
+        <div class="field">
+            <label class="field__label" for="inDec">Centre δ (Dec, °)</label>
+            <input type="number" id="inDec" step="0.01" min="-90" max="90" value="27.224" aria-describedby="regionErr">
+        </div>
+        <div class="field">
+            <label class="field__label" for="inSize">Field size (°)</label>
+            <input type="number" id="inSize" step="0.1" min="0.05" max="8" value="1.0" aria-describedby="regionErr">
+        </div>
+        <button type="submit" id="btnRender" class="btn--primary">Render field</button>
+        <button type="button" id="btnReset">Reset view</button>
+      </form>
+          <h3>How it is drawn</h3>
+      <div id="controls" class="view-controls" role="group" aria-label="Display of the sky field">
+          <label for="chkLabels"><input type="checkbox" id="chkLabels"> Galaxy ids</label>
+          <label for="chkGrid"><input type="checkbox" id="chkGrid" checked> Grid</label>
+          <label for="stretch">Stretch <input type="range" id="stretch" min="2" max="30" value="12" step="1"></label>
+          <label for="bright">Brightness <input type="range" id="bright" min="1" max="40" value="14" step="1"></label>
+          <label for="colorMode">Colour
+            <select id="colorMode">
+              <option value="lupton" selected>Lupton g-r-i (SDSS standard)</option>
+              <option value="sed">SED → sRGB (CIE 1931)</option>
+            </select>
+          </label>
+          <button type="button" id="oscToggle" hidden>Osc</button>
+        </div>
+        </div>
+      </section>
 
       <!-- ======================================================== -->
       <!-- Sound design (Phonetics) — 16-harmonic additive synthesis -->
@@ -1404,7 +1620,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
           <b>(1)</b> click any galaxy to hear it (brighter = higher to begin with);
           if it is too loud or too quiet open <b>Sound-check</b>;
           <b>(2)</b> hover the sky — or focus it and press <kbd>[</kbd> <kbd>]</kbd> — to inspect galaxies;
-          <b>(3)</b> open <b>Sonification → Route planner</b>, click a start
+          <b>(3)</b> open <b>Route</b> (left), click a start
           galaxy, click an end galaxy, press <i>Start</i> (or <kbd>Space</kbd>);
           <b>(4)</b> tweak the sound from <b>Sound design</b> and the
           property→sound mapping from <b>Data → sound mapping</b>.
@@ -1412,7 +1628,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
         </section>
 
         <section class="help-section" id="hp-field" tabindex="-1">
-        <h3>2 · Field &amp; viewer (top bar — α, δ, size)</h3>
+        <h3>2 · Field &amp; viewer (Sky, on the left — α, δ, size)</h3>
         <div class="hint">
           The three numeric inputs at the top are the single source of
           truth for what you're looking at. They define the centre of
@@ -1622,7 +1838,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
         <section class="help-section" id="hp-syn" tabindex="-1">
         <h3>7 · Route planner (Syntax)</h3>
         <div class="hint">
-          Open via <b>Sonification → Route planner</b>. The route is
+          Open via <b>Route</b> on the left. The route is
           the temporal grammar of the sonification: the order in which
           galaxies are played.
         </div>
@@ -1678,7 +1894,7 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
         <section class="help-section" id="hp-lr" tabindex="-1">
         <h3>9 · Linear Regression — teach the mapping by example</h3>
         <div class="hint">
-          Press <b>Teach by example · Linear Regression</b> in the top bar
+          Press <b>Teach</b> on the left
           (also in the Sonification menu, and at the top of Data → sound
           mapping). It opens a group of <b>Data → sound mapping</b> in
           <b>Linear Regression</b> mode, with four <b>ready-made models</b>
@@ -1842,40 +2058,22 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
     </main>
 
     <aside id="side" class="inspector" aria-labelledby="inspectorTitle">
-      <h2 class="inspector__title" id="inspectorTitle">Galaxy inspector</h2>
+      <div class="inspector__head">
+        <h2 class="inspector__title" id="inspectorTitle">Galaxy</h2>
+        <button type="button" class="btn--ghost icon-btn" id="inspectorToggle" aria-expanded="true" aria-controls="detail" title="Show or hide the galaxy card"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      </div>
       <div id="detail" aria-live="polite">
         <div class="empty-state">
           <h3>No galaxy selected</h3>
           <p>Hover a galaxy in the sky to see its complete SDSS catalogue record here. With a keyboard, focus the sky and press <kbd>[</kbd> or <kbd>]</kbd>.</p>
-          <p><b>Click any galaxy to hear it.</b> Brighter galaxies sound higher to begin with; change that in <b>Sonification → Data → sound mapping</b>. If it is too loud or too quiet, open <b>Sound-check</b>.</p>
-          <p><b>Want richer sound without any wiring?</b> Use <b>Teach by example · Linear Regression</b> (top left): load a ready-made model, or show a few galaxies and how each should sound.</p>
+          <p><b>Click any galaxy to hear it.</b> Brighter galaxies sound higher to begin with; change that with <b>Map</b> on the left. If it is too loud or too quiet, open <b>Level</b>.</p>
+          <p><b>Want richer sound without any wiring?</b> Use <b>Teach</b> on the left: load a ready-made model, or show a few galaxies and how each should sound.</p>
           <div class="row">
             <button type="button" id="emptyTour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Take the 30-second tour</button>
           </div>
         </div>
       </div>
 
-      <div id="refbox" class="provenance">
-        <p><b>Data provenance.</b>
-        Catalog: SDSS DR8 spectroscopic galaxy sample with MPA-JHU
-        value-added products (Aihara et al. 2011, ApJS 193, 29;
-        Brinchmann et al. 2004, MNRAS 351, 1151).
-        Photometry: SDSS model magnitudes, AB system, <i>u g r i z</i>
-        (3551, 4686, 6166, 7480, 8932 Å).
-        Redshifts: SDSS Spectro-1D pipeline (Bolton et al. 2012),
-        <tt>zWarning = 0</tt>.
-        Projection: gnomonic tangent plane (Calabretta &amp; Greisen 2002,
-        A&amp;A 395, 1077).
-        Colour: Lupton et al. 2004, PASP 116, 133.
-        Light profile: Sérsic 1968; <i>b<sub>n</sub></i> from Ciotti &amp;
-        Bertin 1999. Concentration → <i>n</i> mapping: Strateva et al. 2001,
-        AJ 122, 1861.</p>
-        <p><b>Embedded sample.</b> This single HTML file ships with an
-        8° × 8° sub-catalog centred on the densest MPA-JHU region
-        (α = 239.75°, δ = +27.27°) — <span id="nEmbedded" class="num">—</span>
-        spectroscopic galaxies. The renderer accepts any field fully
-        contained within that square.</p>
-      </div>
     </aside>
   </div>
 </div>
@@ -5450,7 +5648,8 @@ layout(); dirty=true; display();
     data : { el:dataPanel,  opener:dat },
     a11y : { el:a11yPanel,  opener:a11y },
     help : { el:helpPanel,  opener:help },
-    eq   : { el:eqPanelG,   opener:eqBtnG }
+    eq   : { el:eqPanelG,   opener:eqBtnG },
+    explore: { el:document.getElementById('explorePanel'), opener:document.getElementById('mlExplore') }
   };
   for(const k in PANELS){
     const p = PANELS[k];
@@ -5556,18 +5755,29 @@ layout(); dirty=true; display();
   function closeA11y()  { closePanel('a11y'); }
   function closeHelp()  { closePanel('help'); }
 
-  phon.addEventListener('click', ()=>{ closeMenu(false); togglePanel('osc', mBtn); });
-  syn .addEventListener('click', ()=>{ closeMenu(false); rbar.classList.contains('open') ? (closeRoute(), mBtn.focus()) : openRoute(); });
-  sem .addEventListener('click', ()=>{ closeMenu(false); togglePanel('sonif', mBtn); });
+  phon.addEventListener('click', ()=>{ closeMenu(false); togglePanel('osc', phon); });
+  syn .addEventListener('click', ()=>{ closeMenu(false); rbar.classList.contains('open') ? (closeRoute(), syn.focus()) : openRoute(); });
+  sem .addEventListener('click', ()=>{
+    closeMenu(false);
+    // the drawer is already open from "Teach": switching to "Map" keeps it open
+    if(isOpen('sonif') && lastOpener !== sem){ lastOpener = sem; return; }
+    togglePanel('sonif', sem);
+  });
+  document.getElementById('mlExplore').addEventListener('click', ()=> togglePanel('explore', document.getElementById('mlExplore')));
+  document.getElementById('exploreClose').addEventListener('click', ()=> closePanel('explore'));
   // Shortcuts to the SAME place: the Linear Regression group of the mapping panel.
   function openLR(opener, presetId){
     closeMenu(false);
-    if(!isOpen('sonif')) openPanel('sonif', opener);
+    if(!isOpen('sonif')) openPanel('sonif', opener); else lastOpener = opener;
     window.__sonifOpenLR(presetId);
   }
   window.__openLinearRegression = (presetId)=> openLR(document.getElementById('mlLR'), presetId);
-  document.getElementById('mlLR').addEventListener('click', ()=> openLR(document.getElementById('mlLR')));
-  document.getElementById('mlSemLR').addEventListener('click', ()=> openLR(mBtn));
+  document.getElementById('mlLR').addEventListener('click', ()=>{
+    // the Teach button toggles like every other tool
+    if(isOpen('sonif') && lastOpener === document.getElementById('mlLR')){ closePanel('sonif'); return; }
+    openLR(document.getElementById('mlLR'));
+  });
+  document.getElementById('mlSemLR').addEventListener('click', ()=> openLR(document.getElementById('mlLR')));
   snd .addEventListener('click', ()=> togglePanel('sound', snd));
   dat .addEventListener('click', ()=> togglePanel('data',  dat));
   a11y.addEventListener('click', ()=> togglePanel('a11y',  a11y));
@@ -6397,7 +6607,7 @@ layout(); dirty=true; display();
       { t:'Click a galaxy to hear it',
         body:'Every galaxy plays a note when you click it — brighter galaxies sound higher to begin with. The “♪ click note” slider at the bottom-left sets how long each note lasts. If it is too loud or too quiet, open Sound-check; “Mute all” at the top-right silences everything at once.' },
       { t:'Change what you hear, or play a route',
-        body:'“Teach by example · Linear Regression” (top left) gives the richest sound with the least work: load a ready-made model, or show a few galaxies and how each should sound. Sonification → Data → sound mapping lets you wire galaxy values to the sound yourself; changes are heard at once. Sonification → Route planner plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
+        body:'Everything is on the left. “Teach” gives the richest sound with the least work: load a ready-made model, or show a few galaxies and how each should sound. “Map” lets you wire galaxy values to the sound yourself; changes are heard at once. “Route” plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
     ];
     const ob = document.createElement('div');
     ob.id = 'hciOnboard';
@@ -6490,7 +6700,7 @@ layout(); dirty=true; display();
         if(e.target && (e.target.tagName||'').toUpperCase() === 'BUTTON') return;
         e.preventDefault();
         const r = window.__routeTogglePlay ? window.__routeTogglePlay() : 'needs-endpoints';
-        if(r === 'needs-endpoints') toast('Pick a start and an end galaxy first: Sonification → Route planner.', 'warn', 4000);
+        if(r === 'needs-endpoints') toast('Pick a start and an end galaxy first: open Route on the left.', 'warn', 4000);
         else if(r === 'blocked')    toast('Part of the route is outside the sky view. Zoom or pan out, then try again.', 'warn', 4000);
         return;
       }
@@ -7715,6 +7925,88 @@ layout(); dirty=true; display();
     state: (grp)=>{ const st = S(grp); return { galaxy: st.galaxy && st.galaxy.sdss_name, tryGalaxy: st.tryGalaxy && st.tryGalaxy.sdss_name,
                                                 upToDate: upToDate(grp), needed: needed(grp), editIdx: st.editIdx }; }
   };
+})();
+</script>
+<script>
+/* =====================================================================
+   BARYON 2 — shell behaviour (presentation only)
+   ===================================================================== */
+(function(){
+  'use strict';
+  const $ = (id)=> document.getElementById(id);
+  const legend = $('legend'), about = $('mlAbout'), rbar = $('routebar');
+  // rail button ↔ the drawer it opens
+  const MAP = [['explorePanel','mlExplore'], ['dataPanel','mlData'], ['sonifPanel','mlSem'], ['oscPanel','mlPhon'],
+               ['routebar','mlSyn'], ['soundPanel','mlSnd'], ['eqPanel','mlEq'], ['a11yPanel','mlA11y'],
+               ['helpPanel','mlHelp'], ['legend','mlAbout']];
+  const drawers = MAP.map(([d]) => $(d)).filter(Boolean);
+  const isOpenEl = (el)=> el && el.classList.contains('open');
+  function sync(){
+    for(const [d, b] of MAP){ const el = $(d), btn = $(b); if(el && btn) btn.classList.toggle('is-active', isOpenEl(el)); }
+    // the galaxy card steps aside so an open drawer never hides it (wide windows)
+    const openEl = drawers.find(isOpenEl);
+    const side = !window.matchMedia('(max-width: 899px)').matches && openEl ? Math.round(openEl.getBoundingClientRect().width) : 0;
+    document.documentElement.style.setProperty('--drawer-open', side + 'px');
+    // the Teach button lights up instead of Map when the mapping drawer was opened from it
+    const lr = $('mlLR'), sem = $('mlSem');
+    if(lr && sem && isOpenEl($('sonifPanel')) && window.__sonifOpenedFrom === 'lr'){ lr.classList.add('is-active'); sem.classList.remove('is-active'); }
+    else if(lr) lr.classList.remove('is-active');
+  }
+  // one drawer at a time: About and the route planner join the panels
+  let busy = false;
+  const mo = new MutationObserver((records)=>{
+    if(busy) return;
+    busy = true;
+    for(const r of records){
+      const el = r.target;
+      if(!isOpenEl(el)) continue;
+      for(const other of drawers){
+        if(other === el || !isOpenEl(other)) continue;
+        if(other === legend) about.click();
+        else if(other === rbar){ rbar.classList.remove('open'); }
+        else if(other.classList.contains('panel') && window.__panelClose){
+          const key = { explorePanel:'explore', dataPanel:'data', sonifPanel:'sonif', oscPanel:'osc', soundPanel:'sound',
+                        eqPanel:'eq', a11yPanel:'a11y', helpPanel:'help' }[other.id];
+          if(key) window.__panelClose(key);
+        }
+      }
+    }
+    busy = false;
+    sync();
+  });
+  drawers.forEach(el => mo.observe(el, { attributes:true, attributeFilter:['class'] }));
+  $('mlLR').addEventListener('click', ()=>{ window.__sonifOpenedFrom = 'lr'; setTimeout(sync, 0); }, true);
+  $('mlSem').addEventListener('click', ()=>{ window.__sonifOpenedFrom = 'map'; setTimeout(sync, 0); }, true);
+  $('aboutClose').addEventListener('click', ()=>{ if(isOpenEl(legend)) about.click(); about.focus(); });
+  sync();
+
+  // galaxy card: fold / unfold (remembered)
+  const side = $('side'), tog = $('inspectorToggle');
+  const KEY = 'baryon.inspectorFolded';
+  function fold(on){
+    side.classList.toggle('is-folded', on);
+    tog.setAttribute('aria-expanded', String(!on));
+    try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(e){}
+  }
+  tog.addEventListener('click', ()=> fold(!side.classList.contains('is-folded')));
+  try{
+    const v = localStorage.getItem(KEY);
+    if(v === '1' || (v === null && window.matchMedia('(max-width: 899px)').matches)) fold(true);
+  }catch(e){}
+
+  // drawer edges follow the real bar heights
+  const root = document.documentElement;
+  function bars(){
+    const sb = $('hciStatusBar'), rail = $('rail');
+    if(sb) root.style.setProperty('--status-h', Math.round(sb.getBoundingClientRect().height) + 'px');
+    const narrow = window.matchMedia('(max-width: 899px)').matches;
+    if(narrow && sb && rail) root.style.setProperty('--bottom-h', Math.round(sb.getBoundingClientRect().height + rail.getBoundingClientRect().height) + 'px');
+    window.dispatchEvent(new Event('resize'));
+  }
+  if(window.ResizeObserver){ const ro = new ResizeObserver(()=>{ const sb = $('hciStatusBar'); if(sb) root.style.setProperty('--status-h', Math.round(sb.getBoundingClientRect().height) + 'px'); });
+    const sb = $('hciStatusBar'); if(sb) ro.observe(sb); }
+  window.addEventListener('load', bars);
+  setTimeout(bars, 0);
 })();
 </script>
 </body>

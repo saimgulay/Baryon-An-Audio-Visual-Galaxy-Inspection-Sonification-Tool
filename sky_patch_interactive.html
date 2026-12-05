@@ -5497,17 +5497,13 @@ layout(); dirty=true; display();
     sStatus.textContent = 'on · ' + parts.join(' | ');
     sStatus.style.color = 'var(--text-success)';
   }
-  //  Bring the user to the Linear Regression group of this panel. Reuses an
-  //  existing LR group, or an untouched empty one; otherwise adds a group at
-  //  the top (first group wins, so the taught model takes precedence over
-  //  the default mapping once it has learned).
+  //  Bring the user to the Linear Regression group of this panel.
   window.__sonifOpenLR = function(presetId){
+    // Never adds a group: uses an existing Linear Regression group, or
+    // switches group 1 to Linear Regression (its chips are kept, and the
+    // mode buttons switch it back). Groups are only added with "Add group".
     let g = sonifState.groups.find(x => x.mode === 'lr');
-    if(!g){
-      const empty = sonifState.groups.find(x => x.inputs.length === 0 && x.outputs.length === 0 && x.lr.dataset.length === 0);
-      if(empty){ g = empty; g.mode = 'lr'; }
-      else { g = newGroup(); g.mode = 'lr'; sonifState.groups.unshift(g); }
-    }
+    if(!g){ g = sonifState.groups[0]; g.mode = 'lr'; }
     if(presetId && window.__lrEasy) window.__lrEasy.loadPreset(g, presetId);
     renderAll();
     const cardEl = sGroups.children[sonifState.groups.indexOf(g)];

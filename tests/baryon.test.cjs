@@ -487,9 +487,44 @@ const TAP = () => {
   await page.click('#mlLR'); await page.waitForTimeout(300);
   const L1 = '#sonifGroups .sgroup >> nth=0';
   const LF = L1 + ' >> .lr-front';
-  // group 1 came over from the default mapping (flux r → pitch): clear its chips to teach from scratch
-  await page.click(L1 + ' >> .ic .chip:text-is("flux r (nmgy)")');
-  await page.click(L1 + ' >> .oc .chip:text-is("Base frequency")');
+  const tv = await page.evaluate(() => {
+    const P = document.getElementById('sonifPanel'), vis = (q) => { const e = P.querySelector(q); return !!e && e.offsetParent !== null; };
+    return { teach: P.classList.contains('is-teach'), title: document.getElementById('sonifTitle').textContent.trim(),
+             quick: vis('#sonifQuick'), addGroup: vis('#sonifAddGroup'), chipsBox: vis('.sgroup .grid-2'), modes: vis('.sgroup .sg-mode'),
+             guide: vis('[data-role="guide"]'), paths: P.querySelectorAll('[data-role="guide"] .teach__path').length,
+             steps: [...P.querySelectorAll('[data-role="guide"] .teach__steps li')].map(li => li.textContent),
+             current: P.querySelector('[data-role="guide"] li[aria-current="step"] .teach__steptitle').textContent,
+             next: P.querySelector('[data-role="next"]').textContent, mini: vis('.teach__mini'),
+             rail: document.getElementById('mlLR').classList.contains('is-active') && !document.getElementById('mlSem').classList.contains('is-active') };
+  });
+  check('Teach opens as its own page of the same panel: titled “Teach by example”, wiring and other groups out of the way',
+    tv.teach && tv.title === 'Teach by example' && !tv.quick && !tv.addGroup && !tv.chipsBox && !tv.modes && tv.rail, tv);
+  check('…with a guide on top: two ways in, four steps with their state, and what to do next',
+    tv.guide && tv.paths === 2 && tv.steps.length === 4 && /What should it listen to\?1 chosen/.test(tv.steps[0]) && /Examples.*0 of at least 2/.test(tv.steps[1])
+    && tv.current === 'Examples: galaxies and their sounds' && /^Next: add examples \(step 2\)/.test(tv.next) && tv.mini, tv);
+  await page.click(LF.replace(' >> .lr-front', '') + ' >> [data-role="guide"] [data-act="go-1"]');
+  await page.waitForTimeout(500);
+  const went = await page.evaluate(() => { const h = document.querySelector('#sonifGroups [data-step="1"]'), pb = document.querySelector('#sonifPanel .panel__body').getBoundingClientRect(), r = h.getBoundingClientRect();
+    return { focused: document.activeElement === h, inView: r.top >= pb.top - 2 && r.top < pb.top + pb.height / 2 }; });
+  check('a step in the guide takes you to that step', went.focused && went.inView, went);
+  // group 1 came over from the default mapping (flux r → pitch): start from nothing to teach from scratch
+  await page.click(LF + ' >> [data-act="startover"]');
+  const empty = await page.evaluate(() => { const g = __sonifState().groups[0], P = document.getElementById('sonifPanel');
+    return { inputs: g.inputs.length, outputs: g.outputs.length, rows: g.lr.dataset.length, ask: /First: what should the model look at\?/.test(P.querySelector('.lr-front').textContent),
+             later: [...P.querySelectorAll('.lr-front .teach__q.is-later')].map(h => h.textContent), current: P.querySelector('[data-role="guide"] li[aria-current="step"] .teach__steptitle').textContent,
+             undo: !!P.querySelector('[data-act="preset-undo"]') }; });
+  check('“Start over” empties the model (undoable); the later steps stay visible as what comes next',
+    empty.inputs === 0 && empty.outputs === 0 && empty.rows === 0 && empty.ask && empty.later.length === 3 && empty.current === 'What should it listen to?' && empty.undo, empty);
+  await page.click(LF + ' >> [data-act="in-redshift"]');
+  check('a measurement is chosen with one press and shown as chosen', await page.evaluate(() => __sonifState().groups[0].inputs.join() === 'redshift'
+    && document.querySelector('#sonifGroups [data-act="in-redshift"]').getAttribute('aria-pressed') === 'true'));
+  await page.click(LF + ' >> [data-act="in-redshift"]');
+  check('…and removed with another', await page.evaluate(() => __sonifState().groups[0].inputs.length === 0));
+  await page.click(LF + ' >> [data-act="chips"]');
+  const full = await page.evaluate(() => { const box = document.querySelector('#sonifGroups .sgroup .grid-2');
+    return { shown: box.offsetParent !== null, ic: box.querySelectorAll('.ic .chip').length, oc: box.querySelectorAll('.oc .chip').length }; });
+  check('every one of the 22 measurements and 31 sound controls is one press away', full.shown && full.ic === 22 && full.oc === 31, full);
+  await page.click(LF + ' >> [data-act="chips"]');
   await page.click(LF + ' >> [data-act="in-all5"]');
   const afterIn = await page.evaluate(() => __sonifState().groups[0].inputs.join());
   check('“All five” picks distance, brightness, colour, size and shape as inputs', afterIn === 'redshift,flux_r,gr,R50,sersic', afterIn);
@@ -553,6 +588,11 @@ const TAP = () => {
   const kind = await page.evaluate(() => ({ txt: document.querySelector('#sonifGroups [data-role="filter-count"]').textContent,
     ok: (window.__skyHighlight || []).length > 20 && (window.__skyHighlight || []).every(x => x._raw.bp === -1 && inputUnit(sonifInputDef('gr'), x) > 2 / 3 && inputUnit(sonifInputDef('sersic'), x) > 2 / 3) }));
   check('a ready-made kind of galaxy sets its filters in one press', /colour: red, shape: packed \(ball-like\), activity: no emission lines/.test(kind.txt) && kind.ok, kind);
+  await page.click('#mlSem'); await page.waitForTimeout(200);
+  const mapView = await page.evaluate(() => { const P = document.getElementById('sonifPanel');
+    return { open: P.classList.contains('open'), teach: P.classList.contains('is-teach'), title: document.getElementById('sonifTitle').textContent.trim(),
+             chips: P.querySelector('.sgroup .grid-2').offsetParent !== null, modes: P.querySelector('.sgroup .sg-mode').offsetParent !== null }; });
+  check('“Map” shows the same group as wiring again, without closing the drawer', mapView.open && !mapView.teach && mapView.title === 'Data → sound mapping' && mapView.chips && mapView.modes, mapView);
   await page.click('#sonifReset');
   const starts = await page.locator('#sonifGroups .quick-picks button').count();
   check('an empty Direct group offers a dozen starting points', starts >= 12, starts);

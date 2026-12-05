@@ -719,6 +719,63 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 .teach .teach__facet .btn--sm{ min-height:36px; padding:0 var(--space-3); }
 .teach__hint{ font-size:var(--fs-body); color:var(--text-warning); margin:0; display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; }
 
+/* --- Teach: the guide on top (two ways in, four steps, what to do next) --- */
+.teach__guide{ display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-4); margin-bottom:var(--space-3);
+  background:var(--selected-bg); border:1px solid var(--selected-border); border-radius:var(--radius-md); }
+.teach__paths{ display:grid; grid-template-columns:repeat(auto-fit, minmax(14rem, 1fr)); gap:var(--space-2); }
+.teach .teach__path{ display:grid; grid-template-columns:2.25rem 1fr; gap:var(--space-3); align-items:center; text-align:left;
+  min-height:72px; height:auto; padding:var(--space-3); white-space:normal; background:var(--surface-raised);
+  border:1px solid var(--border-strong); border-radius:var(--radius-md); }
+.teach .teach__path:hover{ border-color:var(--accent); }
+.teach__path-k{ display:inline-flex; align-items:center; justify-content:center; width:2.25rem; height:2.25rem; border-radius:50%;
+  background:var(--accent); color:var(--surface-raised); font-weight:var(--fw-semibold); }
+.teach__path b{ display:block; font-weight:var(--fw-semibold); color:var(--text); }
+.teach__path span span{ display:block; font-size:var(--fs-body); color:var(--text-secondary); line-height:var(--lh-body); }
+.teach__steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--space-1); }
+.teach .teach__stepbtn{ width:100%; display:grid; grid-template-columns:2rem 1fr auto; gap:var(--space-3); align-items:center;
+  text-align:left; min-height:48px; height:auto; padding:var(--space-1) var(--space-3); background:transparent;
+  border:1px solid transparent; border-radius:var(--radius-md); white-space:normal; }
+.teach .teach__stepbtn:hover{ background:var(--surface-raised); border-color:var(--border-strong); }
+.teach__num{ display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:50%;
+  border:2px solid var(--border-strong); font-weight:var(--fw-semibold); color:var(--text-secondary); }
+.teach__steptitle{ color:var(--text); }
+.teach__stepstate{ font-size:var(--fs-body); color:var(--text-secondary); }
+.teach__steps li.is-done .teach__num{ background:var(--text-success); border-color:var(--text-success); color:var(--surface-raised); }
+.teach__steps li[aria-current="step"] .teach__stepbtn{ background:var(--surface-raised); border-color:var(--accent); }
+.teach__steps li[aria-current="step"] .teach__num{ border-color:var(--accent); color:var(--accent); }
+.teach__steps li[aria-current="step"] .teach__steptitle{ font-weight:var(--fw-semibold); }
+.teach__next{ margin:0; padding:var(--space-2) var(--space-3); border-left:4px solid var(--accent); background:var(--surface-raised);
+  border-radius:var(--radius-sm); font-weight:var(--fw-medium); color:var(--text); line-height:var(--lh-body); }
+.teach__mapnote{ margin:0; }
+#sonifPanel:not(.is-teach) .teach__mapnote{ display:none; }
+.teach__how{ margin:0; padding-left:1.5rem; display:flex; flex-direction:column; gap:var(--space-1);
+  font-size:var(--fs-body); color:var(--text-secondary); line-height:var(--lh-body); }
+.teach .teach__q.is-later{ color:var(--text-tertiary); }
+[data-step]{ scroll-margin-top:var(--space-3); }
+[data-step]:focus{ outline:none; }
+[data-step]:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:var(--radius-sm); }
+
+/* --- the mapping drawer opened from "Teach": only the teaching, nothing to wire --- */
+#sonifPanel.is-teach .panel__body > .hint,
+#sonifPanel.is-teach #sonifQuick,
+#sonifPanel.is-teach #sonifAddGroup,
+#sonifPanel.is-teach .panel__body > details.explain,
+#sonifPanel.is-teach #sonifReset,
+#sonifPanel.is-teach .sgroup:not(.is-lr),
+#sonifPanel.is-teach .sgroup > .sg-head,
+#sonifPanel.is-teach .sgroup > .sg-modehint,
+#sonifPanel.is-teach .sgroup:not(.chips-open) > .grid-2{ display:none; }
+#sonifPanel.is-teach .sgroup.is-lr{ border:0; padding:0; background:transparent; box-shadow:none; }
+#sonifPanel:not(.is-teach) [data-act="chips"]{ display:none; }
+.teach__mini{ display:none; }
+#sonifPanel.is-teach [data-step]{ scroll-margin-top:72px; }
+#sonifPanel.is-teach .sgroup.is-lr > .teach__mini{ position:sticky; top:calc(-1 * var(--space-4)); z-index:3; display:flex; flex-wrap:nowrap; gap:var(--space-1);
+  overflow-x:auto; padding:var(--space-2) 0; margin-bottom:var(--space-2); background:var(--surface-raised); border-bottom:1px solid var(--border-subtle); }
+#sonifPanel.is-teach .teach__mini > button{ flex:none; }
+#sonifPanel.is-teach .teach__mini .btn--sm{ min-height:36px; font-size:var(--fs-body); padding:0 var(--space-3); }
+#sonifPanel.is-teach .teach__mini .is-done{ color:var(--text-success); }
+#sonifPanel.is-teach .teach__mini [aria-current="step"]{ border-color:var(--accent); color:var(--accent); font-weight:var(--fw-semibold); }
+
 /* =====================================================================
    STATUS BAR, TOASTS, DIALOGS (cheatsheet, tour)
    ===================================================================== */
@@ -1304,7 +1361,7 @@ body{ background:var(--bg); }
       <!-- ======================================================== -->
       <section id="sonifPanel" class="panel panel--wide" role="dialog" aria-modal="false" aria-labelledby="sonifTitle">
         <div class="panel__head">
-          <h2 id="sonifTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Data → sound mapping</h2>
+          <h2 id="sonifTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span id="sonifTitleText">Data → sound mapping</span></h2>
           <span id="sonifStatus" class="panel__status" role="status">inactive</span>
           <button type="button" class="btn--ghost icon-btn" data-panel-close aria-label="Close Data to sound mapping"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
@@ -1895,19 +1952,30 @@ body{ background:var(--bg); }
         <h3>9 · Linear Regression — teach the mapping by example</h3>
         <div class="hint">
           Press <b>Teach</b> on the left
-          (also in the Sonification menu, and at the top of Data → sound
-          mapping). It opens a group of <b>Data → sound mapping</b> in
-          <b>Linear Regression</b> mode, with four <b>ready-made models</b>
-          at the top: one click loads a model and switches it on. Instead of wiring inputs to outputs yourself, you
+          (also <i>Teach by example…</i> at the top of <b>Map</b>). It opens
+          group 1 of the Map in <b>Linear Regression</b> mode, as its own page
+          titled <b>Teach by example</b>. At the top, <b>How Teach works</b>
+          gives two ways in — <b>A · use a ready-made model</b> (one click
+          loads it and switches it on) or <b>B · teach your own</b> — and the
+          four steps with their state (“1 chosen”, “0 of at least 2”,
+          “Learned”, “On”) and one sentence saying what to do next; press a
+          step to go to it. The same steps stay in a small bar at the top
+          while you scroll. <b>Map</b> on the left shows the same group as
+          wiring. Instead of wiring inputs to outputs yourself, you
           show the group a few galaxies and how each should sound; it works
           out the rule, tells you what it learned and plays it. No numbers
           have to be typed.
         </div>
         <div class="card">
-          <b>Choose.</b> In the group's two boxes pick the Inputs (what the
-          model looks at) and the Outputs (what it may change) — any number
-          of each. Hover a chip to read what it means in plain words.<br>
-          <b>1 · Examples.</b> <i>Which galaxies do you want to teach?</i>
+          <b>1 · What should it listen to?</b> Press Distance, Brightness,
+          Colour, Size or Shape (press again to remove), or <i>All five</i>.
+          <i>Show all 22 measurements and 31 sound controls</i> opens the
+          group's two boxes, where any Input (what the model looks at) and
+          Output (what it may change) can be chosen; hover a chip to read
+          what it means. <i>Start over with nothing chosen</i> empties the
+          model (Undo brings it back). The sound controls are otherwise
+          chosen in step 2 by the named sound choices.<br>
+          <b>2 · Examples.</b> <i>Which galaxies do you want to teach?</i>
           narrows the galaxies offered with plain filters — distance,
           brightness, colour, size, shape, activity (forming stars, active
           nucleus, no emission lines), mass and age of the stars; matching
@@ -1929,8 +1997,8 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
           examples; you can also pick one in the sky. Examples can be
           listened to, changed and removed. One more example than the
           number of inputs is needed, and the card says so.<br>
-          <b>2 · Learn.</b> Fits the model to your examples.<br>
-          <b>3 · What it learned.</b> For every output: which input moves it,
+          <b>3 · Learn.</b> Fits the model to your examples; then
+          <i>What it learned</i>: for every output: which input moves it,
           which way and how strongly, as a sentence and a bar, and how well
           the rule fits your examples.<br>
           <b>4 · Listen.</b> Play five galaxies across the range, try any
@@ -5073,6 +5141,7 @@ layout(); dirty=true; display();
     modeHint.after(lrTop);
     const applyMode = ()=>{
       lrTop.style.display = grp.mode === 'lr' ? 'block' : 'none';
+      card.classList.toggle('is-lr', grp.mode === 'lr');
       modeHint.textContent = MODE_HINT[grp.mode] || '';
       modeBtns.forEach(b=>{ b.classList.toggle('on', b.dataset.m === grp.mode); b.setAttribute('aria-pressed', String(b.dataset.m === grp.mode)); });
       directWrap.style.display = grp.mode==='direct' ? 'block' : 'none';
@@ -5449,6 +5518,7 @@ layout(); dirty=true; display();
           '(a faint and a bright galaxy with the same colours sound identical). Leave off to hear absolute values.';
     }
     function redraw(){
+      card.classList.toggle('chips-open', !!grp.__chipsOpen);
       renderChips(SONIF_INPUTS,  icEl, grp.inputs,  def=>inputRangeText(def.id));
       renderChips(SONIF_OUTPUTS, ocEl, grp.outputs, def=>outputRangeText(def));
       renderOrdered(ilEl, grp.inputs,  SONIF_INPUTS);
@@ -5497,6 +5567,19 @@ layout(); dirty=true; display();
     sStatus.textContent = 'on · ' + parts.join(' | ');
     sStatus.style.color = 'var(--text-success)';
   }
+  //  The same panel seen from "Teach": only the Linear Regression group, its
+  //  step-by-step guide on top; the wiring boxes stay one click away
+  //  (and everything is as it was under "Map").
+  window.__sonifTeachView = function(on){
+    const panel = document.getElementById('sonifPanel');
+    if(!panel) return;
+    panel.classList.toggle('is-teach', !!on);
+    const t = document.getElementById('sonifTitleText');
+    if(t) t.textContent = on ? 'Teach by example' : 'Data → sound mapping';
+    const x = panel.querySelector('[data-panel-close]');
+    if(x) x.setAttribute('aria-label', on ? 'Close Teach by example' : 'Close Data to sound mapping');
+    window.__sonifOpenedFrom = on ? 'lr' : 'map';
+  };
   //  Bring the user to the Linear Regression group of this panel.
   window.__sonifOpenLR = function(presetId){
     // Never adds a group: uses an existing Linear Regression group, or
@@ -5509,7 +5592,8 @@ layout(); dirty=true; display();
     const cardEl = sGroups.children[sonifState.groups.indexOf(g)];
     if(cardEl){
       cardEl.scrollIntoView({ block:'start', behavior:'auto' });
-      const target = cardEl.querySelector('[data-role="presets"] button, .lr-front button, .sg-mode button[data-m="lr"]');
+      const target = ['[data-role="guide"] button', '[data-role="presets"] button', '.lr-front button', '.sg-mode button[data-m="lr"]']
+        .map(q => cardEl.querySelector(q)).find(b => b && b.offsetParent !== null);
       if(target) target.focus({ preventScroll:true });
     }
     return g;
@@ -5528,7 +5612,7 @@ layout(); dirty=true; display();
     };
     const presets = window.__lrEasy ? window.__lrEasy.presets() : [];
     presets.forEach(pr => mk(pr.title, pr.summary, ()=> window.__sonifOpenLR(pr.id)));
-    mk('Teach by example…', 'Open a Linear Regression group and teach it yourself', ()=> window.__sonifOpenLR(), true);
+    mk('Teach by example…', 'Open a Linear Regression group and teach it yourself', ()=>{ window.__sonifTeachView(true); window.__sonifOpenLR(); }, true);
     box.append(p, row);
   }
   window.addEventListener('DOMContentLoaded', renderQuick);
@@ -5755,6 +5839,7 @@ layout(); dirty=true; display();
   syn .addEventListener('click', ()=>{ closeMenu(false); rbar.classList.contains('open') ? (closeRoute(), syn.focus()) : openRoute(); });
   sem .addEventListener('click', ()=>{
     closeMenu(false);
+    if(window.__sonifTeachView) window.__sonifTeachView(false);
     // the drawer is already open from "Teach": switching to "Map" keeps it open
     if(isOpen('sonif') && lastOpener !== sem){ lastOpener = sem; return; }
     togglePanel('sonif', sem);
@@ -5764,6 +5849,7 @@ layout(); dirty=true; display();
   // Shortcuts to the SAME place: the Linear Regression group of the mapping panel.
   function openLR(opener, presetId){
     closeMenu(false);
+    if(window.__sonifTeachView) window.__sonifTeachView(true);
     if(!isOpen('sonif')) openPanel('sonif', opener); else lastOpener = opener;
     window.__sonifOpenLR(presetId);
   }
@@ -6908,11 +6994,13 @@ layout(); dirty=true; display();
    changes; this module only replaces "type numbers into a table" with
    "show a galaxy, set how it should sound", and explains the result:
 
-     1 · Examples   a galaxy (its chosen inputs in words) + one slider
-                    per chosen output; listen, add, change, remove
-     2 · Learn      trains the group's ridge model (window.__lrTrain)
-     3 · What it learned   per output: which input moves it, which way,
-                    how strongly; how well it fits
+     guide          two ways in (ready-made / your own), the four steps
+                    with their state, what to do next; a sticky step bar
+     1 · Choose     what it listens to (the group's input chips, in words)
+     2 · Examples   a galaxy (its chosen inputs in words) + named sound
+                    choices and one slider per chosen output; add, change
+     3 · Learn      trains the group's ridge model (window.__lrTrain), then
+                    per output: which input moves it, which way, how well
      4 · Listen     tour, try any galaxy, Apply & activate, model files
 
    Nothing is hidden or removed: the table, λ, metrics and file buttons
@@ -7386,16 +7474,97 @@ layout(); dirty=true; display();
     const live = el('p', { class:'visually-hidden', role:'status', 'aria-live':'polite' });
     const say = (t)=>{ live.textContent = ''; setTimeout(()=>{ live.textContent = t; }, 30); };
 
-    container.append(el('p', { class:'teach__p', text:
-      'Teach by example: show the model a few galaxies and how each should sound. It works out the rule, tells you what it learned, and plays it.' }));
+    const refreshAll = ()=>{ if(api && api.redraw) api.redraw(); else rerender(grp); };
+    const host = (api && api.presetHost) || container;
+    if(host !== container) host.textContent = '';
+    // Scroll to a step of this page and put the keyboard there.
+    const goTo = (key)=>{
+      const root = host.closest('.sgroup') || container;
+      const t = root.querySelector(`[data-step="${key}"]`);
+      if(!t) return;
+      t.setAttribute('tabindex', '-1');
+      t.scrollIntoView({ block:'start', behavior:'smooth' });
+      t.focus({ preventScroll:true });
+    };
+
+    // ---- where am I? the four steps, their state, and what to do next ----
+    const rs0 = rowsOf(grp), need0 = needed(grp), cur0 = grp.inputs.length ? upToDate(grp) : false;
+    const on0 = !!(window.__sonifActive && window.__sonifActive());
+    const STEPS = [
+      { n:1, title:'What should it listen to?', done: grp.inputs.length > 0,
+        state: grp.inputs.length ? `${grp.inputs.length} chosen` : 'Nothing chosen yet' },
+      { n:2, title:'Examples: galaxies and their sounds', done: grp.inputs.length > 0 && rs0.length >= need0,
+        state: !grp.inputs.length ? 'After step 1' : rs0.length >= need0 ? `${rs0.length} examples` : `${rs0.length} of at least ${need0}` },
+      { n:3, title:'Learn', done: cur0,
+        state: cur0 ? 'Learned' : grp.lr.trained ? 'Learn again' : 'Not yet' },
+      { n:4, title:'Listen', done: cur0 && on0,
+        state: !cur0 ? 'After step 3' : on0 ? 'On' : 'Switched off' }
+    ];
+    const nowStep = (STEPS.find(x => !x.done) || { n:0 }).n;
+    const NEXT = {
+      1: 'Next: choose what the model should listen to, for example Distance or Colour (step 1).',
+      2: `Next: add examples (step 2). Pick a galaxy, choose how it should sound, press “Add this example”. ${Math.max(0, need0 - rs0.length)} more needed.`,
+      3: 'Next: press “Learn from my examples” (step 3).',
+      4: 'Next: switch the mapping on (step 4), then click any galaxy in the sky.',
+      0: grp.lr.preset
+        ? `“${grp.lr.preset.title}” is loaded and on. Click any galaxy in the sky to hear it. To make it your own, add examples in step 2 and learn again.`
+        : 'Your model is ready and on. Click any galaxy in the sky to hear it. Add more examples at any time and learn again to refine it.'
+    };
+    const guide = el('div', { class:'teach__guide', 'data-role':'guide', 'data-step':'guide' });
+    guide.append(el('div', { class:'teach__value', text:'How Teach works' }));
+    guide.append(el('p', { class:'teach__p', text:
+      'Every galaxy has measurements: how far it is, how bright, what colour. Teach turns them into sound. You show the app a few galaxies and how each should sound; it works out the rule and plays every other galaxy by it.' }));
+    const paths = el('div', { class:'teach__paths' });
+    const pathBtn = (letter, head, sub, act, key)=>{
+      const b = btn('', ()=> goTo(key), { cls:'teach__path', act });
+      b.textContent = '';
+      b.append(el('span', { class:'teach__path-k', 'aria-hidden':'true', text: letter }),
+               el('span', null, el('b', { text: head }), el('span', { text: sub })));
+      return b;
+    };
+    if(LR_PRESETS.length) paths.append(pathBtn('A', 'Use a ready-made model', 'One click, then click galaxies to hear them.', 'go-models', 'models'));
+    paths.append(pathBtn(LR_PRESETS.length ? 'B' : '→', 'Teach your own', 'Four steps, shown below.', 'go-own', '1'));
+    guide.append(paths);
+    const ol = el('ol', { class:'teach__steps', 'aria-label':'Steps' });
+    for(const x of STEPS){
+      const b = btn('', ()=> goTo(String(x.n)), { cls:'teach__stepbtn', act:'go-' + x.n });
+      b.textContent = '';
+      b.append(el('span', { class:'teach__num', 'aria-hidden':'true', text: x.done ? '✓' : String(x.n) }),
+               el('span', { class:'teach__steptitle', text: x.title }),
+               el('span', { class:'teach__stepstate', text: x.state }));
+      b.setAttribute('aria-label', `Step ${x.n}: ${x.title}. ${x.done ? 'Done' : 'To do'}: ${x.state}. Go to this step.`);
+      const li = el('li', { class: x.done ? 'is-done' : '' }, b);
+      if(x.n === nowStep) li.setAttribute('aria-current', 'step');
+      ol.append(li);
+    }
+    guide.append(ol);
+    guide.append(el('p', { class:'teach__next', 'data-role':'next', role:'status', text: NEXT[nowStep] }));
+    guide.append(el('p', { class:'teach__p teach__p--sub teach__mapnote', text:
+      'Teach is the Linear Regression mode of the Map. Map shows the same settings as wiring, for experts.' }));
+    host.append(guide);
+    // the same steps, small, kept in view while scrolling down (Teach view)
+    const cardEl = host.closest('.sgroup');
+    if(cardEl){
+      let mini = cardEl.querySelector(':scope > .teach__mini');
+      if(!mini){ mini = el('nav', { class:'teach__mini teach', 'aria-label':'Teach steps' }); cardEl.prepend(mini); }
+      mini.textContent = '';
+      mini.append(btn('How it works', ()=> goTo('guide'), { cls:'btn--sm btn--ghost', act:'mini-guide' }));
+      ['Choose', 'Examples', 'Learn', 'Listen'].forEach((short, i)=>{
+        const x = STEPS[i];
+        const b = btn(`${x.done ? '✓' : x.n} ${short}`, ()=> goTo(String(x.n)), { cls:'btn--sm' + (x.done ? ' is-done' : ''), act:'mini-' + x.n,
+          aria:`Step ${x.n}: ${x.title}. ${x.state}.` });
+        if(x.n === nowStep) b.setAttribute('aria-current', 'step');
+        mini.append(b);
+      });
+    }
 
     // ---- ready-made models (load into this group; can be undone) ----
     if(LR_PRESETS.length){
-      const pbox = el('div', { class:'teach__galaxy', 'data-role':'presets' });
+      const pbox = el('div', { class:'teach__galaxy', 'data-role':'presets', 'data-step':'models' });
       pbox.setAttribute('style', 'font-size:var(--fs-title)');
-      pbox.append(el('div', { class:'teach__value', text:'Ready-made models' }));
+      pbox.append(el('div', { class:'teach__value', text:'A · Ready-made models' }));
       pbox.append(el('p', { class:'teach__p teach__p--sub', text:
-        `Each was trained on every valid galaxy of the bundled catalogue, uses all ${SONIF_INPUTS.length} inputs and sets all ${((api && api.outputDefs) || []).length || 31} outputs, following physical rules. Load one to hear it, then change it if you like.` }));
+        `Press one, then click any galaxy in the sky. Each was trained on every valid galaxy of the bundled catalogue, uses all ${SONIF_INPUTS.length} inputs and sets all ${((api && api.outputDefs) || []).length || 31} outputs, following physical rules. Hover a name to read what it does.` }));
       const prow = el('div', { class:'teach__row' });
       for(const P of LR_PRESETS){
         const on = grp.lr.preset && grp.lr.preset.id === P.preset.id;
@@ -7415,27 +7584,73 @@ layout(); dirty=true; display();
       }, { cls:'btn--sm btn--ghost', icon:'undo', act:'preset-undo' }));
       pbox.append(prow);
       if(grp.lr.preset) pbox.append(el('p', { class:'teach__p', 'data-role':'preset-summary' }, el('b', { text: grp.lr.preset.title + '. ' }), document.createTextNode(grp.lr.preset.summary)));
-      pbox.append(el('p', { class:'teach__p teach__p--sub', text:
-        'Or teach your own: choose Inputs and Outputs in the two boxes below, then add examples under “1 · Examples”.' }));
-      const host = (api && api.presetHost) || container;
-      if(host !== container) host.textContent = '';
+      pbox.append(el('div', { class:'teach__row' },
+        el('span', { class:'teach__p teach__p--sub', text:'B · Or teach your own:' }),
+        btn('Go to step 1', ()=> goTo('1'), { cls:'btn--sm', icon:'down', act:'go-own2' })));
       host.append(pbox);
     }
 
-    const refreshAll = ()=>{ if(api && api.redraw) api.redraw(); else rerender(grp); };
-    // ---- no inputs yet: offer the usual ones in plain words (the Inputs box above has all 22) ----
+    // =================== 1 · What should it listen to? ===================
+    const FIVE = [['Distance','redshift'], ['Brightness','flux_r'], ['Colour','gr'], ['Size','R50'], ['Shape','sersic']];
+    container.append(el('h4', { class:'teach__q', 'data-step':'1', text:'1 · What should it listen to?' }));
+    const ibox = el('div', { class:'teach__galaxy', 'data-role': grp.inputs.length ? 'inputs' : 'need-inputs', 'data-focus': grp.inputs.length ? null : 'empty' });
+    ibox.append(el('div', { class:'teach__value', text: grp.inputs.length ? 'The model listens to' : 'First: what should the model look at?' }));
+    ibox.append(el('p', { class:'teach__p teach__p--sub', text:
+      'Press the measurements the sound should follow. Press again to remove one. Most people start with “All five”.' }));
+    const irow = el('div', { class:'teach__row' });
+    FIVE.forEach(([label, id])=>{
+      const on = grp.inputs.includes(id);
+      const b = btn(label, ()=>{
+        const i = grp.inputs.indexOf(id);
+        if(i >= 0) grp.inputs.splice(i, 1); else grp.inputs.push(id);
+        refreshAll();
+      }, { cls:'btn--sm', icon: on ? 'check' : 'plus', pressed:String(on), act:'in-' + id });
+      { const d = inT(id); b.title = `${d.label} — ${d.desc} (${d.lo} → ${d.hi})`; }
+      irow.append(b);
+    });
+    const allFive = FIVE.every(([, id]) => grp.inputs.includes(id));
+    if(!allFive) irow.append(btn('All five', ()=>{
+      const ids = FIVE.map(x => x[1]);
+      grp.inputs = ids.concat(grp.inputs.filter(id => !ids.includes(id)));
+      refreshAll();
+    }, { cls:'btn--sm btn--primary', act:'in-all5' }));
+    ibox.append(irow);
+    if(grp.inputs.length){
+      const words = grp.inputs.map(id => inT(id).label);
+      ibox.append(el('p', { class:'teach__p', 'data-role':'inputs-words', text:
+        grp.inputs.length === SONIF_INPUTS.length ? `All ${SONIF_INPUTS.length} catalogue measurements.`
+        : `${grp.inputs.length} chosen: ${words.join(', ')}.` }));
+    }
+    ibox.append(el('p', { class:'teach__p teach__p--sub', text:
+      'Which parts of the sound change (pitch, vowel, loudness…) is set in step 2, when you say how a galaxy should sound.' }));
+    const irow2 = el('div', { class:'teach__row' });
+    irow2.append(btn(grp.__chipsOpen ? 'Hide the full list' : `Show all ${SONIF_INPUTS.length} measurements and ${((api && api.outputDefs) || []).length || 31} sound controls`, ()=>{
+      grp.__chipsOpen = !grp.__chipsOpen; refreshAll();
+      if(grp.__chipsOpen){ const g2 = host.closest('.sgroup'); const box = g2 && g2.querySelector('.grid-2'); if(box) box.scrollIntoView({ block:'start', behavior:'smooth' }); }
+    }, { cls:'btn--sm btn--ghost', icon:'sliders', pressed:String(!!grp.__chipsOpen), act:'chips' }));
+    if(grp.inputs.length || grp.outputs.length || rowsOf(grp).length) irow2.append(btn('Start over with nothing chosen', ()=>{
+      stopTour(grp);
+      st.undoPreset = { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
+      grp.inputs = []; grp.outputs = [];
+      grp.lr = Object.assign({}, grp.lr, { dataset:[], trained:false, W:null, metrics:null, preset:null, inputIds:[], outputIds:[] });
+      st.trainedSig = ''; st.sliders = {}; st.picked = {}; st.ownSpectrum = false; st.filter = {};
+      st.galaxy = null; st.tryGalaxy = null; st.editIdx = -1; st.error = '';
+      st.note = 'Started over. Choose what the model should listen to. “Undo” above brings the old model back.';
+      refreshAll();
+      if(api && api.updateStatus) api.updateStatus();
+    }, { cls:'btn--sm btn--ghost', icon:'refresh', act:'startover' }));
+    ibox.append(irow2);
+    container.append(ibox);
+
     if(!grp.inputs.length){
-      const box = el('div', { class:'teach__galaxy', 'data-focus':'empty', 'data-role':'need-inputs' });
-      box.append(el('div', { class:'teach__value', text:'First: what should the model look at?' }));
-      box.append(el('p', { class:'teach__p teach__p--sub', text:'Choose one or more. All 22 catalogue values are in the Inputs box above — hover a chip to read what it means.' }));
-      const row = el('div', { class:'teach__row' });
-      [['Distance','redshift'], ['Brightness','flux_r'], ['Colour','gr'], ['Size','R50'], ['Shape','sersic']].forEach(([label, id])=>{
-        row.append(btn(label, ()=>{ grp.inputs.push(id); refreshAll(); }, { cls:'btn--sm', icon:'plus', act:'in-' + id }));
+      // the rest of the way, so it can be seen before it can be used
+      [['2 · Examples: galaxies and their sounds', '2'], ['3 · Learn', '3'], ['4 · Listen', '4']].forEach(([t, k])=>{
+        container.append(el('h4', { class:'teach__q is-later', 'data-step':k, text:t }));
       });
-      row.append(btn('All five', ()=>{ ['redshift','flux_r','gr','R50','sersic'].forEach(id => grp.inputs.push(id)); refreshAll(); }, { cls:'btn--sm btn--primary', act:'in-all5' }));
-      box.append(row);
-      container.append(box, live);
+      container.append(el('p', { class:'teach__p teach__p--sub', text:'These open as soon as step 1 has a choice.' }));
+      container.append(live);
       window.__skyHighlight = null;
+      if(st.note){ const n = st.note; st.note = ''; say(n); }
       return;
     }
     const filled = syncRows(grp);
@@ -7449,8 +7664,12 @@ layout(); dirty=true; display();
       return o;
     };
 
-    // =================== 1 · Examples ===================
-    container.append(el('h4', { class:'teach__q', text:'1 · Examples' }));
+    // =================== 2 · Examples ===================
+    container.append(el('h4', { class:'teach__q', 'data-step':'2', text:'2 · Examples: galaxies and their sounds' }));
+    container.append(el('ol', { class:'teach__how' },
+      el('li', { text:'Choose which galaxies (or leave it on “any”).' }),
+      el('li', { text:'Under “How should it sound?”, press the sound you want — you hear it at once.' }),
+      el('li', { text:'Press “Add this example”. Then do the same for a different kind of galaxy with a different sound.' })));
     const narrow = narrowInputs(grp.inputs);
     if(narrow.length && datasetFitSize() > (RA_HI - RA_LO) + 1e-6){
       container.append(el('div', { class:'teach__bound', 'data-role':'alike', role:'note' },
@@ -7702,8 +7921,9 @@ layout(); dirty=true; display();
         text:`…and ${rs.length - MAX_LISTED} more examples. All ${rs.length} are in the Advanced table below.` }));
     }
 
-    // =================== 2 · Learn ===================
-    container.append(el('h4', { class:'teach__q', text:'2 · Learn' }));
+    // =================== 3 · Learn ===================
+    container.append(el('h4', { class:'teach__q', 'data-step':'3', text:'3 · Learn' }));
+    container.append(el('p', { class:'teach__p teach__p--sub', text:'Press the button: the app finds the one rule that fits your examples best, then says it in words below.' }));
     const current = upToDate(grp);
     const learnRow = el('div', { class:'teach__row' });
     learnRow.append(btn(current ? 'Learn again' : 'Learn from my examples', ()=>{
@@ -7729,7 +7949,7 @@ layout(); dirty=true; display();
     // =================== 3 · What it learned ===================
     if(current){
       const lr = grp.lr, K = lr.inputIds.length, M = lr.outputIds.length;
-      container.append(el('h4', { class:'teach__q', 'data-focus':'learned', text:'3 · What it learned' }));
+      container.append(el('h5', { class:'teach__q teach__q--sub', 'data-focus':'learned', text:'What it learned' }));
       container.append(el('p', { class:'teach__p teach__p--sub', text:'A longer bar means a stronger effect; the side of the bar shows the direction.' }));
       if(lr.outputSpace === 'native'){
         container.append(el('p', { class:'teach__p teach__p--sub', text:'This model was loaded from an older file whose numbers are in oscillator units, so its rule cannot be put into words here. Press “Learn again” to convert it.' }));
@@ -7783,7 +8003,8 @@ layout(); dirty=true; display();
       }
 
       // =================== 4 · Listen ===================
-      container.append(el('h4', { class:'teach__q', text:'4 · Listen' }));
+      container.append(el('h4', { class:'teach__q', 'data-step':'4', text:'4 · Listen' }));
+      container.append(el('p', { class:'teach__p teach__p--sub', text:'Hear the model on five galaxies, on any galaxy you pick, or simply click galaxies in the sky.' }));
       const drivers = lr.outputSpace === 'native' ? [] : lr.inputIds.filter((id, i)=> lr.outputIds.some((_, m)=> strengthIdx(weight(grp, i, m)) >= 0));
       const narrow5 = narrowInputs(drivers);
       if(narrow5.length && datasetFitSize() > (RA_HI - RA_LO) + 1e-6 && !narrow.length){
@@ -7869,6 +8090,10 @@ layout(); dirty=true; display();
           btn('Save this model to a file', api.saveModel, { icon:'folder', act:'save' }),
           btn('Open a saved model', api.loadModel, { icon:'folder', act:'open' })));
       }
+    }
+    if(!current){
+      container.append(el('h4', { class:'teach__q is-later', 'data-step':'4', text:'4 · Listen' }));
+      container.append(el('p', { class:'teach__p teach__p--sub', text:'Opens after step 3: once the model has learned, you can play it here and on every galaxy in the sky.' }));
     }
     container.append(live);
     if(st.note){ const n = st.note; st.note = ''; say(n); }

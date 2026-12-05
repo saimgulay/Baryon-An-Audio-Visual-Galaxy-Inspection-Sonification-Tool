@@ -37,11 +37,11 @@ form stars.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/baryon-teach.png" alt="The Teach drawer with nine ready-made models, the vowel model loaded"></td>
+<td width="50%"><img src="docs/screenshots/baryon-teach.png" alt="The Teach page: How Teach works, two ways in (a ready-made model or teach your own), the four steps with their state, and what to do next"></td>
 <td width="50%"><img src="docs/screenshots/baryon-learned.png" alt="What the model was taught: the vowel follows stellar age, pitch follows stellar mass, each with how closely it is followed"></td>
 </tr>
 <tr>
-<td><b>Teach</b> — load a ready-made model, or teach your own by example.</td>
+<td><b>Teach</b> — a guide on top: use a ready-made model, or teach your own in four steps, each with its state and what to do next.</td>
 <td><b>What it learned</b> — every rule in plain words, with how closely the model follows it.</td>
 </tr>
 <tr>

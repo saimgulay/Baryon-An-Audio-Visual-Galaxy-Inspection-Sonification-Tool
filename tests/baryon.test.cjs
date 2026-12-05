@@ -67,12 +67,15 @@ const TAP = () => {
     window.__oscPlayNote = orig;
     const S = __sonifState();
     const f = cat.slice(0, 200).map(x => __sonifCompute(x).freq);
-    return { played, active: S.active, pair: [S.groups[0].inputs, S.groups[0].outputs], distinct: new Set(f.map(v => Math.round(v))).size,
+    const fm = cat.slice(0, 200).map(x => __sonifCompute(x).fmtF1);
+    return { played, active: S.active, groups: S.groups.length, mode: S.groups[0].mode, name: S.groups[0].lr.name, nIn: S.groups[0].inputs.length, nOut: S.groups[0].outputs.length,
+             distinct: new Set(f.map(v => Math.round(v))).size, vowels: new Set(fm.map(v => Math.round(v / 50))).size,
              notes: document.getElementById('oscActive').getAttribute('aria-pressed'),
              offBtn: !document.getElementById('sonifOff').hidden, applyHidden: document.getElementById('sonifApply').hidden };
   });
   check('a first click on a galaxy plays it — no set-up', oob.played.length === 1, oob);
-  check('a default mapping (brightness → pitch) is on and galaxies differ', oob.active && oob.pair[0][0] === 'flux_r' && oob.pair[1][0] === 'freq' && oob.distinct > 100 && oob.offBtn && oob.applyHidden, oob);
+  check('out of the box group 1 is the ready-made “Singing galaxies” model, on, and galaxies differ in pitch and vowel',
+    oob.active && oob.groups === 1 && oob.mode === 'lr' && /vowels$/.test(oob.name) && oob.nIn === 22 && oob.nOut === 31 && oob.distinct > 50 && oob.vowels > 4 && oob.offBtn && oob.applyHidden, oob);
   check('route notes are on by default', oob.notes === 'true', oob.notes);
 
   console.log('1 · single-input mapping is no longer constant');
@@ -305,7 +308,7 @@ const TAP = () => {
   check('there is one sonification path (no separate teacher button or panel)',
     (await page.locator('#mlTeach').count()) === 0 && (await page.locator('#teachPanel').count()) === 0);
   await page.click('#mlSem'); await page.waitForTimeout(200);
-  await page.click('#sonifReset');     // start from an empty group (the default one maps brightness → pitch)
+  await page.click('#sonifReset');     // start from an empty group (the default one is a ready-made model)
   check('Reset all groups clears the default mapping and switches it off', await page.evaluate(() => !__sonifActive() && __sonifState().groups[0].inputs.length === 0 && document.getElementById('sonifOff').hidden));
   const G1 = '#sonifGroups .sgroup >> nth=0';
   const F = G1 + ' >> .lr-front';
@@ -485,7 +488,7 @@ const TAP = () => {
     const r = cardEl.querySelector('[data-role="presets"]').getBoundingClientRect();
     const pb = document.querySelector('#sonifPanel .panel__body').getBoundingClientRect();
     return { open: document.getElementById('sonifPanel').classList.contains('open'), lrIndex: i, groups: S.groups.length,
-             keptDefault: S.groups.length === 1 && S.groups[0].inputs[0] === 'flux_r',
+             keptDefault: S.groups.length === 1,
              visible: r.top >= pb.top - 4 && r.top < pb.bottom, focusInCard: cardEl.contains(document.activeElement),
              hint: cardEl.querySelector('.sg-modehint').textContent };
   });
@@ -516,21 +519,21 @@ const TAP = () => {
              quick: vis('#sonifQuick'), addGroup: vis('#sonifAddGroup'), chipsBox: vis('.sgroup .grid-2'), modes: vis('.sgroup .sg-mode'),
              guide: vis('[data-role="guide"]'), paths: P.querySelectorAll('[data-role="guide"] .teach__path').length,
              steps: [...P.querySelectorAll('[data-role="guide"] .teach__steps li')].map(li => li.textContent),
-             current: P.querySelector('[data-role="guide"] li[aria-current="step"] .teach__steptitle').textContent,
+             current: (P.querySelector('[data-role="guide"] li[aria-current="step"] .teach__steptitle') || {}).textContent || '',
              next: P.querySelector('[data-role="next"]').textContent, mini: vis('.teach__mini'),
              rail: document.getElementById('mlLR').classList.contains('is-active') && !document.getElementById('mlSem').classList.contains('is-active') };
   });
   check('Teach opens as its own page of the same panel: titled “Teach by example”, wiring and other groups out of the way',
     tv.teach && tv.title === 'Teach by example' && !tv.quick && !tv.addGroup && !tv.chipsBox && !tv.modes && tv.rail, tv);
   check('…with a guide on top: two ways in, four steps with their state, and what to do next',
-    tv.guide && tv.paths === 2 && tv.steps.length === 4 && /What should it listen to\?1 chosen/.test(tv.steps[0]) && /Examples.*0 of at least 2/.test(tv.steps[1])
-    && tv.current === 'Examples: galaxies and their sounds' && /^Next: add examples \(step 2\)/.test(tv.next) && tv.mini, tv);
+    tv.guide && tv.paths === 2 && tv.steps.length === 4 && /What should it listen to\?22 chosen/.test(tv.steps[0]) && /Learn.*Learned/.test(tv.steps[2]) && /Listen.*On/.test(tv.steps[3])
+    && tv.current === '' && /Singing galaxies: I – E – A” is loaded and on/.test(tv.next) && tv.mini, tv);
   await page.click(LF.replace(' >> .lr-front', '') + ' >> [data-role="guide"] [data-act="go-1"]');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);   // smooth scroll past the loaded model's rule list
   const went = await page.evaluate(() => { const h = document.querySelector('#sonifGroups [data-step="1"]'), pb = document.querySelector('#sonifPanel .panel__body').getBoundingClientRect(), r = h.getBoundingClientRect();
     return { focused: document.activeElement === h, inView: r.top >= pb.top - 2 && r.top < pb.top + pb.height / 2 }; });
   check('a step in the guide takes you to that step', went.focused && went.inView, went);
-  // group 1 came over from the default mapping (flux r → pitch): start from nothing to teach from scratch
+  // group 1 still holds an earlier model: start from nothing to teach from scratch
   await page.click(LF + ' >> [data-act="startover"]');
   const empty = await page.evaluate(() => { const g = __sonifState().groups[0], P = document.getElementById('sonifPanel');
     return { inputs: g.inputs.length, outputs: g.outputs.length, rows: g.lr.dataset.length, ask: /First: what should the model look at\?/.test(P.querySelector('.lr-front').textContent),

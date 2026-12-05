@@ -1729,7 +1729,7 @@ body{ background:var(--bg); }
         </div>
         <div class="hint">
           The short version for first-time users:
-          <b>(1)</b> click any galaxy to hear it (brighter = higher to begin with);
+          <b>(1)</b> click any galaxy to hear it (to begin with every galaxy sings a vowel: “I” for young stars, “A” for old ones; heavier galaxies sing lower);
           if it is too loud or too quiet open <b>Sound-check</b>;
           <b>(2)</b> hover the sky — or focus it and press <kbd>[</kbd> <kbd>]</kbd> — to inspect galaxies;
           <b>(3)</b> open <b>Route</b> (left), click a start
@@ -2214,7 +2214,7 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
         <div class="empty-state">
           <h3>No galaxy selected</h3>
           <p>Hover a galaxy in the sky to see its complete SDSS catalogue record here. With a keyboard, focus the sky and press <kbd>[</kbd> or <kbd>]</kbd>.</p>
-          <p><b>Click any galaxy to hear it.</b> Brighter galaxies sound higher to begin with; change that with <b>Map</b> on the left. If it is too loud or too quiet, open <b>Level</b>.</p>
+          <p><b>Click any galaxy to hear it.</b> To begin with every galaxy sings: the vowel tells the age of its stars (young “I”, old “A”), the pitch its mass (heavier is lower), the tone its colour. Change that with <b>Teach</b> or <b>Map</b> on the left. If it is too loud or too quiet, open <b>Level</b>.</p>
           <p><b>Want richer sound without any wiring?</b> Use <b>Teach</b> on the left: load a ready-made model, or show a few galaxies and how each should sound.</p>
           <div class="row">
             <button type="button" id="emptyTour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Take the 30-second tour</button>
@@ -4855,10 +4855,10 @@ layout(); dirty=true; display();
   window.__lrFillInputsFromGalaxy = fillInputsFromGalaxy;
   window.__allRecs     = ()=> ALL_RECS;
 
-  //  Out of the box the app already sonifies: one Direct pair, brightness
-  //  (flux r) → pitch, switched on. In the default field this input varies
-  //  widely from galaxy to galaxy, so the very first clicks sound
-  //  different. "Reset all groups" clears it; everything can be changed.
+  //  Out of the box the app already sonifies. This Direct pair, brightness
+  //  (flux r) → pitch, is only the fallback: once the ready-made models are
+  //  in, group 1 becomes "Singing galaxies" (see bootDefault further down).
+  //  "Reset all groups" clears it; everything can be changed.
   function defaultGroup(){
     const g = newGroup();
     g.inputs = ['flux_r']; g.outputs = ['freq'];
@@ -6779,7 +6779,7 @@ layout(); dirty=true; display();
       { t:'Look around',
         body:'Drag the sky to move, scroll to zoom — or use the arrow and ＋/− buttons at the bottom-right. Move the pointer over a galaxy (or focus the sky and press [ or ]) to read its full record on the right.' },
       { t:'Click a galaxy to hear it',
-        body:'Every galaxy plays a note when you click it — brighter galaxies sound higher to begin with. The “♪ click note” slider at the bottom-left sets how long each note lasts. If it is too loud or too quiet, open Sound-check; “Mute all” at the top-right silences everything at once.' },
+        body:'Every galaxy sings when you click it. To begin with, the vowel tells the age of its stars (young “I”, old “A”), the pitch its mass (heavier is lower) and the tone its colour. The “♪ click note” slider at the bottom-left sets how long each note lasts. If it is too loud or too quiet, open Sound-check; “Mute all” at the top-right silences everything at once.' },
       { t:'Change what you hear, or play a route',
         body:'Everything is on the left. “Teach” gives the richest sound with the least work: load a ready-made model, or show a few galaxies and how each should sound. “Map” lets you wire galaxy values to the sound yourself; changes are heard at once. “Route” plays many galaxies in a row: click a start galaxy, click an end galaxy, press Start.' }
     ];
@@ -7750,19 +7750,23 @@ layout(); dirty=true; display();
     if(e.key === 'Escape' && pickOwner){ e.stopPropagation(); const g = pickOwner; stopPick(); rerender(g); }
   }, true);
 
+  const DEFAULT_PRESET = 'vowels';
   // Load a ready-made model into a group (undoable from the card).
-  function loadPreset(grp, id){
+  function loadPreset(grp, id, opts){
     const P = LR_PRESETS.find(x => x.preset.id === id);
     if(!P) return false;
+    const quiet = !!(opts && opts.quiet);
     const st = S(grp);
-    st.undoPreset = { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
+    st.undoPreset = quiet ? null : { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
     window.__lrLoad(grp, JSON.parse(JSON.stringify(P)));
     st.trainedSig = ''; st.editIdx = -1; st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.error = '';
-    st.note = `Loaded “${P.preset.title}”. Click any galaxy to hear it.`;
+    st.note = quiet ? `“${P.preset.title}” plays when you open the app. Pick another model, or teach your own below.`
+                    : `Loaded “${P.preset.title}”. Click any galaxy to hear it.`;
     if(window.__sonifAutoActivate) window.__sonifAutoActivate();
-    if(window.__hciToast) window.__hciToast(`“${P.preset.title}” is loaded and on. Click any galaxy to hear it.`, 'ok', 3200);
+    if(!quiet && window.__hciToast) window.__hciToast(`“${P.preset.title}” is loaded and on. Click any galaxy to hear it.`, 'ok', 3200);
     return true;
   }
+
 
   // ---- rendering ----
   const mounts = new WeakMap();      // grp → { container, api }
@@ -8464,6 +8468,19 @@ layout(); dirty=true; display();
       c.beginPath(); c.arc(X(x), Y(Math.max(0, Math.min(1, y))), 6, 0, Math.PI*2); c.fill(); c.stroke();
     }
   }
+
+  //  What the app plays out of the box: group 1 starts as the ready-made
+  //  "Singing galaxies" model, so the very first click already sings a
+  //  vowel (the age of the stars), at a pitch (the stellar mass), with the
+  //  galaxy's own colour as its tone. "Reset all groups" clears it.
+  (function bootDefault(){
+    const S0 = window.__sonifState && window.__sonifState();
+    const g = S0 && S0.groups[0];
+    if(!g || S0.groups.length !== 1 || g.mode !== 'direct' || g.inputs.join() !== 'flux_r' || g.outputs.join() !== 'freq') return;
+    g.mode = 'lr';
+    if(!loadPreset(g, DEFAULT_PRESET, { quiet:true })){ g.mode = 'direct'; return; }
+    if(window.__sonifRefresh) window.__sonifRefresh();
+  })();
 
   window.__lrEasy = {
     render, loadPreset,

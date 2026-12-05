@@ -58,10 +58,11 @@ form stars.
 
 1. **[Open Baryon](https://saimgulay.github.io/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/)**
    — or download this repository and open `sky_patch_interactive.html`.
-2. **Click any galaxy.** Brighter galaxies sound higher to begin with.
+2. **Click any galaxy.** It sings: young stars say "I", old ones "A", and
+   heavier galaxies sing lower (the ready-made *Singing galaxies* model is on from the start).
    Too loud or too quiet? **Level** on the left. **Mute all** is at the top right.
-3. **Teach** on the left → press **Singing galaxies: I – E – A** → click galaxies:
-   young ones sing "I", old ones "A".
+3. **Teach** on the left → press another ready-made model, or teach your own
+   by showing a few galaxies and how each should sound.
 4. **Route** on the left → click a galaxy, click another, press **Start**.
 
 Everything lives on the rail at the left — **Sky**, **Data** · **Teach**, **Map**,

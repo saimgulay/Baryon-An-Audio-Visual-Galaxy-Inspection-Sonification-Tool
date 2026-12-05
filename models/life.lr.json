@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "life",
   "title": "Stars: age and birth",
-  "summary": "The life of the stars: old, red, quiet galaxies sound low, steady and long; young, blue, star-forming ones sound high, sharp and short.",
+  "summary": "The life of the stars: the age of the stars sets the pitch and how long the note lasts, Hα emission (newly forming stars) how sharply it starts and settles, colour the tone colours, brightness the loudness; the galaxy’s own light gives the overtones.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",
@@ -3608,73 +3608,188 @@
   "rules": [
    {
     "out": "freq",
-    "text": "Pitch follows stellar age (the 4000 Å break): the older the stars, the lower the note.",
-    "r2": 0.8461132
+    "outs": [
+     "freq"
+    ],
+    "part": "Pitch",
+    "q": "age",
+    "kind": "pairing",
+    "text": "Pitch follows the age of the stars (D4000), from 622 Hz for the youngest to 110 Hz for the oldest: the older, the lower.",
+    "r2": 0.8461132,
+    "r2Unseen": 0.8304423
    },
    {
     "out": "amp",
-    "text": "Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note.",
-    "r2": 0.9999729
+    "outs": [
+     "amp"
+    ],
+    "part": "Loudness",
+    "q": "app",
+    "kind": "direct",
+    "text": "Loudness follows how bright the galaxy looks to us: about 19 dB from the faintest to the brightest galaxies of the catalogue.",
+    "r2": 0.9999729,
+    "r2Unseen": 0.9999731
    },
    {
     "out": "envA",
-    "text": "The start of the note follows star formation (Hα): star-forming galaxies start sharply.",
-    "r2": 0.6585778
+    "outs": [
+     "envA"
+    ],
+    "part": "Start of the note",
+    "q": "sf",
+    "kind": "pairing",
+    "text": "The start of the note follows Hα emission (mostly newly forming stars): strong emission starts at once (5 ms), none swells in (250 ms).",
+    "r2": 0.6585778,
+    "r2Unseen": 0.6477471
    },
    {
     "out": "envD",
-    "text": "Settling follows star formation: the more active, the quicker the settle.",
-    "r2": 0.6575472
+    "outs": [
+     "envD"
+    ],
+    "part": "Settling",
+    "q": "sf",
+    "kind": "pairing",
+    "text": "Settling follows Hα emission: the stronger, the quicker the settle (400 → 30 ms).",
+    "r2": 0.6575472,
+    "r2Unseen": 0.6462684
    },
    {
     "out": "envS",
-    "text": "Strength while held follows age: old populations give a steady, full note; young ones fade.",
-    "r2": 0.8461765
+    "outs": [
+     "envS"
+    ],
+    "part": "Strength while held",
+    "q": "age",
+    "kind": "pairing",
+    "text": "Strength while held follows the age of the stars: from 30 % for the youngest to 100 % for the oldest.",
+    "r2": 0.8461765,
+    "r2Unseen": 0.8368269
    },
    {
     "out": "envR",
-    "text": "Ringing out follows age: the older the stars, the longer the ring.",
-    "r2": 0.8443104
+    "outs": [
+     "envR"
+    ],
+    "part": "Ringing out",
+    "q": "age",
+    "kind": "pairing",
+    "text": "Ringing out follows the age of the stars: from 80 ms for the youngest to 1.2 s for the oldest.",
+    "r2": 0.8443104,
+    "r2Unseen": 0.8346701
    },
    {
     "out": "fmtF1",
-    "text": "Tone colour 1 follows the u−g colour: bluer is brighter, redder is darker.",
-    "r2": 0.9999827
+    "outs": [
+     "fmtF1"
+    ],
+    "part": "Tone colour 1, position",
+    "q": "ug",
+    "kind": "pairing",
+    "text": "Tone colour 1 follows the u−g colour: bluer is higher (900 Hz), redder is lower (300 Hz).",
+    "r2": 0.9999827,
+    "r2Unseen": 0.9999828
    },
    {
     "out": "fmtB1",
-    "text": "Tone colour 1 is brought out more the stronger the Hα emission.",
-    "r2": 0.6562907
+    "outs": [
+     "fmtB1"
+    ],
+    "part": "Tone colour 1, strength",
+    "q": "sf",
+    "kind": "pairing",
+    "text": "Tone colour 1 is brought out more (0 to +12 dB) the stronger the Hα emission.",
+    "r2": 0.6562907,
+    "r2Unseen": 0.6447881
    },
    {
     "out": "fmtF2",
-    "text": "Tone colour 2 follows the g−r colour: bluer is brighter, redder is darker.",
-    "r2": 0.9999398
+    "outs": [
+     "fmtF2"
+    ],
+    "part": "Tone colour 2, position",
+    "q": "gr",
+    "kind": "pairing",
+    "text": "Tone colour 2 follows the g−r colour: bluer is higher (2400 Hz), redder is lower (900 Hz).",
+    "r2": 0.9999398,
+    "r2Unseen": 0.9999447
    },
    {
     "out": "fmtB2",
-    "text": "Tone colour 2 is brought out more in older galaxies.",
-    "r2": 0.8438228
+    "outs": [
+     "fmtB2"
+    ],
+    "part": "Tone colour 2, strength",
+    "q": "age",
+    "kind": "pairing",
+    "text": "Tone colour 2 is brought out more (0 to +12 dB) in galaxies with older stars.",
+    "r2": 0.8438228,
+    "r2Unseen": 0.8345242
    },
    {
     "out": "fmtF3",
-    "text": "Tone colour 3 follows the r−i colour: bluer is brighter, redder is darker.",
-    "r2": 0.9998171
+    "outs": [
+     "fmtF3"
+    ],
+    "part": "Tone colour 3, position",
+    "q": "ri",
+    "kind": "pairing",
+    "text": "Tone colour 3 follows the r−i colour: bluer is higher (4500 Hz), redder is lower (2400 Hz).",
+    "r2": 0.9998171,
+    "r2Unseen": 0.9998505
    },
    {
     "out": "fmtB3",
-    "text": "Tone colour 3 is brought out more in quiet galaxies without Hα emission.",
-    "r2": 0.6562907
+    "outs": [
+     "fmtB3"
+    ],
+    "part": "Tone colour 3, strength",
+    "q": "sf",
+    "kind": "pairing",
+    "text": "Tone colour 3 is brought out more (0 to +12 dB) in quiet galaxies without Hα emission.",
+    "r2": 0.6562907,
+    "r2Unseen": 0.6447881
    },
    {
     "out": "fmtW1",
-    "text": "The width of all three tone colours follows velocity dispersion: fast-moving stars broaden the resonances, exactly as they broaden spectral lines.",
-    "r2": 0.6981645
+    "outs": [
+     "fmtW1",
+     "fmtW2",
+     "fmtW3"
+    ],
+    "part": "Width of the tone colours",
+    "q": "sigma",
+    "kind": "pairing",
+    "text": "The width of all three tone colours follows the speed of the stars (velocity dispersion). It borrows an image from the spectrum: faster stars widen the galaxy’s spectral lines, and here they widen the resonances.",
+    "r2": 0.6981645,
+    "r2Unseen": 0.7172362
    },
    {
     "out": "h0",
-    "text": "Overtones 1–16 follow the galaxy’s own spectrum: each overtone is the flux at one optical frequency from the z band (overtone 1) to the u band (overtone 16).",
-    "r2": 0.9935404
+    "outs": [
+     "h0",
+     "h1",
+     "h2",
+     "h3",
+     "h4",
+     "h5",
+     "h6",
+     "h7",
+     "h8",
+     "h9",
+     "h10",
+     "h11",
+     "h12",
+     "h13",
+     "h14",
+     "h15"
+    ],
+    "part": "Overtones 1–16 (timbre)",
+    "q": "gr",
+    "kind": "measured",
+    "text": "Overtones 1–16 are the galaxy’s own light as we receive it: overtone 1 is its brightness in the infrared z band, overtone 16 in the ultraviolet u band, the others in between. Blue galaxies therefore sound brighter, red ones darker.",
+    "r2": 0.9932903,
+    "r2Unseen": 0.9842167
    }
   ]
  }

@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "vowels-distance",
   "title": "Singing galaxies: A – O – U",
-  "summary": "Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”.",
+  "summary": "Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”. Distance also lowers the pitch (a real effect, enlarged); brightness sets the loudness, size in the sky the note shape, colour the tone.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",
@@ -3608,28 +3608,124 @@
   "rules": [
    {
     "out": "fmtF1",
+    "outs": [
+     "fmtF1",
+     "fmtB1",
+     "fmtW1",
+     "fmtF2",
+     "fmtB2",
+     "fmtW2",
+     "fmtF3",
+     "fmtB3",
+     "fmtW3"
+    ],
+    "part": "Vowel",
+    "q": "z",
+    "kind": "pairing",
     "text": "The vowel follows distance (redshift): near galaxies sing “A”, then “O”, the farthest “U”. (All nine tone-colour controls move along this path.)",
-    "r2": 0.9496463
+    "steps": [
+     "“A”",
+     "“O”",
+     "“U”"
+    ],
+    "axis": {
+     "out": "fmtF1",
+     "units": [
+      0.51211,
+      0.4548,
+      0.30614
+     ]
+    },
+    "r2": 0.8779359,
+    "r2Unseen": 0.879385
    },
    {
     "out": "freq",
-    "text": "Pitch follows redshift: the farther the galaxy, the lower the voice.",
-    "r2": 0.9999867
+    "outs": [
+     "freq"
+    ],
+    "part": "Pitch",
+    "q": "z",
+    "kind": "enlarged",
+    "text": "Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real — the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency — but the size is not: in this catalogue the real lowering is at most about 19 %, here it is enlarged to 2.5 octaves so that it can be heard.",
+    "r2": 0.9999867,
+    "r2Unseen": 0.9999854
    },
    {
     "out": "amp",
-    "text": "Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note.",
-    "r2": 0.9999729
+    "outs": [
+     "amp"
+    ],
+    "part": "Loudness",
+    "q": "app",
+    "kind": "direct",
+    "text": "Loudness follows how bright the galaxy looks to us: about 19 dB from the faintest to the brightest galaxies of the catalogue.",
+    "r2": 0.9999729,
+    "r2Unseen": 0.9999731
    },
    {
     "out": "envA",
-    "text": "The note shape follows apparent size: galaxies that look small give a short note, large ones a long swell.",
-    "r2": 0.9999997
+    "outs": [
+     "envA",
+     "envD",
+     "envS",
+     "envR"
+    ],
+    "part": "Note shape",
+    "q": "ang",
+    "kind": "pairing",
+    "text": "The note shape follows size in the sky: galaxies that look small give a short note, large ones a long swell.",
+    "steps": [
+     "short (staccato)",
+     "swell"
+    ],
+    "axis": {
+     "out": "envS",
+     "units": [
+      0.4,
+      0.9
+     ]
+    },
+    "r2": 0.9999997,
+    "r2Unseen": 0.9999997
    },
    {
     "out": "h0",
-    "text": "The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.",
-    "r2": 0.9993441
+    "outs": [
+     "h0",
+     "h1",
+     "h2",
+     "h3",
+     "h4",
+     "h5",
+     "h6",
+     "h7",
+     "h8",
+     "h9",
+     "h10",
+     "h11",
+     "h12",
+     "h13",
+     "h14",
+     "h15"
+    ],
+    "part": "Tone (overtones)",
+    "q": "gr",
+    "kind": "pairing",
+    "text": "The tone (the 16 overtones) follows colour: blue galaxies have a bright tone, red ones a mellow one.",
+    "steps": [
+     "bright",
+     "mellow"
+    ],
+    "axis": {
+     "out": "h6",
+     "units": [
+      0.64788,
+      0.02284
+     ]
+    },
+    "r2": 0.9993441,
+    "r2Unseen": 0.9990467
    }
   ]
  }

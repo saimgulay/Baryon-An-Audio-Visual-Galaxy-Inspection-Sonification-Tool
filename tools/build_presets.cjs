@@ -38,27 +38,9 @@ function buildInPage() {
            ok(e.ha) && Math.abs(e.ha) < 1e6 && ok(e.p50) && e.p50 > 0 && ok(e.p90) && e.p90 > 0 &&
            SONIF_INPUTS.every(d => ok(d.get(g)));
   });
-  const QUANT = {
-    mass:   { name:'stellar mass',           get:g => g._raw.lm },
-    age:    { name:'stellar age (D4000)',     get:g => g._raw.d4 },
-    sigma:  { name:'velocity dispersion',     get:g => Math.log10(g._raw.vd) },
-    // Hα flux relative to the r-band continuum (an equivalent-width-like measure of
-    // ongoing star formation); fluxes below 1e-17 erg/s/cm² count as "no emission"
-    sf:     { name:'Hα emission (star formation)', get:g => Math.log10(Math.max(g._raw.ha, 1) / mag2nmgy(g._raw.r)) },
-    // intrinsic r-band luminosity from the luminosity distance (no k-correction)
-    lum:    { name:'intrinsic luminosity',    get:g => -(g._raw.r - 5*Math.log10(comovingDistMpc(g._raw.z)*(1+g._raw.z)) - 25) },
-    // physical half-light radius in kpc from the angular-diameter distance
-    rkpc:   { name:'physical size',           get:g => Math.log10(g._raw.p50 * comovingDistMpc(g._raw.z)/(1+g._raw.z) * 4.848e-3) },
-    conc:   { name:'concentration',           get:g => g._raw.p90 / g._raw.p50 },
-    sersic: { name:'Sérsic index (shape)',    get:g => g._n },
-    app:    { name:'apparent brightness',     get:g => Math.log10(mag2nmgy(g._raw.r)) },
-    ang:    { name:'apparent size',           get:g => Math.log10(g._raw.p50) },
-    z:      { name:'redshift (distance)',     get:g => g._raw.z },
-    ext:    { name:'foreground dust (A_r)',   get:g => g._raw.ex },
-    ug:     { name:'u−g colour',              get:g => g._raw.u - g._raw.g },
-    gr:     { name:'g−r colour',              get:g => g._raw.g - g._raw.r },
-    ri:     { name:'r−i colour',              get:g => g._raw.r - g._raw.i }
-  };
+  // The physical quantities come from the app itself (window.__galaxyQuantities),
+  // so the galaxy card explains a sound with exactly the numbers it was built from.
+  const QUANT = window.__galaxyQuantities;
   // robust 1st–99th percentile scaling of each quantity over the training set
   const U = {};
   for (const k of Object.keys(QUANT)) {
@@ -84,13 +66,25 @@ function buildInPage() {
   const lin = (qk, a, b) => (g) => a + (b - a) * U[qk](g);
   const sedUnit = (k) => (g) => Math.max(0, 1 + 20 * Math.log10(Math.max(g._harm[k], 1e-6)) / 48);
 
-  const AMP  = ['amp', lin('app', R.ampLow, R.ampHigh), 'Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note.'];
-  const SED  = (tilt) => Array.from({ length: 16 }, (_, k) => ['h' + k,
-      tilt ? (g) => Math.max(0, sedUnit(k)(g) - 0.25 * U.z(g) * (k / 15)) : sedUnit(k),
-      k === 0 ? (tilt ? 'Overtones 1–16 follow the galaxy’s spectrum (z band → u band), with the upper overtones lowered for distant galaxies — as redshift moves light to lower frequencies.'
-                      : 'Overtones 1–16 follow the galaxy’s own spectrum: each overtone is the flux at one optical frequency from the z band (overtone 1) to the u band (overtone 16).') : null]);
-  const WIDTHS = (qk, why) => [['fmtW1', lin(qk, R.wNarrow, R.wWide), why], ['fmtW2', lin(qk, R.wNarrow, R.wWide), null], ['fmtW3', lin(qk, R.wNarrow, R.wWide), null]];
-  const SIGW = 'The width of all three tone colours follows velocity dispersion: fast-moving stars broaden the resonances, exactly as they broaden spectral lines.';
+  // Every rule that carries a text also carries:
+  //   part — the part of the sound it sets, in words
+  //   q    — the physical quantity it follows (a key of window.__galaxyQuantities)
+  //   kind — 'measured'  the sound carries the measurement itself (the overtones are the spectrum)
+  //          'direct'    the measurement, rescaled onto a hearing scale (brightness → loudness)
+  //          'enlarged'  a real physical effect, made larger so that it can be heard
+  //          'pairing'   a pairing chosen for listening; nature does not fix it
+  const meta = (part, q, kind) => ({ part, q, kind });
+  const zHiPct = (() => { const v = recs.map(g => g._raw.z).sort((a, b) => a - b); const zh = v[Math.floor(0.99 * (v.length - 1))]; return Math.round(100 * (1 - 1 / (1 + zh))); })();
+
+  const AMP  = ['amp', lin('app', R.ampLow, R.ampHigh),
+    'Loudness follows how bright the galaxy looks to us: about 19 dB from the faintest to the brightest galaxies of the catalogue.',
+    meta('Loudness', 'app', 'direct')];
+  const SED  = () => Array.from({ length: 16 }, (_, k) => ['h' + k, sedUnit(k),
+      k === 0 ? 'Overtones 1–16 are the galaxy’s own light as we receive it: overtone 1 is its brightness in the infrared z band, overtone 16 in the ultraviolet u band, the others in between. Blue galaxies therefore sound brighter, red ones darker.' : null,
+      k === 0 ? meta('Overtones 1–16 (timbre)', 'gr', 'measured') : null]);
+  const SIGW = 'The width of all three tone colours follows the speed of the stars (velocity dispersion). It borrows an image from the spectrum: faster stars widen the galaxy’s spectral lines, and here they widen the resonances.';
+  const WIDTHS = (qk, why, m) => [['fmtW1', lin(qk, R.wNarrow, R.wWide), why, m], ['fmtW2', lin(qk, R.wNarrow, R.wWide), null], ['fmtW3', lin(qk, R.wNarrow, R.wWide), null]];
+  const SIGW_M = meta('Width of the tone colours', 'sigma', 'pairing');
 
   // ---------- models built from the app's own named sound choices ----------
   // A "path" walks through several named choices as a physical quantity grows:
@@ -101,130 +95,140 @@ function buildInPage() {
   for (const P of __lrEasy.soundChoices()) { CHOICES[P.key] = {}; for (const o of P.opts) CHOICES[P.key][o.label] = o.values; }
   const DEF_RES = { fmtF1:500, fmtB1:0, fmtW1:1, fmtF2:1500, fmtB2:0, fmtW2:1, fmtF3:2500, fmtB3:0, fmtW3:1 };   // Sound design defaults
   const withRes = (v) => Object.assign({}, DEF_RES, v);
-  function path(qk, anchors, text) {
+  function path(qk, anchors, text, m, labels) {
     const ids = Object.keys(anchors[0]).filter(id => anchors.every(a => id in a));
     const n = anchors.length - 1;
+    // the control that changes most along the path tells, for any galaxy, where on the path it sits
+    let axis = null, span = -1;
+    for (const id of ids) {
+      const u = anchors.map(a => __sonifOutputToUnit(a[id], id));
+      const mono = u.every((v, k) => k === 0 || (v - u[k - 1]) * (u[u.length - 1] - u[0]) > 0);
+      const d = Math.abs(u[u.length - 1] - u[0]);
+      if (mono && d > span) { span = d; axis = { out: id, units: u.map(v => +v.toFixed(5)) }; }
+    }
+    if (m) Object.assign(m, { steps: labels, axis });
     return ids.map((id, j) => [id, (g) => {
       const x = U[qk](g) * n, k = Math.min(n - 1, Math.floor(x)), f = x - k;
       const a = __sonifOutputToUnit(anchors[k][id], id), b = __sonifOutputToUnit(anchors[k + 1][id], id);
       return a + f * (b - a);
-    }, j === 0 ? text : null]);
+    }, j === 0 ? text : null, j === 0 ? m : null]);
   }
   const V = CHOICES.vowel, SH = CHOICES.shape, TN = CHOICES.tone, IN = CHOICES.instrument, CH = CHOICES.character, RS = CHOICES.reson;
+  const PITCH_MASS = ['freq', lin('mass', R.pitchHigh, R.pitchLow),
+    'Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower — as a large instrument sounds lower than a small one.',
+    meta('Pitch', 'mass', 'pairing')];
+  const PITCH_AGE = ['freq', lin('age', R.pitchHigh, R.pitchLow),
+    'Pitch follows the age of the stars (D4000), from 622 Hz for the youngest to 110 Hz for the oldest: the older, the lower.',
+    meta('Pitch', 'age', 'pairing')];
+  const PITCH_Z = ['freq', lin('z', R.pitchHigh, R.pitchLow),
+    `Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real — the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency — but the size is not: in this catalogue the real lowering is at most about ${zHiPct} %, here it is enlarged to 2.5 octaves so that it can be heard.`,
+    meta('Pitch', 'z', 'enlarged')];
 
   const MODELS = [
     { id:'portrait', title:'Galaxy portrait',
-      summary:'One physical property per part of the sound: mass sets the pitch, brightness the loudness, star formation the attack, structure the envelope, stellar populations the tone colour, and the spectrum the overtones.',
+      summary:'One physical property per part of the sound: stellar mass sets the pitch, brightness the loudness, Hα emission the start of the note, concentration, star speeds and true size the rest of the envelope, colour, age and shape the three tone colours, and the galaxy’s own light the overtones.',
       rules:[
-        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the note — as large instruments sound lower.'],
-        AMP,
-        ['envA',  lin('sf', R.aSlow, R.aFast),   'The start of the note follows star formation (Hα): actively star-forming galaxies start sharply, quiet ones swell in.'],
-        ['envD',  lin('conc', R.dSlow, R.dFast), 'Settling follows concentration: light packed toward the centre gives a quick, plucked settle; diffuse light a slow one.'],
-        ['envS',  lin('sigma', R.sLow, R.sHigh), 'Strength while held follows velocity dispersion: the faster the stars move, the fuller the held note.'],
-        ['envR',  lin('rkpc', R.rShort, R.rLong),'Ringing out follows physical size in kiloparsecs: larger galaxies ring longer.'],
-        ['fmtF1', lin('ug', R.f1Hi, R.f1Lo),     'Tone colour 1 (young stars) sits higher for a bluer u−g colour, lower for a redder one.'],
-        ['fmtB1', lin('sf', R.bNone, R.bFull),   'Tone colour 1 is brought out more the stronger the Hα emission.'],
-        ['fmtF2', lin('age', R.f2Hi, R.f2Lo),    'Tone colour 2 (old stars) darkens with stellar age (the 4000 Å break).'],
-        ['fmtB2', lin('age', R.bNone, R.bFull),  'Tone colour 2 is brought out more in older galaxies.'],
-        ['fmtF3', lin('sersic', R.f3Lo, R.f3Hi), 'Tone colour 3 (structure) sits higher the more packed the light profile (Sérsic index).'],
-        ['fmtB3', lin('lum', R.bNone, R.bFull),  'Tone colour 3 is brought out more in intrinsically luminous galaxies.'],
-        ...WIDTHS('sigma', SIGW), ...SED(false) ] },
+        PITCH_MASS, AMP,
+        ['envA',  lin('sf', R.aSlow, R.aFast),   'The start of the note follows Hα emission (mostly newly forming stars): strong emission starts at once (5 ms), none swells in (250 ms).', meta('Start of the note', 'sf', 'pairing')],
+        ['envD',  lin('conc', R.dSlow, R.dFast), 'Settling follows concentration: light gathered toward the centre settles quickly (30 ms), loose light slowly (400 ms).', meta('Settling', 'conc', 'pairing')],
+        ['envS',  lin('sigma', R.sLow, R.sHigh), 'Strength while held follows the speed of the stars: from 30 % for the slowest to 100 % for the fastest.', meta('Strength while held', 'sigma', 'pairing')],
+        ['envR',  lin('rkpc', R.rShort, R.rLong),'Ringing out follows true size (kiloparsecs): from 80 ms for the smallest to 1.2 s for the largest.', meta('Ringing out', 'rkpc', 'pairing')],
+        ['fmtF1', lin('ug', R.f1Hi, R.f1Lo),     'Tone colour 1 sits higher (up to 900 Hz) for a bluer u−g colour, lower (300 Hz) for a redder one.', meta('Tone colour 1, position', 'ug', 'pairing')],
+        ['fmtB1', lin('sf', R.bNone, R.bFull),   'Tone colour 1 is brought out more (0 to +12 dB) the stronger the Hα emission.', meta('Tone colour 1, strength', 'sf', 'pairing')],
+        ['fmtF2', lin('age', R.f2Hi, R.f2Lo),    'Tone colour 2 darkens (2400 → 900 Hz) as the 4000 Å break grows, i.e. as the stars age.', meta('Tone colour 2, position', 'age', 'pairing')],
+        ['fmtB2', lin('age', R.bNone, R.bFull),  'Tone colour 2 is brought out more (0 to +12 dB) in galaxies with older stars.', meta('Tone colour 2, strength', 'age', 'pairing')],
+        ['fmtF3', lin('sersic', R.f3Lo, R.f3Hi), 'Tone colour 3 sits higher (2400 → 4500 Hz) the more packed the light (Sérsic index).', meta('Tone colour 3, position', 'sersic', 'pairing')],
+        ['fmtB3', lin('lum', R.bNone, R.bFull),  'Tone colour 3 is brought out more (0 to +12 dB) the more luminous the galaxy really is.', meta('Tone colour 3, strength', 'lum', 'pairing')],
+        ...WIDTHS('sigma', SIGW, SIGW_M), ...SED() ] },
     { id:'body', title:'Mass and structure',
-      summary:'How the galaxy is built: mass, size, shape, concentration and stellar motions shape every part of the note.',
+      summary:'How the galaxy is built: stellar mass sets the pitch, brightness the loudness; shape, concentration, star speeds and true size shape the envelope and the three tone colours; the galaxy’s own light gives the overtones.',
       rules:[
-        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the note.'],
-        AMP,
-        ['envA',  lin('sersic', R.aSlow, R.aFast), 'The start of the note follows shape: a packed, ball-like galaxy starts sharply; a spread-out disc swells in.'],
-        ['envD',  lin('conc', R.dSlow, R.dFast),   'Settling follows concentration: the more centrally concentrated, the quicker the settle.'],
-        ['envS',  lin('sigma', R.sLow, R.sHigh),   'Strength while held follows velocity dispersion: the faster the stars move, the fuller the held note.'],
-        ['envR',  lin('rkpc', R.rShort, R.rLong),  'Ringing out follows physical size: larger galaxies ring longer.'],
-        ['fmtF1', lin('rkpc', R.f1Hi, R.f1Lo),     'Tone colour 1 sits lower the larger the galaxy — a bigger resonating body.'],
-        ['fmtB1', lin('mass', R.bNone, R.bFull),   'Tone colour 1 is brought out more in massive galaxies.'],
-        ['fmtF2', lin('lum', R.f2Hi, R.f2Lo),      'Tone colour 2 sits lower the more luminous the galaxy.'],
-        ['fmtB2', lin('sigma', R.bNone, R.bFull),  'Tone colour 2 is brought out more the larger the velocity dispersion.'],
-        ['fmtF3', lin('sersic', R.f3Lo, R.f3Hi),   'Tone colour 3 sits higher the more packed the light profile.'],
-        ['fmtB3', lin('conc', R.bNone, R.bFull),   'Tone colour 3 is brought out more in concentrated galaxies.'],
-        ...WIDTHS('sigma', SIGW), ...SED(false) ] },
+        PITCH_MASS, AMP,
+        ['envA',  lin('sersic', R.aSlow, R.aFast), 'The start of the note follows shape: a packed, ball-like galaxy starts at once (5 ms), a spread-out disc swells in (250 ms).', meta('Start of the note', 'sersic', 'pairing')],
+        ['envD',  lin('conc', R.dSlow, R.dFast),   'Settling follows concentration: the more centrally concentrated, the quicker the settle (400 → 30 ms).', meta('Settling', 'conc', 'pairing')],
+        ['envS',  lin('sigma', R.sLow, R.sHigh),   'Strength while held follows the speed of the stars: from 30 % for the slowest to 100 % for the fastest.', meta('Strength while held', 'sigma', 'pairing')],
+        ['envR',  lin('rkpc', R.rShort, R.rLong),  'Ringing out follows true size: from 80 ms for the smallest to 1.2 s for the largest.', meta('Ringing out', 'rkpc', 'pairing')],
+        ['fmtF1', lin('rkpc', R.f1Hi, R.f1Lo),     'Tone colour 1 sits lower (900 → 300 Hz) the larger the galaxy really is, like a larger resonating body.', meta('Tone colour 1, position', 'rkpc', 'pairing')],
+        ['fmtB1', lin('mass', R.bNone, R.bFull),   'Tone colour 1 is brought out more (0 to +12 dB) in heavier galaxies.', meta('Tone colour 1, strength', 'mass', 'pairing')],
+        ['fmtF2', lin('lum', R.f2Hi, R.f2Lo),      'Tone colour 2 sits lower (2400 → 900 Hz) the more luminous the galaxy really is.', meta('Tone colour 2, position', 'lum', 'pairing')],
+        ['fmtB2', lin('sigma', R.bNone, R.bFull),  'Tone colour 2 is brought out more (0 to +12 dB) the faster its stars move.', meta('Tone colour 2, strength', 'sigma', 'pairing')],
+        ['fmtF3', lin('sersic', R.f3Lo, R.f3Hi),   'Tone colour 3 sits higher (2400 → 4500 Hz) the more packed the light.', meta('Tone colour 3, position', 'sersic', 'pairing')],
+        ['fmtB3', lin('conc', R.bNone, R.bFull),   'Tone colour 3 is brought out more (0 to +12 dB) in concentrated galaxies.', meta('Tone colour 3, strength', 'conc', 'pairing')],
+        ...WIDTHS('sigma', SIGW, SIGW_M), ...SED() ] },
     { id:'life', title:'Stars: age and birth',
-      summary:'The life of the stars: old, red, quiet galaxies sound low, steady and long; young, blue, star-forming ones sound high, sharp and short.',
+      summary:'The life of the stars: the age of the stars sets the pitch and how long the note lasts, Hα emission (newly forming stars) how sharply it starts and settles, colour the tone colours, brightness the loudness; the galaxy’s own light gives the overtones.',
       rules:[
-        ['freq',  lin('age', R.pitchHigh, R.pitchLow), 'Pitch follows stellar age (the 4000 Å break): the older the stars, the lower the note.'],
-        AMP,
-        ['envA',  lin('sf', R.aSlow, R.aFast),   'The start of the note follows star formation (Hα): star-forming galaxies start sharply.'],
-        ['envD',  lin('sf', R.dSlow, R.dFast),   'Settling follows star formation: the more active, the quicker the settle.'],
-        ['envS',  lin('age', R.sLow, R.sHigh),   'Strength while held follows age: old populations give a steady, full note; young ones fade.'],
-        ['envR',  lin('age', R.rShort, R.rLong), 'Ringing out follows age: the older the stars, the longer the ring.'],
-        ['fmtF1', lin('ug', R.f1Hi, R.f1Lo),     'Tone colour 1 follows the u−g colour: bluer is brighter, redder is darker.'],
-        ['fmtB1', lin('sf', R.bNone, R.bFull),   'Tone colour 1 is brought out more the stronger the Hα emission.'],
-        ['fmtF2', lin('gr', R.f2Hi, R.f2Lo),     'Tone colour 2 follows the g−r colour: bluer is brighter, redder is darker.'],
-        ['fmtB2', lin('age', R.bNone, R.bFull),  'Tone colour 2 is brought out more in older galaxies.'],
-        ['fmtF3', lin('ri', R.f3Hi, R.f3Lo),     'Tone colour 3 follows the r−i colour: bluer is brighter, redder is darker.'],
-        ['fmtB3', lin('sf', R.bFull, R.bNone),   'Tone colour 3 is brought out more in quiet galaxies without Hα emission.'],
-        ...WIDTHS('sigma', SIGW), ...SED(false) ] },
+        PITCH_AGE, AMP,
+        ['envA',  lin('sf', R.aSlow, R.aFast),   'The start of the note follows Hα emission (mostly newly forming stars): strong emission starts at once (5 ms), none swells in (250 ms).', meta('Start of the note', 'sf', 'pairing')],
+        ['envD',  lin('sf', R.dSlow, R.dFast),   'Settling follows Hα emission: the stronger, the quicker the settle (400 → 30 ms).', meta('Settling', 'sf', 'pairing')],
+        ['envS',  lin('age', R.sLow, R.sHigh),   'Strength while held follows the age of the stars: from 30 % for the youngest to 100 % for the oldest.', meta('Strength while held', 'age', 'pairing')],
+        ['envR',  lin('age', R.rShort, R.rLong), 'Ringing out follows the age of the stars: from 80 ms for the youngest to 1.2 s for the oldest.', meta('Ringing out', 'age', 'pairing')],
+        ['fmtF1', lin('ug', R.f1Hi, R.f1Lo),     'Tone colour 1 follows the u−g colour: bluer is higher (900 Hz), redder is lower (300 Hz).', meta('Tone colour 1, position', 'ug', 'pairing')],
+        ['fmtB1', lin('sf', R.bNone, R.bFull),   'Tone colour 1 is brought out more (0 to +12 dB) the stronger the Hα emission.', meta('Tone colour 1, strength', 'sf', 'pairing')],
+        ['fmtF2', lin('gr', R.f2Hi, R.f2Lo),     'Tone colour 2 follows the g−r colour: bluer is higher (2400 Hz), redder is lower (900 Hz).', meta('Tone colour 2, position', 'gr', 'pairing')],
+        ['fmtB2', lin('age', R.bNone, R.bFull),  'Tone colour 2 is brought out more (0 to +12 dB) in galaxies with older stars.', meta('Tone colour 2, strength', 'age', 'pairing')],
+        ['fmtF3', lin('ri', R.f3Hi, R.f3Lo),     'Tone colour 3 follows the r−i colour: bluer is higher (4500 Hz), redder is lower (2400 Hz).', meta('Tone colour 3, position', 'ri', 'pairing')],
+        ['fmtB3', lin('sf', R.bFull, R.bNone),   'Tone colour 3 is brought out more (0 to +12 dB) in quiet galaxies without Hα emission.', meta('Tone colour 3, strength', 'sf', 'pairing')],
+        ...WIDTHS('sigma', SIGW, SIGW_M), ...SED() ] },
     { id:'depth', title:'Distance and depth',
-      summary:'How far the light has travelled: distant galaxies sound lower, softer, darker and longer, as redshift lowers the frequency of their light.',
+      summary:'How far away the galaxy is: redshift lowers the pitch (a real effect, enlarged so that it can be heard), darkens the three tone colours and lengthens the note; brightness sets the loudness, true brightness how much the tone colours stand out, dust in our own Galaxy their width; the overtones are the galaxy’s light as it reaches us, already redshifted.',
       rules:[
-        ['freq',  lin('z', R.pitchHigh, R.pitchLow), 'Pitch follows redshift: the farther the galaxy, the lower the note — its light really is shifted to lower frequencies.'],
-        AMP,
-        ['envA',  lin('z', R.aFast, R.aSlow),    'The start of the note follows distance: near galaxies start sharply, far ones swell in.'],
-        ['envD',  lin('z', R.dFast, R.dSlow),    'Settling follows distance: the farther, the slower.'],
-        ['envS',  lin('ang', R.sLow, R.sHigh),   'Strength while held follows apparent size: galaxies that look large in the sky hold a fuller note.'],
-        ['envR',  lin('z', R.rShort, R.rLong),   'Ringing out follows distance: far galaxies ring longer, like an echo.'],
-        ['fmtF1', lin('z', R.f1Hi, R.f1Lo),      'All three tone colours darken with distance (tone colour 1).'],
+        PITCH_Z, AMP,
+        ['envA',  lin('z', R.aFast, R.aSlow),    'The start of the note follows distance: near galaxies start at once (5 ms), far ones swell in (250 ms).', meta('Start of the note', 'z', 'pairing')],
+        ['envD',  lin('z', R.dFast, R.dSlow),    'Settling follows distance: the farther, the slower (30 → 400 ms).', meta('Settling', 'z', 'pairing')],
+        ['envS',  lin('ang', R.sLow, R.sHigh),   'Strength while held follows size in the sky: from 30 % for galaxies that look small to 100 % for those that look large.', meta('Strength while held', 'ang', 'pairing')],
+        ['envR',  lin('z', R.rShort, R.rLong),   'Ringing out follows distance: from 80 ms for near galaxies to 1.2 s for far ones, like an echo.', meta('Ringing out', 'z', 'pairing')],
+        ['fmtF1', lin('z', R.f1Hi, R.f1Lo),      'All three tone colours move lower with distance (tone colour 1: 900 → 300 Hz, 2: 2400 → 900 Hz, 3: 4500 → 2400 Hz).', meta('Position of the tone colours', 'z', 'pairing')],
         ['fmtF2', lin('z', R.f2Hi, R.f2Lo),      null],
         ['fmtF3', lin('z', R.f3Hi, R.f3Lo),      null],
-        ['fmtB1', lin('lum', R.bNone, R.bFull),  'All three tone colours are brought out more in intrinsically luminous galaxies.'],
+        ['fmtB1', lin('lum', R.bNone, R.bFull),  'All three tone colours are brought out more (0 to +12 dB) the more luminous the galaxy really is.', meta('Strength of the tone colours', 'lum', 'pairing')],
         ['fmtB2', lin('lum', R.bNone, R.bFull),  null],
         ['fmtB3', lin('lum', R.bNone, R.bFull),  null],
-        ...WIDTHS('ext', 'The width of all three tone colours follows foreground dust in our own Galaxy: more dust in the line of sight, a softer, wider resonance.'),
-        ...SED(true) ] },
+        ...WIDTHS('ext', 'The width of all three tone colours follows the dust of our own Milky Way in front of the galaxy (not dust in the galaxy itself): more dust, a wider, softer resonance.', meta('Width of the tone colours', 'ext', 'pairing')),
+        ...SED() ] },
     // A linear model can only follow a path along which every control moves
     // steadily in one direction. I → E → A and A → O → U are such vowel paths
     // (the full circle I-E-A-O-U is not: the first formant rises and falls
     // again), and two-choice paths are exactly linear.
     { id:'vowels', title:'Singing galaxies: I – E – A',
-      summary:'Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”.',
+      summary:'Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”. Stellar mass sets the pitch, brightness the loudness, Hα emission the note shape, colour the tone.',
       rules:[
         ...path('age', [V['I'], V['E'], V['A']],
-          'The vowel follows stellar age (the 4000 Å break): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.)'),
-        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the voice.'],
-        AMP,
+          'The vowel follows the age of the stars (D4000): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.)', meta('Vowel', 'age', 'pairing'), ['“I”', '“E”', '“A”']),
+        PITCH_MASS, AMP,
         ...path('sf', [SH['Swell'], SH['Pluck']],
-          'The note shape follows star formation (Hα): quiet galaxies swell in like a choir, actively star-forming ones are plucked.'),
+          'The note shape follows Hα emission (mostly newly forming stars): quiet galaxies swell in like a choir, galaxies forming stars are plucked.', meta('Note shape', 'sf', 'pairing'), ['swell', 'pluck']),
         ...path('gr', [TN['Bright'], TN['Mellow']],
-          'The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.') ] },
+          'The tone (the 16 overtones) follows colour: blue galaxies have a bright tone, red ones a mellow one.', meta('Tone (overtones)', 'gr', 'pairing'), ['bright', 'mellow']) ] },
     { id:'vowels-distance', title:'Singing galaxies: A – O – U',
-      summary:'Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”.',
+      summary:'Every galaxy sings a vowel that tells how far away it is: near galaxies an open “A”, those farther off “O”, the most distant a dark “U”. Distance also lowers the pitch (a real effect, enlarged); brightness sets the loudness, size in the sky the note shape, colour the tone.',
       rules:[
         ...path('z', [V['A'], V['O'], V['U']],
-          'The vowel follows distance (redshift): near galaxies sing “A”, then “O”, the farthest “U”. (All nine tone-colour controls move along this path.)'),
-        ['freq',  lin('z', R.pitchHigh, R.pitchLow), 'Pitch follows redshift: the farther the galaxy, the lower the voice.'],
-        AMP,
+          'The vowel follows distance (redshift): near galaxies sing “A”, then “O”, the farthest “U”. (All nine tone-colour controls move along this path.)', meta('Vowel', 'z', 'pairing'), ['“A”', '“O”', '“U”']),
+        PITCH_Z, AMP,
         ...path('ang', [SH['Staccato'], SH['Swell']],
-          'The note shape follows apparent size: galaxies that look small give a short note, large ones a long swell.'),
+          'The note shape follows size in the sky: galaxies that look small give a short note, large ones a long swell.', meta('Note shape', 'ang', 'pairing'), ['short (staccato)', 'swell']),
         ...path('gr', [TN['Bright'], TN['Mellow']],
-          'The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.') ] },
+          'The tone (the 16 overtones) follows colour: blue galaxies have a bright tone, red ones a mellow one.', meta('Tone (overtones)', 'gr', 'pairing'), ['bright', 'mellow']) ] },
     { id:'orchestra', title:'Flute to bell (shape)',
-      summary:'The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two.',
+      summary:'The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two. Stellar mass sets the pitch, brightness the loudness.',
       rules:[
         ...path('sersic', [withRes(IN['Flute']), withRes(IN['Bell'])],
-          'The instrument follows shape (Sérsic index): a flute for spread-out discs, a bell for the most packed galaxies, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)'),
-        ['freq',  lin('mass', R.pitchHigh, R.pitchLow), 'Pitch follows stellar mass: the more massive the galaxy, the lower the note.'],
-        AMP ] },
+          'The instrument follows shape (Sérsic index): a flute for spread-out discs, a bell for the most packed galaxies, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)', meta('Instrument', 'sersic', 'pairing'), ['flute', 'bell']),
+        PITCH_MASS, AMP ] },
     { id:'strings', title:'Violin to piano (star formation)',
-      summary:'How actively a galaxy forms stars chooses its instrument: quiet galaxies are bowed like a violin, star-forming ones struck like a piano.',
+      summary:'How strongly a galaxy forms stars (its Hα emission) chooses its instrument: quiet galaxies are bowed like a violin, star-forming ones struck like a piano. The age of the stars sets the pitch, brightness the loudness.',
       rules:[
         ...path('sf', [withRes(IN['Violin']), withRes(IN['Piano'])],
-          'The instrument follows star formation (Hα): a violin for quiet galaxies, a piano for active ones, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)'),
-        ['freq',  lin('age', R.pitchHigh, R.pitchLow), 'Pitch follows stellar age: the older the stars, the lower the note.'],
-        AMP ] },
+          'The instrument follows Hα emission (mostly newly forming stars): a violin for quiet galaxies, a piano for those forming stars, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)', meta('Instrument', 'sf', 'pairing'), ['violin', 'piano']),
+        PITCH_AGE, AMP ] },
     { id:'voices', title:'Near and far (characters)',
-      summary:'Distance sets the character of the sound: nearby galaxies are warm and close, the most distant a faint, long echo, with every shade in between.',
+      summary:'Distance sets the whole character of the sound — pitch, loudness, note shape, overtones and resonance: nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.',
       rules:[
         ...path('z', [CH['Warm and close'], CH['Distant echo']],
-          'The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. (Pitch, loudness, note shape and the 16 overtones move along this path.)'),
+          'The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. Pitch, loudness, note shape and the 16 overtones all move along this path, so here a far galaxy is quieter and lower whatever its brightness.', meta('Character: pitch, loudness, note shape, overtones', 'z', 'pairing'), ['warm and close', 'distant echo']),
         ...path('z', [withRes(RS['None (plain)']), withRes(RS['Muffled'])],
-          'The resonance follows distance too: plain for near galaxies, muffled for far ones.') ] }
+          'The resonance follows distance too: plain for near galaxies, muffled for far ones.', meta('Resonance', 'z', 'pairing'), ['plain', 'muffled']) ] }
   ];
 
   // ---------- representative examples kept in the file (deterministic farthest-point sampling) ----------
@@ -291,14 +295,24 @@ function buildInPage() {
       // The overtone rule speaks for all 16 overtones: report their median R². (Overtone 1 is
       // almost always the strongest, i.e. nearly constant, so its own R² says little; its
       // error is below 0.02 in amplitude.)
-      rules: M.rules.filter(r => r[2]).map(r => {
-        let r2 = met.r2[outIds.indexOf(r[0])];
-        if (r[0] === 'h0') { const hs = outIds.filter(id => /^h\d/.test(id)).map(id => met.r2[outIds.indexOf(id)]).filter(isFinite).sort((a, b) => a - b); r2 = hs[Math.floor(hs.length / 2)]; }
-        return { out: r[0], text: r[2], r2: (isFinite(r2) ? round(r2) : null) };
+      // A rule speaks for its own output and the untitled ones after it (a vowel
+      // path moves nine controls, the overtone rule sixteen): report the median
+      // R² of those that vary, on the training galaxies and on unseen ones.
+      rules: M.rules.map((r, i) => [r, i]).filter(([r]) => r[2]).map(([r, i]) => {
+        if (!r[3] || !r[3].part || !QUANT[r[3].q] || !['measured', 'direct', 'enlarged', 'pairing'].includes(r[3].kind)) throw new Error(M.id + ': rule for ' + r[0] + ' lacks part / quantity / kind');
+        const outs = [r[0]];
+        for (let j = i + 1; j < M.rules.length && !M.rules[j][2]; j++) outs.push(M.rules[j][0]);
+        const med = (arr) => { const v = arr.filter(x => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
+        const r2 = med(outs.map(id => met.r2[outIds.indexOf(id)]));
+        const r2u = med(outs.map(id => holdR2[outIds.indexOf(id)]));
+        const m = r[3];
+        return { out: r[0], outs, part: m.part, q: m.q, kind: m.kind, text: r[2], ...(m.steps && m.axis ? { steps: m.steps, axis: m.axis } : {}),
+                 r2: r2 === null ? null : round(r2), r2Unseen: r2u === null ? null : round(r2u) };
       }) };
     out.push(file);
   }
-  return { files: out, used: recs.length, total: ALL_RECS.length };
+  const qNames = {}; for (const k of Object.keys(QUANT)) qNames[k] = QUANT[k].name;
+  return { files: out, used: recs.length, total: ALL_RECS.length, qNames };
 }
 
 (async () => {
@@ -326,13 +340,17 @@ function buildInPage() {
     `with the app's own ridge regression (λ = 0.001) in the outputs' perceptual space. Targets come from the physical rules below; ` +
     `several of them use quantities the model cannot see (mass, age, Hα, velocity dispersion, luminosity, physical size), so R² tells how well ` +
     `photometry, shape and redshift predict them. "Unseen" is R² on every 5th galaxy when fitting on the other four fifths.\n\n` +
-    `Load them in the app: Sonification → Data → sound mapping → Linear Regression → Ready-made models, or "Open a saved model" with these files.\n`;
+    `**Kind** says how much physics a rule carries: *measured* — the sound is the measurement itself (the overtones are the galaxy's ` +
+    `observed light in the five SDSS bands); *direct* — the measurement rescaled onto a hearing scale; *enlarged* — a real physical ` +
+    `effect made larger so that it can be heard; *pairing* — a pairing chosen for listening, which nature does not fix ` +
+    `(a heavier galaxy is not "lower" in any physical sense).\n\n` +
+    `Load them in the app: **Teach** → *A · Ready-made models*, or "Open a saved model" with these files.\n`;
   for (const f of res.files) {
-    md += `\n## ${f.preset.title} (\`${f.preset.id}.lr.json\`)\n\n${f.preset.summary}\n\n| Rule | R² (fit) | R² (unseen) |\n|---|---|---|\n`;
+    md += `\n## ${f.preset.title} (\`${f.preset.id}.lr.json\`)\n\n${f.preset.summary}\n\n| Sound | Follows | Kind | Rule | R² (fit) | R² (unseen) |\n|---|---|---|---|---|---|\n`;
     for (const r of f.preset.rules) {
       const i = f.outputIds.indexOf(r.out);
-      const ho = r.out === 'h0' ? null : f.preset.holdout.r2[i];
-      md += `| ${r.text} | ${r.r2 === null ? '—' : r.r2.toFixed(2)}${r.out === 'h0' ? ' (median of 16)' : ''} | ${ho === null ? '—' : ho.toFixed(2)} |\n`;
+      const ho = r.r2Unseen;
+      md += `| ${r.part} | ${res.qNames[r.q]} | ${r.kind} | ${r.text} | ${r.r2 === null ? '—' : r.r2.toFixed(2)}${r.outs.length > 1 ? ` (median of ${r.outs.length})` : ''} | ${ho === null ? '—' : ho.toFixed(2)} |\n`;
     }
   }
   fs.writeFileSync(path.join(ROOT, 'models', 'README.md'), md);

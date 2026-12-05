@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "orchestra",
   "title": "Flute to bell (shape)",
-  "summary": "The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two.",
+  "summary": "The shape of a galaxy chooses its instrument: spread-out discs play like a flute, packed balls like a bell, and everything in between is a blend of the two. Stellar mass sets the pitch, brightness the loudness.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",
@@ -3608,18 +3608,78 @@
   "rules": [
    {
     "out": "fmtF1",
+    "outs": [
+     "fmtF1",
+     "fmtB1",
+     "fmtW1",
+     "fmtF2",
+     "fmtB2",
+     "fmtW2",
+     "fmtF3",
+     "fmtB3",
+     "fmtW3",
+     "envA",
+     "envD",
+     "envS",
+     "envR",
+     "h0",
+     "h1",
+     "h2",
+     "h3",
+     "h4",
+     "h5",
+     "h6",
+     "h7",
+     "h8",
+     "h9",
+     "h10",
+     "h11",
+     "h12",
+     "h13",
+     "h14",
+     "h15"
+    ],
+    "part": "Instrument",
+    "q": "sersic",
+    "kind": "pairing",
     "text": "The instrument follows shape (Sérsic index): a flute for spread-out discs, a bell for the most packed galaxies, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)",
-    "r2": null
+    "steps": [
+     "flute",
+     "bell"
+    ],
+    "axis": {
+     "out": "h1",
+     "units": [
+      0.83714,
+      0
+     ]
+    },
+    "r2": 0.9999866,
+    "r2Unseen": 0.9999876
    },
    {
     "out": "freq",
-    "text": "Pitch follows stellar mass: the more massive the galaxy, the lower the note.",
-    "r2": 0.916405
+    "outs": [
+     "freq"
+    ],
+    "part": "Pitch",
+    "q": "mass",
+    "kind": "pairing",
+    "text": "Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower — as a large instrument sounds lower than a small one.",
+    "r2": 0.916405,
+    "r2Unseen": 0.9122671
    },
    {
     "out": "amp",
-    "text": "Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note.",
-    "r2": 0.9999729
+    "outs": [
+     "amp"
+    ],
+    "part": "Loudness",
+    "q": "app",
+    "kind": "direct",
+    "text": "Loudness follows how bright the galaxy looks to us: about 19 dB from the faintest to the brightest galaxies of the catalogue.",
+    "r2": 0.9999729,
+    "r2Unseen": 0.9999731
    }
   ]
  }

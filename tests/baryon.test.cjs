@@ -424,6 +424,29 @@ const TAP = () => {
     pr.active && pr.n[0] === 22 && pr.n[1] === 31 && pr.title === 'Galaxy portrait' && pr.sameW && pr.keys === 31, pr);
   check('“Galaxy portrait”: massive galaxies really sound lower than low-mass ones', pr.fLow > pr.fHigh * 1.5, [pr.fLow, pr.fHigh]);
   check('the card shows what the model was taught and keeps the list short', pr.design && pr.listed === 20 && /20 more examples/.test(pr.more || ''), pr);
+  const meaning = await page.evaluate((files) => {
+    const kinds = ['measured', 'direct', 'enlarged', 'pairing'], Q = window.__galaxyQuantities;
+    const bad = [];
+    for (const f of files) for (const r of f.preset.rules)
+      if (!r.part || !Q[r.q] || !kinds.includes(r.kind) || !Array.isArray(r.outs) || !r.outs.length) bad.push(f.preset.id + ':' + r.out);
+    // every output a model sets is covered by one of its rules: no part of the sound goes unexplained
+    const uncovered = files.map(f => [f.preset.id, f.outputIds.filter(id => !f.preset.rules.some(r => r.outs.includes(id)))]).filter(x => x[1].length);
+    const list = document.querySelector('#sonifGroups [data-role="presets"] [data-role="rules"]');
+    const items = list ? [...list.querySelectorAll('.teach__rulelist li')].map(li => li.querySelector('.teach__rulehead').textContent) : [];
+    const depthPitch = files.find(f => f.preset.id === 'depth').preset.rules.find(r => r.out === 'freq');
+    const stringsSum = files.find(f => f.preset.id === 'strings').preset.summary;
+    const g = ALL_RECS.find(x => x._raw.lm > 6 && x._raw.d4 > 0.5 && x._raw.vd >= 10 && x._raw.ha > 50);
+    const why = window.__soundWhy(g);
+    return { bad, uncovered, items, enlarged: depthPitch.kind === 'enlarged' && /at most about \d+ %/.test(depthPitch.text) && /enlarged/.test(depthPitch.text),
+             stringsPitch: /age of the stars sets the pitch/.test(stringsSum) && /brightness the loudness/.test(stringsSum),
+             why: why ? why.innerText : '' };
+  }, presetFiles);
+  check('every rule of every model says which part of the sound, which measurement and what kind of link; every one of the 31 controls is covered',
+    meaning.bad.length === 0 && meaning.uncovered.length === 0, meaning);
+  check('a loaded model lists what each part of the sound tells you', meaning.items.length === 14 && /^Pitch ← stellar mass/.test(meaning.items[0]) && meaning.items.some(t => /^Overtones 1–16/.test(t)), meaning.items);
+  check('redshift → pitch is labelled a real effect, enlarged, with its true size; summaries name pitch and loudness too', meaning.enlarged && meaning.stringsPitch, meaning);
+  check('the galaxy card says why a galaxy sounds as it does: value, measurement, place in the catalogue',
+    /Why it sounds like this/i.test(meaning.why) && /Pitch — \d+ Hz/.test(meaning.why) && /stellar mass: .* billion Suns/.test(meaning.why) && /than \d+ % of the galaxies/.test(meaning.why), meaning.why);
   await page.click(G1 + ' >> [data-act="preset-depth"]');
   const dp = await page.evaluate(() => {
     const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);

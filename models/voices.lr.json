@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "voices",
   "title": "Near and far (characters)",
-  "summary": "Distance sets the character of the sound: nearby galaxies are warm and close, the most distant a faint, long echo, with every shade in between.",
+  "summary": "Distance sets the whole character of the sound — pitch, loudness, note shape, overtones and resonance: nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",
@@ -3608,13 +3608,78 @@
   "rules": [
    {
     "out": "freq",
-    "text": "The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. (Pitch, loudness, note shape and the 16 overtones move along this path.)",
-    "r2": 0.9999321
+    "outs": [
+     "freq",
+     "amp",
+     "envA",
+     "envD",
+     "envS",
+     "envR",
+     "h0",
+     "h1",
+     "h2",
+     "h3",
+     "h4",
+     "h5",
+     "h6",
+     "h7",
+     "h8",
+     "h9",
+     "h10",
+     "h11",
+     "h12",
+     "h13",
+     "h14",
+     "h15"
+    ],
+    "part": "Character: pitch, loudness, note shape, overtones",
+    "q": "z",
+    "kind": "pairing",
+    "text": "The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. Pitch, loudness, note shape and the 16 overtones all move along this path, so here a far galaxy is quieter and lower whatever its brightness.",
+    "steps": [
+     "warm and close",
+     "distant echo"
+    ],
+    "axis": {
+     "out": "envR",
+     "units": [
+      0.075,
+      0.625
+     ]
+    },
+    "r2": 0.9999344,
+    "r2Unseen": 0.9999771
    },
    {
     "out": "fmtF1",
+    "outs": [
+     "fmtF1",
+     "fmtB1",
+     "fmtW1",
+     "fmtF2",
+     "fmtB2",
+     "fmtW2",
+     "fmtF3",
+     "fmtB3",
+     "fmtW3"
+    ],
+    "part": "Resonance",
+    "q": "z",
+    "kind": "pairing",
     "text": "The resonance follows distance too: plain for near galaxies, muffled for far ones.",
-    "r2": 0.9999814
+    "steps": [
+     "plain",
+     "muffled"
+    ],
+    "axis": {
+     "out": "fmtF2",
+     "units": [
+      0.67891,
+      0.42446
+     ]
+    },
+    "r2": 0.9999592,
+    "r2Unseen": 0.9999461
    }
   ]
  }

@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "vowels",
   "title": "Singing galaxies: I – E – A",
-  "summary": "Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”.",
+  "summary": "Every galaxy sings a vowel that tells the age of its stars: the youngest say “I”, middle-aged ones “E”, the oldest an open “A”. Stellar mass sets the pitch, brightness the loudness, Hα emission the note shape, colour the tone.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",
@@ -3608,28 +3608,124 @@
   "rules": [
    {
     "out": "fmtF1",
-    "text": "The vowel follows stellar age (the 4000 Å break): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.)",
-    "r2": 0.8316163
+    "outs": [
+     "fmtF1",
+     "fmtB1",
+     "fmtW1",
+     "fmtF2",
+     "fmtB2",
+     "fmtW2",
+     "fmtF3",
+     "fmtB3",
+     "fmtW3"
+    ],
+    "part": "Vowel",
+    "q": "age",
+    "kind": "pairing",
+    "text": "The vowel follows the age of the stars (D4000): young galaxies sing “I”, then “E”, the oldest “A”. (All nine tone-colour controls move along this path.)",
+    "steps": [
+     "“I”",
+     "“E”",
+     "“A”"
+    ],
+    "axis": {
+     "out": "fmtF1",
+     "units": [
+      0.28174,
+      0.43795,
+      0.51211
+     ]
+    },
+    "r2": 0.8166215,
+    "r2Unseen": 0.7947662
    },
    {
     "out": "freq",
-    "text": "Pitch follows stellar mass: the more massive the galaxy, the lower the voice.",
-    "r2": 0.916405
+    "outs": [
+     "freq"
+    ],
+    "part": "Pitch",
+    "q": "mass",
+    "kind": "pairing",
+    "text": "Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower — as a large instrument sounds lower than a small one.",
+    "r2": 0.916405,
+    "r2Unseen": 0.9122671
    },
    {
     "out": "amp",
-    "text": "Loudness follows apparent brightness: the brighter the galaxy looks, the louder the note.",
-    "r2": 0.9999729
+    "outs": [
+     "amp"
+    ],
+    "part": "Loudness",
+    "q": "app",
+    "kind": "direct",
+    "text": "Loudness follows how bright the galaxy looks to us: about 19 dB from the faintest to the brightest galaxies of the catalogue.",
+    "r2": 0.9999729,
+    "r2Unseen": 0.9999731
    },
    {
     "out": "envA",
-    "text": "The note shape follows star formation (Hα): quiet galaxies swell in like a choir, actively star-forming ones are plucked.",
-    "r2": 0.6586836
+    "outs": [
+     "envA",
+     "envD",
+     "envS",
+     "envR"
+    ],
+    "part": "Note shape",
+    "q": "sf",
+    "kind": "pairing",
+    "text": "The note shape follows Hα emission (mostly newly forming stars): quiet galaxies swell in like a choir, galaxies forming stars are plucked.",
+    "steps": [
+     "swell",
+     "pluck"
+    ],
+    "axis": {
+     "out": "envS",
+     "units": [
+      0.9,
+      0.15
+     ]
+    },
+    "r2": 0.6562907,
+    "r2Unseen": 0.6447881
    },
    {
     "out": "h0",
-    "text": "The tone follows colour: blue galaxies have a bright tone, red ones a mellow one.",
-    "r2": 0.9993441
+    "outs": [
+     "h0",
+     "h1",
+     "h2",
+     "h3",
+     "h4",
+     "h5",
+     "h6",
+     "h7",
+     "h8",
+     "h9",
+     "h10",
+     "h11",
+     "h12",
+     "h13",
+     "h14",
+     "h15"
+    ],
+    "part": "Tone (overtones)",
+    "q": "gr",
+    "kind": "pairing",
+    "text": "The tone (the 16 overtones) follows colour: blue galaxies have a bright tone, red ones a mellow one.",
+    "steps": [
+     "bright",
+     "mellow"
+    ],
+    "axis": {
+     "out": "h6",
+     "units": [
+      0.64788,
+      0.02284
+     ]
+    },
+    "r2": 0.9993441,
+    "r2Unseen": 0.9990467
    }
   ]
  }

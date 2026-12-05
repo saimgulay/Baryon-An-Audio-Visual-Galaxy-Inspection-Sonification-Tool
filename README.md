@@ -90,11 +90,17 @@ opens in one drawer on the right.
 
 All nine use every catalogue input and every sound control and were trained —
 deterministically, with the app's own engine — on the 6 174 bundled galaxies
-with valid spectroscopy. Their targets come from physical rules ("the more
-massive, the lower the pitch", "velocity dispersion widens the resonances as it
-widens spectral lines", "young galaxies sing *I*, old ones *A*"). Every rule
+with valid spectroscopy. Their targets come from rules over physical measurements ("the more
+massive, the lower the pitch", "the faster the stars move, the wider the
+resonances", "young galaxies sing *I*, old ones *A*"). Every rule
 and how well the model follows it, on seen and unseen galaxies, is in
-[`models/README.md`](models/README.md). Rebuild them with
+[`models/README.md`](models/README.md) — and in the app, next to the loaded
+model. Each rule is marked as *the measurement itself* (the overtones are the
+galaxy's observed light), *the measurement, rescaled*, *a real effect, enlarged*
+(redshift lowers the frequency of light by at most about a fifth here; the
+models enlarge it so it can be heard) or *a chosen pairing* (heavier → lower is
+a choice for listening, not a law of nature). The galaxy card shows, for any
+galaxy, why it sounds as it does. Rebuild them with
 `node tools/build_presets.cjs`.
 
 ## Repository

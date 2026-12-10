@@ -82,21 +82,26 @@ const TAP = () => {
   const sk = await page.evaluate(() => {
     const K = document.getElementById('soundKey');
     return { visible: !!K && K.offsetParent !== null, head: K.querySelector('.sk__head').textContent, rows: __soundKey.rows(),
-             name: K.querySelector('.sk__name').textContent, sw: K.querySelector('.sk__switch').getAttribute('aria-checked') };
+             name: K.querySelector('.sk__select').value, sw: K.querySelector('.sk__switch').getAttribute('aria-checked') };
   });
   check('a small key on the sky names the model, has a switch, and lists what each part of the sound follows',
-    sk.visible && /What each part of the sound tells you/.test(sk.head) && /Singing galaxies/.test(sk.name) && sk.sw === 'true'
+    sk.visible && /What each part of the sound tells you/.test(sk.head) && sk.name === 'vowels' && sk.sw === 'true'
     && sk.rows.length === 5 && sk.rows[0].part === 'Vowel' && sk.rows[0].follows === 'age of its stars' && sk.rows[1].part === 'Pitch', sk);
   await page.click('#soundKey .sk__switch');
   const offState = await page.evaluate(() => [__sonifActive(), document.querySelector('#soundKey .sk__switch').getAttribute('aria-checked')]);
   await page.click('#soundKey .sk__switch');
   check('the switch turns the mapping off and on', offState[0] === false && offState[1] === 'false' && await page.evaluate(() => __sonifActive()), offState);
-  await page.click('#soundKey .sk__model');
-  await page.waitForTimeout(400);
-  const teachOpen = await page.evaluate(() => document.getElementById('sonifPanel').classList.contains('open') && __sonifState().groups.length === 1 && __sonifState().groups[0].mode === 'lr');
-  check('the model name opens Teach (no extra group)', teachOpen, teachOpen);
-  await page.click('#sonifClose');
-  await page.waitForTimeout(300);
+  const teachCheck = async () => { await page.waitForTimeout(400); const r = await page.evaluate(() => document.getElementById('sonifPanel').classList.contains('open') && __sonifState().groups.length === 1 && __sonifState().groups[0].mode === 'lr'); await page.click('#sonifClose'); await page.waitForTimeout(300); return r; };
+  await page.click('#soundKey .sk__teach');
+  const viaLink = await teachCheck();
+  await page.selectOption('#soundKey .sk__select', '__teach');
+  const viaPick = await teachCheck();
+  const pickBack = await page.evaluate(() => document.querySelector('#soundKey .sk__select').value);
+  check('the key leads into Teach, from its link and from “Teach your own model…” in the dropdown', viaLink && viaPick && pickBack === 'vowels', [viaLink, viaPick, pickBack]);
+  await page.selectOption('#soundKey .sk__select', 'strings');
+  const picked = await page.evaluate(() => { const S = __sonifState(); return { groups: S.groups.length, preset: S.groups[0].lr.preset && S.groups[0].lr.preset.id, parts: __soundKey.rows().map(r => r.part) }; });
+  check('the dropdown loads another ready-made model into the same group', picked.groups === 1 && picked.preset === 'strings' && picked.parts[0] === 'Instrument', picked);
+  await page.selectOption('#soundKey .sk__select', 'vowels');
   await page.click('#soundKey .sk__item >> nth=1 >> button');
   const more = await page.textContent('#soundKey .sk__more');
   check('a line opens to the full rule', /Pitch follows stellar mass/.test(more) && /Stellar mass:/.test(more), more);

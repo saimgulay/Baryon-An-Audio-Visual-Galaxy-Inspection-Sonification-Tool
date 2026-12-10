@@ -1010,7 +1010,7 @@ body{ background:var(--bg); }
 
 /* ---- the sound key: what each part of the sound tells you, quietly on the sky ---- */
 .sk{ position:absolute; left:var(--space-3); bottom:var(--space-3); z-index:var(--z-hud);
-  width:min(19rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
+  width:min(20.5rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
   display:flex; flex-direction:column; overflow:hidden;
   background:color-mix(in srgb, var(--glass) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
   border:1px solid var(--border-subtle); border-radius:var(--radius-md); box-shadow:var(--shadow-1);
@@ -1023,13 +1023,16 @@ body{ background:var(--bg); }
 .sk__knob{ position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff;
   box-shadow:0 1px 2px rgba(0,0,0,.35); transition:transform var(--dur-base) var(--ease-out); }
 .sk__switch[aria-checked="true"] .sk__knob{ transform:translateX(14px); }
-.sk__model{ flex:1; min-width:0; display:flex; align-items:center; gap:4px; min-height:0; height:auto; padding:3px 6px;
-  background:transparent; border:0; border-radius:var(--radius-sm); color:var(--text); font:inherit; font-weight:var(--fw-semibold);
-  text-align:left; cursor:pointer; }
-@media (hover:hover){ .sk__model:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); } }
-.sk__name{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.sk__model .icon{ flex:none; width:14px; height:14px; color:var(--text-secondary); }
-.sk.is-off .sk__name{ color:var(--text-secondary); }
+.sk__select{ flex:1; min-width:0; height:28px; min-height:0; padding:0 6px; font:inherit; font-weight:var(--fw-semibold);
+  color:var(--text); background:var(--surface-inset); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
+  text-overflow:ellipsis; cursor:pointer; }
+.sk.is-off .sk__select{ color:var(--text-secondary); }
+.sk__teach{ display:flex; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-height:0; height:auto; margin-top:2px;
+  padding:7px var(--space-3); background:transparent; border:0; border-top:1px solid var(--border-subtle); border-radius:0;
+  color:var(--text-secondary); font:inherit; text-align:left; cursor:pointer; }
+.sk__teach b{ color:var(--accent); }
+.sk__teach .icon{ width:14px; height:14px; color:var(--accent); }
+@media (hover:hover){ .sk__teach:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); color:var(--text); } }
 .sk__fold{ flex:none; }
 .sk__fold .icon{ transition:transform var(--dur-base) var(--ease-out); }
 .sk.is-folded .sk__fold .icon{ transform:rotate(180deg); }
@@ -8593,6 +8596,33 @@ layout(); dirty=true; display();
       return S.groups.some(x => x.mode !== 'lr' && x.inputs.length && x.outputs.length) ? 'Your own mapping' : 'No model yet';
     }
 
+    // The ready-made models in a dropdown, plus a way into Teach to make your own.
+    const openTeach = ()=>{ if(window.__openLinearRegression) window.__openLinearRegression(); };
+    function picker(S){
+      const g = S.groups.find(x => x.mode === 'lr');
+      const curId = g && g.lr.trained && g.lr.preset ? g.lr.preset.id : '';
+      const sel = el('select', { class:'sk__select', 'aria-label':'Sonification model', title:'Choose a model' });
+      if(!curId) sel.append(el('option', { value:'', text: modelName(S) }));
+      const ready = el('optgroup', { label:'Ready-made models' });
+      for(const P of LR_PRESETS){
+        const o = el('option', { value:P.preset.id, text:P.preset.title });
+        if(P.preset.id === curId) o.selected = true;
+        ready.append(o);
+      }
+      sel.append(ready, el('optgroup', { label:'Your own' }, el('option', { value:'__teach', text:'Teach your own model…' })));
+      sel.addEventListener('change', ()=>{
+        if(sel.value === '__teach'){ sel.value = curId; openTeach(); return; }
+        if(!sel.value) return;
+        const St = window.__sonifState();
+        let grp = St.groups.find(x => x.mode === 'lr');
+        if(!grp){ grp = St.groups[0]; grp.mode = 'lr'; }
+        loadPreset(grp, sel.value);
+        if(window.__sonifRefresh) window.__sonifRefresh();
+        refresh(true);
+      });
+      return sel;
+    }
+
     function render(){
       const S = window.__sonifState();
       root.textContent = '';
@@ -8608,10 +8638,7 @@ layout(); dirty=true; display();
         if(b) b.click();
         refresh(true);
       });
-      const model = el('button', { type:'button', class:'sk__model', title:'Choose or change the model in Teach' },
-        el('span', { class:'sk__name', text: modelName(S) }));
-      model.append(icon('chevron-right'));
-      model.addEventListener('click', ()=>{ if(window.__openLinearRegression) window.__openLinearRegression(); });
+      const model = picker(S);
       const fold = el('button', { type:'button', class:'btn--ghost icon-btn sk__fold', 'aria-expanded': String(!folded), 'aria-controls':'soundKeyBody',
         title: folded ? 'Show what each part of the sound tells you' : 'Fold' }, el('span', { class:'visually-hidden', text:'Show or hide' }));
       fold.append(icon('chevron-down'));
@@ -8645,6 +8672,13 @@ layout(); dirty=true; display();
           ul.append(li);
         }
         body.append(ul);
+      }
+      {
+        const go = el('button', { type:'button', class:'sk__teach' },
+          el('span', { text:'How it works, or teach your own: ' }), el('b', { text:'Teach' }));
+        go.append(icon('chevron-right'));
+        go.addEventListener('click', openTeach);
+        body.append(go);
       }
       root.append(body);
     }

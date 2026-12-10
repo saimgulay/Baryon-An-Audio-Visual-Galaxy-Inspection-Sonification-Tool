@@ -730,6 +730,12 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 .teach__path-k{ display:inline-flex; align-items:center; justify-content:center; width:2.25rem; height:2.25rem; border-radius:50%;
   background:var(--accent); color:var(--surface-raised); font-weight:var(--fw-semibold); }
 .teach__path b{ display:block; font-weight:var(--fw-semibold); color:var(--text); }
+/* "Teach your own" is the path people miss: give it the filled, primary look */
+.teach .teach__path--own{ background:var(--primary); border-color:var(--primary); }
+.teach .teach__path--own:hover{ border-color:var(--primary); filter:brightness(1.08); }
+.teach__path--own .teach__path-k{ background:var(--on-primary); color:var(--primary); }
+.teach__path--own b, .teach__path.teach__path--own span span{ color:var(--on-primary); }
+.teach__ownrow{ margin-top:var(--space-2); }
 .teach__path span span{ display:block; font-size:var(--fs-body); color:var(--text-secondary); line-height:var(--lh-body); }
 .teach__steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--space-1); }
 .teach .teach__stepbtn{ width:100%; display:grid; grid-template-columns:2rem 1fr auto; gap:var(--space-3); align-items:center;
@@ -7902,14 +7908,14 @@ layout(); dirty=true; display();
       'Every galaxy has measurements: how far it is, how bright, what colour. Teach turns them into sound. You show the app a few galaxies and how each should sound; it works out the rule and plays every other galaxy by it.' }));
     const paths = el('div', { class:'teach__paths' });
     const pathBtn = (letter, head, sub, act, key)=>{
-      const b = btn('', ()=> goTo(key), { cls:'teach__path', act });
+      const b = btn('', ()=> goTo(key), { cls:'teach__path' + (act === 'go-own' ? ' teach__path--own' : ''), act });
       b.textContent = '';
       b.append(el('span', { class:'teach__path-k', 'aria-hidden':'true', text: letter }),
                el('span', null, el('b', { text: head }), el('span', { text: sub })));
       return b;
     };
     if(LR_PRESETS.length) paths.append(pathBtn('A', 'Use a ready-made model', 'One click, then click galaxies to hear them.', 'go-models', 'models'));
-    paths.append(pathBtn(LR_PRESETS.length ? 'B' : '→', 'Teach your own', 'Four steps, shown below.', 'go-own', '1'));
+    paths.append(pathBtn(LR_PRESETS.length ? 'B' : '→', 'Teach your own', 'Show a few galaxies and how each should sound. Four steps.', 'go-own', '1'));
     guide.append(paths);
     const ol = el('ol', { class:'teach__steps', 'aria-label':'Steps' });
     for(const x of STEPS){
@@ -7969,14 +7975,14 @@ layout(); dirty=true; display();
         if(api && api.updateStatus) api.updateStatus();
       }, { cls:'btn--sm btn--ghost', icon:'undo', act:'preset-undo' }));
       pbox.append(prow);
+      pbox.append(el('div', { class:'teach__row teach__ownrow' },
+        btn('B · Teach your own model', ()=> goTo('1'), { cls:'btn--sm btn--primary', icon:'down', act:'go-own2' }),
+        el('span', { class:'teach__p teach__p--sub', text:'Show a few galaxies and how each should sound.' })));
       if(grp.lr.preset){
         pbox.append(el('p', { class:'teach__p', 'data-role':'preset-summary' }, el('b', { text: grp.lr.preset.title + '. ' }), document.createTextNode(grp.lr.preset.summary)));
         if(grp.lr.preset.rules && grp.lr.preset.rules.length) pbox.append(rulesList(grp.lr.preset));
         pbox.append(el('p', { class:'teach__p teach__p--sub', text:'Click a galaxy in the sky: its card shows, line by line, why it sounds as it does.' }));
       }
-      pbox.append(el('div', { class:'teach__row' },
-        el('span', { class:'teach__p teach__p--sub', text:'B · Or teach your own:' }),
-        btn('Go to step 1', ()=> goTo('1'), { cls:'btn--sm', icon:'down', act:'go-own2' })));
       host.append(pbox);
     }
 
@@ -8627,7 +8633,11 @@ layout(); dirty=true; display();
       }
       sel.append(ready, el('optgroup', { label:'Your own' }, el('option', { value:'__teach', text:'Teach your own model…' })));
       sel.addEventListener('change', ()=>{
-        if(sel.value === '__teach'){ sel.value = curId; openTeach(); return; }
+        if(sel.value === '__teach'){
+          sel.value = curId; openTeach();
+          setTimeout(()=>{ const b = document.querySelector('#sonifPanel [data-act="go-own"]'); if(b) b.click(); }, 350);
+          return;
+        }
         if(!sel.value) return;
         const St = window.__sonifState();
         let grp = St.groups.find(x => x.mode === 'lr');

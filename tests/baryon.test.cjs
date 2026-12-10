@@ -1,5 +1,5 @@
 /*
- * Baryon end-to-end checks — runs the real sky_patch_interactive.html in
+ * Baryon end-to-end checks: runs the real sky_patch_interactive.html in
  * headless Chromium and verifies the sonification logic, routing, dataset
  * loading, keyboard shortcuts and the audio safety ceiling.
  *
@@ -73,7 +73,7 @@ const TAP = () => {
              notes: document.getElementById('oscActive').getAttribute('aria-pressed'),
              offBtn: !document.getElementById('sonifOff').hidden, applyHidden: document.getElementById('sonifApply').hidden };
   });
-  check('a first click on a galaxy plays it — no set-up', oob.played.length === 1, oob);
+  check('a first click on a galaxy plays it, no set-up', oob.played.length === 1, oob);
   check('out of the box group 1 is the ready-made “Singing galaxies” model, on, and galaxies differ in pitch and vowel',
     oob.active && oob.groups === 1 && oob.mode === 'lr' && /vowels$/.test(oob.name) && oob.nIn === 22 && oob.nOut === 31 && oob.distinct > 50 && oob.vowels > 4 && oob.offBtn && oob.applyHidden, oob);
   check('route notes are on by default', oob.notes === 'true', oob.notes);
@@ -351,7 +351,7 @@ const TAP = () => {
   const chipCounts = await page.evaluate(() => [document.querySelectorAll('#sonifGroups .ic .chip').length, document.querySelectorAll('#sonifGroups .oc .chip').length,
     document.querySelector('#sonifGroups .ic .chip').tagName, document.querySelector('#sonifGroups .ic .chip').title]);
   check('all 22 inputs and 31 outputs stay available, as buttons with plain-language tooltips',
-    chipCounts[0] === 22 && chipCounts[1] === 31 && chipCounts[2] === 'BUTTON' && /—/.test(chipCounts[3]), chipCounts);
+    chipCounts[0] === 22 && chipCounts[1] === 31 && chipCounts[2] === 'BUTTON' && /: /.test(chipCounts[3]), chipCounts);
   const chip = (box, label) => page.click(`${G1} >> .${box} .chip:text-is("${label}")`);
   await chip('ic', 'redshift z'); await chip('oc', 'Base frequency');
   const alike = await page.textContent(F + ' >> [data-role="alike"]');
@@ -380,7 +380,7 @@ const TAP = () => {
   await page.click(F + ' >> .teach__examples li >> nth=1 >> [data-act="remove"]');
   await page.click(F + ' >> .teach__examples li >> nth=0 >> [data-act="remove"]');
   check('examples can be removed', (await grp0()).n === 0);
-  // several inputs, several outputs — chosen with the card's own chips
+  // several inputs, several outputs: chosen with the card's own chips
   await chip('ic', 'colour g−r'); await chip('ic', 'Sérsic n');
   await chip('oc', 'Amplitude'); await chip('oc', 'Release');
   check('needs K+1 examples and says why', /You chose 3 inputs, so at least 4 examples are needed/.test(await page.textContent(F + ' >> [data-role="count"]')));
@@ -483,7 +483,7 @@ const TAP = () => {
   check('a loaded model lists what each part of the sound tells you', meaning.items.length === 14 && /^Pitch ← stellar mass/.test(meaning.items[0]) && meaning.items.some(t => /^Overtones 1–16/.test(t)), meaning.items);
   check('redshift → pitch is labelled a real effect, enlarged, with its true size; summaries name pitch and loudness too', meaning.enlarged && meaning.stringsPitch, meaning);
   check('the galaxy card says why a galaxy sounds as it does: value, measurement, place in the catalogue',
-    /Why it sounds like this/i.test(meaning.why) && /Pitch — \d+ Hz/.test(meaning.why) && /stellar mass: .* billion Suns/.test(meaning.why) && /than \d+ % of the galaxies/.test(meaning.why), meaning.why);
+    /Why it sounds like this/i.test(meaning.why) && /Pitch: \d+ Hz/.test(meaning.why) && /stellar mass: .* billion Suns/.test(meaning.why) && /than \d+ % of the galaxies/.test(meaning.why), meaning.why);
   await page.click(G1 + ' >> [data-act="preset-depth"]');
   const dp = await page.evaluate(() => {
     const sorted = ALL_RECS.slice().sort((a, b) => a.redshift - b.redshift);
@@ -526,7 +526,7 @@ const TAP = () => {
              visible: r.top >= pb.top - 4 && r.top < pb.bottom, focusInCard: cardEl.contains(document.activeElement),
              hint: cardEl.querySelector('.sg-modehint').textContent };
   });
-  check('it opens the mapping panel with group 1 in Linear Regression mode — no extra group — in view and focused',
+  check('it opens the mapping panel with group 1 in Linear Regression mode (no extra group) in view and focused',
     found.open && found.lrIndex === 0 && found.keptDefault && found.visible && found.focusInCard && /works out the rule itself/.test(found.hint), found);
   await page.click('#sonifClose');
   check('the navigation rail has Teach and Map side by side', /Teach/.test(await page.textContent('#mlLR')) && /Map/.test(await page.textContent('#mlSem')));

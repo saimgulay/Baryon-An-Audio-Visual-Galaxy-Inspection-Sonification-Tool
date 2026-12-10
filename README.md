@@ -21,8 +21,8 @@ click any of its 6 377 galaxies, and hear it.
 ## What it does
 
 Every galaxy in the field is a real spectroscopic measurement (SDSS DR8 with
-the MPA-JHU value-added catalogue). Baryon draws them physically — Sérsic light
-profiles and Lupton colour — and turns their properties into sound: brightness,
+the MPA-JHU value-added catalogue). Baryon draws them physically (Sérsic light
+profiles and Lupton colour) and turns their properties into sound: brightness,
 colour, distance, size, shape, mass, the age of their stars, how actively they
 form stars.
 
@@ -32,7 +32,7 @@ form stars.
 | **Always know what you hear** | A small key on the sky says what each part of the sound tells you: one line per part (Vowel ← age of its stars, Pitch ← stellar mass, …). Tap a line for the full rule; fold it away to one line. |
 | **Teach the sound** | Linear Regression for people who have never heard of it. Pick the kind of galaxies you want (*blue star-forming discs*, *red quiet ellipticals*, *giants*, …), give them a sound by name (*vowel A*, *violin*, *pluck*, *high*, …), and the app learns the rule, says it in a sentence and plays it across the whole catalogue. |
 | **Nine ready-made models** | One click each: *Galaxy portrait*, *Mass and structure*, *Stars: age and birth*, *Distance and depth*, *Singing galaxies* (vowels by age, or by distance), *Flute to bell*, *Violin to piano*, *Near and far*. |
-| **Map it yourself** | Wire any of 22 catalogue values to any of 31 sound controls (pitch, loudness, envelope, three formants, sixteen overtones) — directly, as a profile, or by regression. |
+| **Map it yourself** | Wire any of 22 catalogue values to any of 31 sound controls (pitch, loudness, envelope, three formants, sixteen overtones): directly, as a profile, or by regression. |
 | **Routes through space** | Click a start galaxy and an end galaxy; Baryon finds a path through 3-D comoving space and plays every stop, the rhythm following the real distances. |
 | **Safe to listen** | A level check, a hard output ceiling (default −12 dBFS), an optional EQ and a *Mute all* button that silences everything instantly. |
 
@@ -42,23 +42,23 @@ form stars.
 <td width="50%"><img src="docs/screenshots/baryon-learned.png" alt="What the model was taught: the vowel follows stellar age, pitch follows stellar mass, each with how closely it is followed"></td>
 </tr>
 <tr>
-<td><b>Teach</b> — a guide on top: use a ready-made model, or teach your own in four steps, each with its state and what to do next.</td>
-<td><b>What it learned</b> — every rule in plain words, with how closely the model follows it.</td>
+<td><b>Teach</b>: a guide on top: use a ready-made model, or teach your own in four steps, each with its state and what to do next.</td>
+<td><b>What it learned</b>: every rule in plain words, with how closely the model follows it.</td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/baryon-route.png" alt="A route planned through the field from a start to an end galaxy, playing"></td>
 <td align="center"><img src="docs/screenshots/baryon-phone.png" alt="Baryon on a phone: the rail becomes a bottom tab bar" width="46%"></td>
 </tr>
 <tr>
-<td><b>Route</b> — three clicks: start, end, Start.</td>
-<td><b>Phone</b> — the same app, with a bottom tab bar.</td>
+<td><b>Route</b>: three clicks: start, end, Start.</td>
+<td><b>Phone</b>: the same app, with a bottom tab bar.</td>
 </tr>
 </table>
 
 ## Start in thirty seconds
 
 1. **[Open Baryon](https://saimgulay.github.io/Baryon-An-Audio-Visual-Galaxy-Inspection-Sonification-Tool/)**
-   — or download this repository and open `sky_patch_interactive.html`.
+  , or download this repository and open `sky_patch_interactive.html`.
 2. **Click any galaxy.** It sings: young stars say "I", old ones "A", and
    heavier galaxies sing lower (the ready-made *Singing galaxies* model is on from the start).
    Too loud or too quiet? **Level** on the left. **Mute all** is at the top right.
@@ -66,8 +66,8 @@ form stars.
    by showing a few galaxies and how each should sound.
 4. **Route** on the left → click a galaxy, click another, press **Start**.
 
-Everything lives on the rail at the left — **Sky**, **Data** · **Teach**, **Map**,
-**Voice**, **Route** · **Level**, **EQ** · **Access**, **Help**, **About** — and
+Everything lives on the rail at the left (**Sky**, **Data** · **Teach**, **Map**,
+**Voice**, **Route** · **Level**, **EQ** · **Access**, **Help**, **About**) and
 opens in one drawer on the right.
 
 ## The idea
@@ -100,7 +100,7 @@ attention showed no clear differences.
   concentration, Lupton asinh colour or a CIE 1931 SED colour.
 - **Synth.** Web Audio additive synthesis (16 harmonics), ADSR, three formant
   filters, a five-band EQ, a limiter with its make-up gain removed and a
-  sample-peak ceiling — no sample leaves the app above the cap.
+  sample-peak ceiling, no sample leaves the app above the cap.
 - **Mapping.** Inputs are scaled to the active catalogue's 1st–99th percentile
   (log scale for fluxes and radii); pitch maps in octaves, levels in decibels.
 - **Regression.** Closed-form ridge regression `W = (XᵀX + λI)⁻¹ XᵀY`, learned on
@@ -110,13 +110,12 @@ attention showed no clear differences.
 
 ### Ready-made models
 
-All nine use every catalogue input and every sound control and were trained —
-deterministically, with the app's own engine — on the 6 174 bundled galaxies
+All nine use every catalogue input and every sound control and were trained (deterministically, with the app's own engine) on the 6 174 bundled galaxies
 with valid spectroscopy. Their targets come from rules over physical measurements ("the more
 massive, the lower the pitch", "the faster the stars move, the wider the
 resonances", "young galaxies sing *I*, old ones *A*"). Every rule
 and how well the model follows it, on seen and unseen galaxies, is in
-[`models/README.md`](models/README.md) — and in the app, next to the loaded
+[`models/README.md`](models/README.md), and in the app, next to the loaded
 model. Each rule is marked as *the measurement itself* (the overtones are the
 galaxy's observed light), *the measurement, rescaled*, *a real effect, enlarged*
 (redshift lowers the frequency of light by at most about a fifth here; the
@@ -146,7 +145,7 @@ Documentation: the in-app **Help** drawer covers every control; more in the
 
 ## Tests
 
-`tests/baryon.test.cjs` drives the real page in headless Chromium — about a
+`tests/baryon.test.cjs` drives the real page in headless Chromium: about a
 hundred checks: the sound of a first click, the mapping and its scales, the
 regression and its file format, the nine models and their generalisation to
 unseen galaxies, teaching by example through the interface, routes, dataset
@@ -168,7 +167,7 @@ Hogg 1999. Vowel formants: Peterson & Barney 1952.
 
 ## License
 
-**Baryon Non-Commercial Attribution License v1.0** — CC BY-NC 4.0 style, with
+**Baryon Non-Commercial Attribution License v1.0**: CC BY-NC 4.0 style, with
 two binding extras: attribution is mandatory for any use, and commercial use
 requires prior written permission. See [`LICENSE`](LICENSE).
 
@@ -180,4 +179,4 @@ Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Contact
 
-Saim Gülay — gulaysaim@hotmail.com
+Saim Gülay: gulaysaim@hotmail.com

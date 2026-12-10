@@ -3566,7 +3566,7 @@
  "preset": {
   "id": "voices",
   "title": "Near and far (characters)",
-  "summary": "Distance sets the whole character of the sound — pitch, loudness, note shape, overtones and resonance: nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.",
+  "summary": "Distance sets the whole character of the sound (pitch, loudness, note shape, overtones and resonance): nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.",
   "trainedOn": 6174,
   "holdout": {
    "scheme": "fit on 4 of every 5 galaxies, scored on the 5th",

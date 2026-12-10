@@ -3665,7 +3665,7 @@
     "part": "Pitch",
     "q": "mass",
     "kind": "pairing",
-    "text": "Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower — as a large instrument sounds lower than a small one.",
+    "text": "Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower, as a large instrument sounds lower than a small one.",
     "r2": 0.916405,
     "r2Unseen": 0.9122671
    },

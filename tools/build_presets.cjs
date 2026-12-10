@@ -7,7 +7,7 @@
  * of the bundled catalogue becomes one training example:
  *   inputs  = all 22 catalogue inputs of the app (as the app reads them)
  *   outputs = all 31 oscillator parameters, set by PHYSICAL RULES from
- *             quantities measured for that galaxy — including ones the
+ *             quantities measured for that galaxy: including ones the
  *             model cannot see directly (stellar mass, D4000 age index,
  *             Hα emission, velocity dispersion, luminosity, physical
  *             size), so the regression has to learn how photometry,
@@ -67,9 +67,9 @@ function buildInPage() {
   const sedUnit = (k) => (g) => Math.max(0, 1 + 20 * Math.log10(Math.max(g._harm[k], 1e-6)) / 48);
 
   // Every rule that carries a text also carries:
-  //   part — the part of the sound it sets, in words
-  //   q    — the physical quantity it follows (a key of window.__galaxyQuantities)
-  //   kind — 'measured'  the sound carries the measurement itself (the overtones are the spectrum)
+  //   part: the part of the sound it sets, in words
+  //   q:    the physical quantity it follows (a key of window.__galaxyQuantities)
+  //   kind: 'measured'  the sound carries the measurement itself (the overtones are the spectrum)
   //          'direct'    the measurement, rescaled onto a hearing scale (brightness → loudness)
   //          'enlarged'  a real physical effect, made larger so that it can be heard
   //          'pairing'   a pairing chosen for listening; nature does not fix it
@@ -115,13 +115,13 @@ function buildInPage() {
   }
   const V = CHOICES.vowel, SH = CHOICES.shape, TN = CHOICES.tone, IN = CHOICES.instrument, CH = CHOICES.character, RS = CHOICES.reson;
   const PITCH_MASS = ['freq', lin('mass', R.pitchHigh, R.pitchLow),
-    'Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower — as a large instrument sounds lower than a small one.',
+    'Pitch follows stellar mass, from 622 Hz for the lightest galaxies to 110 Hz for the heaviest: the heavier, the lower, as a large instrument sounds lower than a small one.',
     meta('Pitch', 'mass', 'pairing')];
   const PITCH_AGE = ['freq', lin('age', R.pitchHigh, R.pitchLow),
     'Pitch follows the age of the stars (D4000), from 622 Hz for the youngest to 110 Hz for the oldest: the older, the lower.',
     meta('Pitch', 'age', 'pairing')];
   const PITCH_Z = ['freq', lin('z', R.pitchHigh, R.pitchLow),
-    `Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real — the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency — but the size is not: in this catalogue the real lowering is at most about ${zHiPct} %, here it is enlarged to 2.5 octaves so that it can be heard.`,
+    `Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real (the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency), but the size is not: in this catalogue the real lowering is at most about ${zHiPct} %, here it is enlarged to 2.5 octaves so that it can be heard.`,
     meta('Pitch', 'z', 'enlarged')];
 
   const MODELS = [
@@ -223,7 +223,7 @@ function buildInPage() {
           'The instrument follows Hα emission (mostly newly forming stars): a violin for quiet galaxies, a piano for those forming stars, a blend in between. (Note shape, the 16 overtones and the resonances move along this path.)', meta('Instrument', 'sf', 'pairing'), ['violin', 'piano']),
         PITCH_AGE, AMP ] },
     { id:'voices', title:'Near and far (characters)',
-      summary:'Distance sets the whole character of the sound — pitch, loudness, note shape, overtones and resonance: nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.',
+      summary:'Distance sets the whole character of the sound (pitch, loudness, note shape, overtones and resonance): nearby galaxies are warm and close, the most distant a faint, long, muffled echo. Here loudness follows distance, not brightness.',
       rules:[
         ...path('z', [CH['Warm and close'], CH['Distant echo']],
           'The character follows distance: “warm and close” for near galaxies, “distant echo” for the farthest. Pitch, loudness, note shape and the 16 overtones all move along this path, so here a far galaxy is quieter and lower whatever its brightness.', meta('Character: pitch, loudness, note shape, overtones', 'z', 'pairing'), ['warm and close', 'distant echo']),
@@ -340,9 +340,9 @@ function buildInPage() {
     `with the app's own ridge regression (λ = 0.001) in the outputs' perceptual space. Targets come from the physical rules below; ` +
     `several of them use quantities the model cannot see (mass, age, Hα, velocity dispersion, luminosity, physical size), so R² tells how well ` +
     `photometry, shape and redshift predict them. "Unseen" is R² on every 5th galaxy when fitting on the other four fifths.\n\n` +
-    `**Kind** says how much physics a rule carries: *measured* — the sound is the measurement itself (the overtones are the galaxy's ` +
-    `observed light in the five SDSS bands); *direct* — the measurement rescaled onto a hearing scale; *enlarged* — a real physical ` +
-    `effect made larger so that it can be heard; *pairing* — a pairing chosen for listening, which nature does not fix ` +
+    `**Kind** says how much physics a rule carries: *measured*: the sound is the measurement itself (the overtones are the galaxy's ` +
+    `observed light in the five SDSS bands); *direct*: the measurement rescaled onto a hearing scale; *enlarged*: a real physical ` +
+    `effect made larger so that it can be heard; *pairing*: a pairing chosen for listening, which nature does not fix ` +
     `(a heavier galaxy is not "lower" in any physical sense).\n\n` +
     `Load them in the app: **Teach** → *A · Ready-made models*, or "Open a saved model" with these files.\n`;
   for (const f of res.files) {
@@ -350,7 +350,7 @@ function buildInPage() {
     for (const r of f.preset.rules) {
       const i = f.outputIds.indexOf(r.out);
       const ho = r.r2Unseen;
-      md += `| ${r.part} | ${res.qNames[r.q]} | ${r.kind} | ${r.text} | ${r.r2 === null ? '—' : r.r2.toFixed(2)}${r.outs.length > 1 ? ` (median of ${r.outs.length})` : ''} | ${ho === null ? '—' : ho.toFixed(2)} |\n`;
+      md += `| ${r.part} | ${res.qNames[r.q]} | ${r.kind} | ${r.text} | ${r.r2 === null ? '–' : r.r2.toFixed(2)}${r.outs.length > 1 ? ` (median of ${r.outs.length})` : ''} | ${ho === null ? '–' : ho.toFixed(2)} |\n`;
     }
   }
   fs.writeFileSync(path.join(ROOT, 'models', 'README.md'), md);
@@ -358,7 +358,7 @@ function buildInPage() {
   const outIds = res.files[0].outputIds;
   for (const f of res.files) {
     const r2 = f.metrics.r2;
-    const line = (ids) => ids.map(id => `${id} ${r2[outIds.indexOf(id)] === null ? '—' : r2[outIds.indexOf(id)].toFixed(2)}`).join('  ');
+    const line = (ids) => ids.map(id => `${id} ${r2[outIds.indexOf(id)] === null ? '–' : r2[outIds.indexOf(id)].toFixed(2)}`).join('  ');
     console.log(`\n${f.preset.title}`);
     console.log('  ' + line(['freq', 'amp', 'envA', 'envD', 'envS', 'envR']));
     console.log('  ' + line(['fmtF1', 'fmtB1', 'fmtW1', 'fmtF2', 'fmtB2', 'fmtW2', 'fmtF3', 'fmtB3', 'fmtW3']));

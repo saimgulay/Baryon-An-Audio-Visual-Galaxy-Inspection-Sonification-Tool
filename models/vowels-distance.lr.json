@@ -3647,7 +3647,7 @@
     "part": "Pitch",
     "q": "z",
     "kind": "enlarged",
-    "text": "Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real — the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency — but the size is not: in this catalogue the real lowering is at most about 19 %, here it is enlarged to 2.5 octaves so that it can be heard.",
+    "text": "Pitch follows distance (redshift), from 622 Hz for the nearest galaxies to 110 Hz for the farthest. The direction is real (the light of a galaxy at redshift z reaches us at 1/(1+z) of its frequency), but the size is not: in this catalogue the real lowering is at most about 19 %, here it is enlarged to 2.5 octaves so that it can be heard.",
     "r2": 0.9999867,
     "r2Unseen": 0.9999854
    },

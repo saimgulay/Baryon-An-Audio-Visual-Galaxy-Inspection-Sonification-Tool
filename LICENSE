@@ -1,4 +1,4 @@
-Baryon — A Galaxy Inspector & Sonification Tool
+Baryon: A Galaxy Inspector & Sonification Tool
 Copyright (c) 2026 Saim Gülay. All rights reserved.
 
 ================================================================================
@@ -55,7 +55,7 @@ underlying CC BY-NC 4.0 text, this document prevails.
         derivative work that uses, depends on, was generated with, or
         was substantially informed by the Work, in the form:
 
-            "Built with Baryon — A Galaxy Inspector & Sonification Tool
+            "Built with Baryon: A Galaxy Inspector & Sonification Tool
              by Saim Gülay (2026). https://github.com/<repo-url>"
 
         or, in academic contexts, the citation in CITATION.cff;
@@ -73,7 +73,7 @@ underlying CC BY-NC 4.0 text, this document prevails.
    manner that constitutes Commercial Use without prior written
    permission from the Author.
 
-5. COMMERCIAL USE — REQUIRES PRIOR WRITTEN PERMISSION
+5. COMMERCIAL USE: REQUIRES PRIOR WRITTEN PERMISSION
 
    Commercial Use of the Work, in whole or in part, including any
    Adapted Material, REQUIRES prior, explicit, written permission from

@@ -1008,71 +1008,50 @@ body{ background:var(--bg); }
 .sky-chip, #camHUD{ border-radius:var(--radius-md); }
 
 
-/* ---- "Now hearing": the active sonification, always on the sky ---- */
-.nh{ position:absolute; left:var(--space-3); bottom:var(--space-3); z-index:var(--z-hud);
-  width:min(23.5rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
+/* ---- the sound key: what each part of the sound tells you, quietly on the sky ---- */
+.sk{ position:absolute; left:var(--space-3); bottom:var(--space-3); z-index:var(--z-hud);
+  width:min(19rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
   display:flex; flex-direction:column; overflow:hidden;
-  background:var(--glass); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
-  border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-2);
+  background:color-mix(in srgb, var(--glass) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid var(--border-subtle); border-radius:var(--radius-md); box-shadow:var(--shadow-1);
   color:var(--text); font-size:var(--fs-caption); }
-.nh__head{ display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-2) 0 var(--space-4); }
-.nh__title{ flex:1; min-width:0; }
-.nh__eyebrow{ font-size:var(--fs-caption); text-transform:uppercase; letter-spacing:var(--track-caps); color:var(--text-secondary); font-weight:var(--fw-semibold); }
-.nh__eyebrow::before{ content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:8px; vertical-align:1px;
-  background:var(--accent); box-shadow:0 0 0 0 var(--accent); }
-.nh.is-off .nh__eyebrow::before{ background:var(--text-tertiary); }
-.nh.is-flash .nh__eyebrow::before{ animation:nh-ping .7s var(--ease-out); }
-@keyframes nh-ping{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } to{ box-shadow:0 0 0 9px transparent; } }
-.nh__switch{ position:relative; width:38px; height:22px; min-height:0; padding:0; flex:none; border-radius:999px;
+.sk[hidden]{ display:none; }
+.sk__top{ display:flex; align-items:center; gap:var(--space-2); padding:5px 4px 5px var(--space-3); }
+.sk__switch{ position:relative; width:32px; height:18px; min-height:0; padding:0; flex:none; border-radius:999px;
   background:var(--control); border:1px solid var(--border-strong); cursor:pointer; }
-.nh__switch[aria-checked="true"]{ background:var(--primary); border-color:var(--primary); }
-.nh__knob{ position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff;
+.sk__switch[aria-checked="true"]{ background:var(--primary); border-color:var(--primary); }
+.sk__knob{ position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff;
   box-shadow:0 1px 2px rgba(0,0,0,.35); transition:transform var(--dur-base) var(--ease-out); }
-.nh__switch[aria-checked="true"] .nh__knob{ transform:translateX(16px); }
-.nh__fold .icon{ transition:transform var(--dur-base) var(--ease-out); }
-.nh.is-folded .nh__fold .icon{ transform:rotate(180deg); }
-.nh__pick{ padding:var(--space-1) var(--space-3) var(--space-3) var(--space-4); }
-.nh__select{ width:100%; font-size:var(--fs-body); font-weight:var(--fw-semibold); color:var(--text);
-  background:var(--surface-inset); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:6px var(--space-3); }
-.nh.is-off .nh__select{ color:var(--text-secondary); }
-.nh__body{ flex:1 1 auto; overflow-y:auto; min-height:0; border-top:1px solid var(--border-subtle); padding:var(--space-2) 0 var(--space-1); }
-.nh.is-folded .nh__body{ display:none; }
-.nh__summary, .nh__note{ margin:0 var(--space-4) var(--space-2); color:var(--text-secondary); line-height:var(--lh-body); }
-.nh__rows{ list-style:none; margin:0; padding:0; }
-.nh__row + .nh__row{ border-top:1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent); }
-.nh__line{ display:flex; flex-direction:column; align-items:stretch; gap:6px; width:100%; height:auto; min-height:0;
-  padding:var(--space-2) var(--space-4); background:transparent; border:0; border-radius:0; text-align:left; color:inherit;
-  font:inherit; white-space:normal; cursor:pointer; }
-@media (hover:hover){ .nh__line:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); } }
-.nh__row.is-open .nh__line{ background:color-mix(in srgb, var(--selected-bg) 60%, transparent); }
-.nh__top{ display:flex; align-items:baseline; gap:6px; min-width:0; }
-.nh__part{ font-size:var(--fs-body); font-weight:var(--fw-semibold); color:var(--text); white-space:nowrap; }
-.nh__follows{ flex:1; min-width:0; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.nh__value{ font-family:var(--font-data); color:var(--accent); white-space:nowrap; }
-.nh__scale{ display:grid; grid-template-columns:1fr 1fr; grid-template-areas:"track track" "lo hi"; align-items:center; gap:5px var(--space-2); }
-.nh__scale .nh__track{ grid-area:track; margin:0 5px; }
-.nh__scale .nh__end{ grid-area:lo; }
-.nh__scale .nh__end--hi{ grid-area:hi; }
-.nh__end{ color:var(--text-tertiary); font-size:.6875rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.nh__end--hi{ text-align:right; }
-.nh__track{ position:relative; height:4px; border-radius:2px;
-  background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 55%, transparent)); }
-.nh__dot, .nh__ghost{ position:absolute; top:50%; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%;
-  transition:left .35s var(--ease-out); }
-.nh__dot{ background:var(--accent); box-shadow:0 0 0 2px var(--surface-raised), 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
-.nh__ghost{ border:1.5px solid var(--text-secondary); background:transparent; }
-.nh__dot[hidden], .nh__ghost[hidden]{ display:none; }
-.nh__more{ padding:0 var(--space-4) var(--space-3); color:var(--text-secondary); line-height:var(--lh-body);
+.sk__switch[aria-checked="true"] .sk__knob{ transform:translateX(14px); }
+.sk__model{ flex:1; min-width:0; display:flex; align-items:center; gap:4px; min-height:0; height:auto; padding:3px 6px;
+  background:transparent; border:0; border-radius:var(--radius-sm); color:var(--text); font:inherit; font-weight:var(--fw-semibold);
+  text-align:left; cursor:pointer; }
+@media (hover:hover){ .sk__model:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); } }
+.sk__name{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sk__model .icon{ flex:none; width:14px; height:14px; color:var(--text-secondary); }
+.sk.is-off .sk__name{ color:var(--text-secondary); }
+.sk__fold{ flex:none; }
+.sk__fold .icon{ transition:transform var(--dur-base) var(--ease-out); }
+.sk.is-folded .sk__fold .icon{ transform:rotate(180deg); }
+.sk__head{ padding:6px var(--space-3) 2px; color:var(--text-secondary); font-size:.6875rem; text-transform:uppercase;
+  letter-spacing:var(--track-caps); font-weight:var(--fw-semibold); }
+.sk__note{ margin:4px var(--space-3) 6px; color:var(--text-secondary); line-height:var(--lh-body); }
+.sk__body{ overflow-y:auto; min-height:0; border-top:1px solid var(--border-subtle); padding:2px 0 4px; }
+.sk.is-folded .sk__body{ display:none; }
+.sk__list{ list-style:none; margin:0; padding:0; }
+.sk__line{ display:flex; align-items:baseline; gap:6px; width:100%; min-height:0; height:auto;
+  padding:5px var(--space-3); background:transparent; border:0; border-radius:0; color:inherit;
+  font:inherit; text-align:left; white-space:normal; cursor:pointer; }
+@media (hover:hover){ .sk__line:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); } }
+.sk__item.is-open .sk__line{ background:color-mix(in srgb, var(--selected-bg) 60%, transparent); }
+.sk__part{ font-weight:var(--fw-semibold); color:var(--text); white-space:nowrap; }
+.sk__arrow{ color:var(--accent); }
+.sk__follows{ flex:1; min-width:0; color:var(--text-secondary); }
+.sk__more{ margin:0; padding:0 var(--space-3) 7px; color:var(--text-secondary); line-height:var(--lh-body);
   background:color-mix(in srgb, var(--selected-bg) 60%, transparent); }
-.nh__more p{ margin:0 0 var(--space-1); }
-.nh__kind b, .nh__stand{ color:var(--text); }
-.nh__foot{ flex:none; display:flex; align-items:center; gap:var(--space-2);
-  padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-top:1px solid var(--border-subtle); }
-.nh.is-folded .nh__foot{ display:none; }
-.nh__last{ flex:1; min-width:0; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--font-data); }
-.nh__edit{ flex:none; min-height:0; padding:4px var(--space-2); font-size:var(--fs-caption); }
+.sk__more p{ margin:0 0 3px; }
 @media (max-width: 899px){
-  .nh{ left:var(--space-2); right:var(--space-2); width:auto; top:var(--space-2); bottom:auto; max-height:45%; }
+  .sk{ left:var(--space-2); top:var(--space-2); bottom:auto; max-height:45%; width:min(19rem, calc(100% - 2 * var(--space-2))); }
 }
 
 /* ---- narrow windows: rail becomes a bottom tab bar, drawers become sheets ---- */
@@ -1102,6 +1081,7 @@ body{ background:var(--bg); }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
@@ -1797,7 +1777,7 @@ body{ background:var(--bg); }
         </div>
         <div class="hint">
           The short version for first-time users:
-          <b>(1)</b> click any galaxy to hear it (to begin with every galaxy sings a vowel: “I” for young stars, “A” for old ones; heavier galaxies sing lower; the <b>Now hearing</b> panel at the bottom left says what each part of the sound follows, and a dot shows where the galaxy you just heard stands);
+          <b>(1)</b> click any galaxy to hear it (to begin with every galaxy sings a vowel: “I” for young stars, “A” for old ones; heavier galaxies sing lower; the small key at the bottom left of the sky says what each part of the sound tells you);
           if it is too loud or too quiet open <b>Sound-check</b>;
           <b>(2)</b> hover the sky — or focus it and press <kbd>[</kbd> <kbd>]</kbd> — to inspect galaxies;
           <b>(3)</b> open <b>Route</b> (left), click a start
@@ -2282,7 +2262,7 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
         <div class="empty-state">
           <h3>No galaxy selected</h3>
           <p>Hover a galaxy in the sky to see its complete SDSS catalogue record here. With a keyboard, focus the sky and press <kbd>[</kbd> or <kbd>]</kbd>.</p>
-          <p><b>Click any galaxy to hear it.</b> To begin with every galaxy sings: the vowel tells the age of its stars (young “I”, old “A”), the pitch its mass (heavier is lower), the tone its colour. The <b>Now hearing</b> panel at the bottom left explains each part of the sound and lets you switch models. Change it further with <b>Teach</b> or <b>Map</b> on the left. If it is too loud or too quiet, open <b>Level</b>.</p>
+          <p><b>Click any galaxy to hear it.</b> To begin with every galaxy sings: the vowel tells the age of its stars (young “I”, old “A”), the pitch its mass (heavier is lower), the tone its colour. The key at the bottom left of the sky says what each part of the sound tells you. Change it with <b>Teach</b> or <b>Map</b> on the left. If it is too loud or too quiet, open <b>Level</b>.</p>
           <p><b>Want richer sound without any wiring?</b> Use <b>Teach</b> on the left: load a ready-made model, or show a few galaxies and how each should sound.</p>
           <div class="row">
             <button type="button" id="emptyTour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Take the 30-second tour</button>
@@ -3459,7 +3439,6 @@ function swatchRGB(g){
 }
 
 function showDetail(g){
-  if(window.__nowHearing) window.__nowHearing.hover(g);
   const C = (+g.petroR90_arcsec)/(+g.petroR50_arcsec);
   const swatch = swatchRGB(g);
   const fiberStr = String(g.fiberID).padStart(4,'0');
@@ -4252,7 +4231,6 @@ layout(); dirty=true; display();
   //  helper to preview a setting or a learned model before it is active.
   function playNote(galaxy, label, maxDur, forcedOuts){
     ensureAudio();
-    if(galaxy && window.__nowHearing) window.__nowHearing.played(galaxy);
     // --- baseline parameters come from sliders & galaxy's own fingerprint --
     let harm = (galaxy && galaxy._harm)
              ? new Float32Array(galaxy._harm)
@@ -8554,49 +8532,25 @@ layout(); dirty=true; display();
 
 
   // ================================================================
-  //  "Now hearing" — the active sonification, always on the main screen.
-  //  A small panel on the sky: which model plays, a switch, a model
-  //  picker, and one line per part of the sound: what it follows, the
-  //  two ends of that scale (as the model really plays them) and a dot
-  //  for where the last galaxy you heard stands. Tap a line for the full
-  //  rule. Same state as Teach / Map: nothing here is a second path.
+  //  The sound key: "What each part of the sound tells you" on the sky.
+  //  Like a map legend: a switch, the active model's name (it opens Teach,
+  //  where models are chosen and changed) and one line per part of the
+  //  sound (the same rules Teach shows); tap a line for the full rule.
   // ================================================================
-  (function nowHearing(){
+  (function soundKey(){
     const stage = document.getElementById('wrap');
     if(!stage || !window.__sonifState) return;
-    const LS = 'baryon.nowHearing.folded';
-    const narrow = ()=> window.matchMedia('(max-width: 899px)').matches;
+    const LS = 'baryon.soundKey.folded';
     let folded = localStorage.getItem(LS);
-    folded = folded === null ? narrow() : folded === '1';
-    let current = null, hovered = null, sig = '', rows = [], openKey = null;
+    folded = folded === null ? window.matchMedia('(max-width: 899px)').matches : folded === '1';
+    let sig = '', rows = [], openKey = null;
 
-    const root = el('section', { id:'nowHearing', class:'nh', 'aria-label':'Now hearing' });
+    const root = el('section', { id:'soundKey', class:'sk', 'aria-label':'What each part of the sound tells you' });
     stage.append(root);
 
-    const short = (id, v)=> !isFinite(v) ? '' : id === 'freq' ? `${Math.round(v)} Hz` : soundValue(id, v);
-    function lrGroup(S){ return S.groups.find(g => g.mode === 'lr') || null; }
-
-    // The two ends of a scale as the active model really plays them: the
-    // median sound of the 10 % of catalogue galaxies lowest and highest on it.
-    function ends(grp, out, rankOf){
-      const pts = [];
-      const step = Math.max(1, Math.floor(ALL_RECS.length / 900));
-      for(let i = 0; i < ALL_RECS.length; i += step){
-        const g = ALL_RECS[i], x = rankOf(g);
-        if(!isFinite(x)) continue;
-        const y = window.__sonifComputeGroup(grp, g)[out];
-        if(isFinite(y)) pts.push([x, y]);
-      }
-      if(pts.length < 20) return null;
-      pts.sort((a, b)=> a[0] - b[0]);
-      const k = Math.max(3, Math.round(pts.length * 0.1));
-      const med = (a)=>{ const s = a.map(p => p[1]).sort((x, y)=> x - y); return s[s.length >> 1]; };
-      return [med(pts.slice(0, k)), med(pts.slice(-k))];
-    }
-
-    // One row per part of the sound, from whichever group sets it first.
+    // The parts of the sound that follow the galaxies, from whichever group sets them first.
     function buildRows(S){
-      const out = [], taken = new Set(), Q = window.__galaxyQuantities || {}, rank = window.__galaxyRank;
+      const out = [], taken = new Set(), Q = window.__galaxyQuantities || {};
       for(const grp of S.groups){
         const preset = grp.mode === 'lr' && grp.lr && grp.lr.trained && grp.lr.preset;
         const set = grp.mode === 'lr' ? (grp.lr && grp.lr.trained ? grp.lr.outputIds : []) : grp.outputs;
@@ -8604,34 +8558,24 @@ layout(); dirty=true; display();
         if(!fresh.length) continue;
         if(preset && preset.rules){
           for(const r of preset.rules){
-            const ids = (r.outs || [r.out]).filter(id => fresh.includes(id));
-            if(!ids.length) continue;
+            if(!(r.outs || [r.out]).some(id => fresh.includes(id))) continue;
             const q = Q[r.q];
-            const rankOf = q && rank ? (g)=>{ const v = q.get(g); return isFinite(v) ? rank(r.q, v) : NaN; } : null;
-            let lo = '', hi = '';
-            if(r.steps && r.steps.length > 1){ lo = r.steps[0]; hi = r.steps[r.steps.length - 1]; }
-            else if(rankOf && !/^h\d+$/.test(ids[0])){ const e = ends(grp, ids[0], rankOf); if(e){ lo = short(ids[0], e[0]); hi = short(ids[0], e[1]); } }
-            out.push({ key:'p:' + (r.part || r.out), part:r.part || outT(r.out).label, follows:q ? q.name : '',
-              loWord:q ? q.lo : '', hiWord:q ? q.hi : '', lo, hi, rule:r, grp, ids, q, qKey:r.q, rankOf });
+            out.push({ key:'p:' + (r.part || r.out), part:r.part || outT(r.out).label, follows:q ? q.name : (r.q || ''),
+              more:[r.text, q ? `${cap(q.name)}: ${q.what}.` : ''] });
           }
         } else if(grp.mode === 'direct'){
           const P = Math.min(grp.inputs.length, grp.outputs.length);
           for(let i = 0; i < P; i++){
             const oid = grp.outputs[i], iid = grp.inputs[i];
             if(!fresh.includes(oid)) continue;
-            const def = sonifInputDef(iid), d = inT(iid);
-            const rankOf = (g)=> inputUnit(def, g);
-            const e = /^h\d+$/.test(oid) ? null : ends(grp, oid, rankOf);
-            out.push({ key:'d:' + oid, part:outT(oid).label, follows:d.label, loWord:d.lo, hiWord:d.hi,
-              lo:e ? short(oid, e[0]) : '', hi:e ? short(oid, e[1]) : '', grp, ids:[oid], rankOf, direct:d });
+            const o = outT(oid), d = inT(iid);
+            out.push({ key:'d:' + oid, part:o.label, follows:d.label,
+              more:[`${o.label} follows ${d.label}: from ${d.lo} to ${d.hi}.`, `${cap(d.label)}: ${d.desc}.`] });
           }
         } else {
           const from = (grp.mode === 'lr' ? grp.lr.inputIds : grp.inputs).map(id => inT(id).label);
-          const ids = fresh.filter(id => !/^h\d+$/.test(id));
-          for(const id of ids) out.push({ key:'o:' + id, part:outT(id).label, follows:'', grp, ids:[id],
-            own:grp.mode === 'lr' ? `Learned from your examples. It listens to ${from.join(', ')}.` : `From the profile of ${from.join(', ')}.` });
-          if(fresh.length > ids.length) out.push({ key:'o:h', part:'Overtones 1–16', follows:'', grp, ids:fresh.filter(id => /^h\d+$/.test(id)),
-            own:grp.mode === 'lr' ? 'Learned from your examples.' : `From the profile of ${from.join(', ')}.` });
+          out.push({ key:'o:' + grp.mode, part: grp.mode === 'lr' ? 'Your taught model' : 'Your own mapping', follows: from.join(', '),
+            more:[grp.mode === 'lr' ? 'Learned from your examples: the sound follows these values the way you taught it.' : 'Shaped by the profile you drew in Map.'] });
         }
         fresh.forEach(id => taken.add(id));
       }
@@ -8640,56 +8584,13 @@ layout(); dirty=true; display();
 
     function signature(S){
       return JSON.stringify([S.active, S.groups.map(g => [g.mode, g.inputs, g.outputs,
-        g.lr && [g.lr.trained, g.lr.preset && g.lr.preset.id, g.lr.inputIds, g.lr.outputIds, g.lr.W && g.lr.W.length, g.lr.dataset.length]])]);
+        g.lr && [g.lr.trained, g.lr.preset && g.lr.preset.id, g.lr.inputIds, g.lr.outputIds]])]);
     }
 
-    // ---- the model picker: ready-made models, plus your own when there is one
-    function picker(S){
-      const g = lrGroup(S);
-      const sel = el('select', { class:'nh__select', 'aria-label':'Sonification model' });
-      const curId = g && g.lr.trained && g.lr.preset ? g.lr.preset.id : '';
-      if(!curId){
-        const own = g && g.lr.trained ? 'Your taught model' : S.groups.some(x => x.mode !== 'lr' && x.inputs.length && x.outputs.length) ? 'Your own mapping (Map)' : 'No model yet';
-        sel.append(el('option', { value:'', text:own }));
-      }
-      for(const P of LR_PRESETS){
-        const o = el('option', { value:P.preset.id, text:P.preset.title });
-        if(P.preset.id === curId) o.selected = true;
-        sel.append(o);
-      }
-      sel.addEventListener('change', ()=>{
-        if(!sel.value) return;
-        const St = window.__sonifState();
-        let grp = lrGroup(St);
-        if(!grp){ grp = St.groups[0]; grp.mode = 'lr'; }
-        loadPreset(grp, sel.value);
-        if(window.__sonifRefresh) window.__sonifRefresh();
-        refresh(true);
-      });
-      return sel;
-    }
-
-    function markerFor(row, g){
-      if(!g || !row.rankOf) return NaN;
-      const x = row.rankOf(g);
-      return isFinite(x) ? Math.max(0, Math.min(1, x)) : NaN;
-    }
-    function valueFor(row, g){
-      if(!g) return '';
-      const outs = window.__sonifComputeGroup(row.grp, g);
-      if(row.rule && row.rule.steps) return pathWord(row.rule, outs).replace(/^between .+ and .+, closer to (.+)$/, '≈ $1');
-      if(/^h\d+$/.test(row.ids[0])) return '';
-      return short(row.ids[0], outs[row.ids[0]]);
-    }
-    function standing(row, g){
-      if(!g) return '';
-      if(row.q){
-        const v = row.q.get(g);
-        return isFinite(v) ? `This galaxy: ${row.q.name} ${row.q.show(v, g)}; ${rankWords(row.q, window.__galaxyRank(row.qKey, v))}.`
-                           : `This galaxy: its ${row.q.name} is not measured; the model estimates it from the catalogue values.`;
-      }
-      if(row.direct){ const t = row.rankOf(g); return isFinite(t) ? `This galaxy: ${Math.round(t * 100)} % of the way from the most ${row.direct.lo} to the most ${row.direct.hi} galaxies.` : ''; }
-      return '';
+    function modelName(S){
+      const g = S.groups.find(x => x.mode === 'lr');
+      if(g && g.lr.trained) return g.lr.preset ? g.lr.preset.title : 'Your taught model';
+      return S.groups.some(x => x.mode !== 'lr' && x.inputs.length && x.outputs.length) ? 'Your own mapping' : 'No model yet';
     }
 
     function render(){
@@ -8697,106 +8598,55 @@ layout(); dirty=true; display();
       root.textContent = '';
       root.classList.toggle('is-folded', folded);
       root.classList.toggle('is-off', !S.active);
-      const g = lrGroup(S), preset = g && g.lr.trained && g.lr.preset;
 
-      // head: title, switch, fold
-      const head = el('div', { class:'nh__head' });
-      const title = el('div', { class:'nh__title' }, el('span', { class:'nh__eyebrow', text: S.active ? 'Now hearing' : 'Mapping off' }));
-      const sw = el('button', { type:'button', class:'nh__switch', role:'switch', 'aria-checked': String(!!S.active),
-        title: S.active ? 'Switch the mapping off (galaxies then play the Voice settings)' : 'Switch the mapping on' },
-        el('span', { class:'nh__knob', 'aria-hidden':'true' }), el('span', { class:'visually-hidden', text:'Mapping' }));
+      const head = el('div', { class:'sk__top' });
+      const sw = el('button', { type:'button', class:'sk__switch', role:'switch', 'aria-checked': String(!!S.active),
+        title: S.active ? 'Switch the mapping off' : 'Switch the mapping on' },
+        el('span', { class:'sk__knob', 'aria-hidden':'true' }), el('span', { class:'visually-hidden', text:'Mapping' }));
       sw.addEventListener('click', ()=>{
         const b = document.getElementById(window.__sonifState().active ? 'sonifOff' : 'sonifApply');
         if(b) b.click();
         refresh(true);
       });
-      const fold = el('button', { type:'button', class:'btn--ghost icon-btn nh__fold', 'aria-expanded': String(!folded), 'aria-controls':'nhBody',
-        title: folded ? 'Show what each part of the sound means' : 'Fold this panel' });
-      fold.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="visually-hidden">Show or hide</span>';
+      const model = el('button', { type:'button', class:'sk__model', title:'Choose or change the model in Teach' },
+        el('span', { class:'sk__name', text: modelName(S) }));
+      model.append(icon('chevron-right'));
+      model.addEventListener('click', ()=>{ if(window.__openLinearRegression) window.__openLinearRegression(); });
+      const fold = el('button', { type:'button', class:'btn--ghost icon-btn sk__fold', 'aria-expanded': String(!folded), 'aria-controls':'soundKeyBody',
+        title: folded ? 'Show what each part of the sound tells you' : 'Fold' }, el('span', { class:'visually-hidden', text:'Show or hide' }));
+      fold.append(icon('chevron-down'));
       fold.addEventListener('click', ()=>{ folded = !folded; localStorage.setItem(LS, folded ? '1' : '0'); render(); });
-      head.append(title, sw, fold);
+      head.append(sw, model, fold);
       root.append(head);
-
-      const pick = el('div', { class:'nh__pick' }, picker(S));
-      root.append(pick);
-
-      const body = el('div', { class:'nh__body', id:'nhBody' });
-      root.append(body);
       if(folded) return;
 
-      if(preset && preset.summary) body.append(el('p', { class:'nh__summary', text: preset.summary }));
+      const body = el('div', { class:'sk__body', id:'soundKeyBody' });
+      body.append(el('div', { class:'sk__head', text:'What each part of the sound tells you' }));
       if(!S.active){
-        body.append(el('p', { class:'nh__note', text:'The mapping is switched off: every galaxy plays the Voice settings, with its own light as overtones. Switch it on above to hear the model.' }));
+        body.append(el('p', { class:'sk__note', text:'The mapping is off: every galaxy plays the Voice settings. Switch it on to hear the model.' }));
       } else if(!rows.length){
-        body.append(el('p', { class:'nh__note', text:'Nothing in the sound follows the galaxies yet. Pick a model above, or teach your own.' }));
-      }
-      if(S.active && rows.length){
-        const ul = el('ul', { class:'nh__rows' });
+        body.append(el('p', { class:'sk__note', text:'Nothing in the sound follows the galaxies yet. Choose a model in Teach.' }));
+      } else {
+        const ul = el('ul', { class:'sk__list' });
         for(const row of rows){
-          const li = el('li', { class:'nh__row' + (openKey === row.key ? ' is-open' : ''), 'data-key':row.key });
-          const btn = el('button', { type:'button', class:'nh__line', 'aria-expanded': String(openKey === row.key) });
-          const top = el('span', { class:'nh__top' },
-            el('span', { class:'nh__part', text:row.part }),
-            el('span', { class:'nh__follows', text: row.follows ? '· ' + row.follows : '' }),
-            el('span', { class:'nh__value', 'data-role':'value' }));
-          btn.append(top);
-          if(row.rankOf){
-            const scale = el('span', { class:'nh__scale', 'aria-hidden':'true' },
-              el('span', { class:'nh__end', text:[row.loWord, row.lo].filter(Boolean).join(' · ') }),
-              el('span', { class:'nh__track' }, el('span', { class:'nh__ghost' }), el('span', { class:'nh__dot' })),
-              el('span', { class:'nh__end nh__end--hi', text:[row.hiWord, row.hi].filter(Boolean).join(' · ') }));
-            btn.append(scale);
-          }
-          btn.append(el('span', { class:'visually-hidden', 'data-role':'sr' }));
-          btn.addEventListener('click', ()=>{ openKey = openKey === row.key ? null : row.key; render(); });
-          li.append(btn);
-          if(openKey === row.key){
-            const more = el('div', { class:'nh__more' });
-            if(row.rule){
-              more.append(el('p', { text: row.rule.text }));
-              if(row.rule.kind) more.append(el('p', { class:'nh__kind' }, el('b', { text: cap(KIND_WORD[row.rule.kind] || row.rule.kind) + '. ' }), KIND_HINT[row.rule.kind] || ''));
-              if(row.q) more.append(el('p', { class:'nh__what', text:`${cap(row.q.name)}: ${row.q.what}.` }));
-            } else if(row.direct){
-              more.append(el('p', { text:`${row.part} follows ${row.direct.label} directly: ${row.direct.desc}.` }));
-            } else if(row.own){
-              more.append(el('p', { text: row.own }));
-            }
-            more.append(el('p', { class:'nh__stand', 'data-role':'stand' }));
+          const open = openKey === row.key;
+          const li = el('li', { class:'sk__item' + (open ? ' is-open' : '') });
+          const line = el('button', { type:'button', class:'sk__line', 'aria-expanded': String(open) },
+            el('span', { class:'sk__part', text: row.part }),
+            el('span', { class:'sk__arrow', 'aria-hidden':'true', text:'←' }),
+            el('span', { class:'sk__follows', text: row.follows }));
+          line.addEventListener('click', ()=>{ openKey = open ? null : row.key; render(); });
+          li.append(line);
+          if(open){
+            const more = el('div', { class:'sk__more' });
+            for(const t of row.more) if(t) more.append(el('p', { text:t }));
             li.append(more);
           }
           ul.append(li);
         }
         body.append(ul);
       }
-      const foot = el('div', { class:'nh__foot' });
-      foot.append(el('span', { class:'nh__last', 'data-role':'last' }));
-      const edit = el('button', { type:'button', class:'btn--ghost nh__edit', text:'Edit in Teach' });
-      edit.addEventListener('click', ()=>{ const b = document.getElementById('mlLR'); if(b) b.click(); });
-      foot.append(edit);
-      root.append(foot);
-      paint();
-    }
-
-    // Move the dots and values without rebuilding (runs on every note).
-    function paint(){
-      if(folded) return;
-      const S = window.__sonifState();
-      root.querySelectorAll('.nh__row').forEach(li => {
-        const row = rows.find(r => r.key === li.dataset.key);
-        if(!row) return;
-        const x = markerFor(row, current), h = markerFor(row, hovered);
-        const dot = li.querySelector('.nh__dot'), ghost = li.querySelector('.nh__ghost');
-        if(dot){ dot.style.left = (x * 100) + '%'; dot.hidden = !isFinite(x); }
-        if(ghost){ ghost.style.left = (h * 100) + '%'; ghost.hidden = !isFinite(h) || (hovered === current); }
-        const v = S.active ? valueFor(row, current) : '';
-        li.querySelector('[data-role="value"]').textContent = v;
-        const sr = li.querySelector('[data-role="sr"]');
-        if(sr) sr.textContent = current ? ` — ${v}. ${standing(row, current)}` : '';
-        const st = li.querySelector('[data-role="stand"]');
-        if(st) st.textContent = current ? standing(row, current) : 'Click a galaxy to see where it stands on this scale.';
-      });
-      const last = root.querySelector('[data-role="last"]');
-      if(last) last.textContent = current ? '♪ ' + current.sdss_name : 'Click a galaxy: the dots show where it stands.';
+      root.append(body);
     }
 
     function refresh(force){
@@ -8808,19 +8658,9 @@ layout(); dirty=true; display();
       if(openKey && !rows.some(r => r.key === openKey)) openKey = null;
       render();
     }
-    let flash = 0;
-    window.__nowHearing = {
-      played(g){
-        if(!g) return;
-        current = g;
-        refresh(false);
-        paint();
-        root.classList.remove('is-flash'); void root.offsetWidth; root.classList.add('is-flash');
-        clearTimeout(flash); flash = setTimeout(()=> root.classList.remove('is-flash'), 700);
-      },
-      hover(g){ hovered = g || null; paint(); },
+    window.__soundKey = {
       refresh: ()=> refresh(true),
-      rows: ()=> rows.map(r => ({ part:r.part, follows:r.follows, lo:r.lo, hi:r.hi, loWord:r.loWord, hiWord:r.hiWord }))
+      rows: ()=> rows.map(r => ({ part:r.part, follows:r.follows }))
     };
     refresh(true);
     setInterval(()=> refresh(false), 800);

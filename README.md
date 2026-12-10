@@ -29,7 +29,7 @@ form stars.
 | | |
 |---|---|
 | **Click a galaxy, hear it** | Works the moment the page opens. Each galaxy's timbre is its own spectrum: its 16 overtones are its measured flux from the infrared (z) to the ultraviolet (u) band, so bluer galaxies sound brighter. |
-| **Always know what you hear** | A *Now hearing* panel on the sky names the active model, switches it on and off, swaps it for another, and lists every part of the sound: what it follows, the two ends of its scale as the model really plays them, and a dot for the galaxy you just heard. Tap a line for the full rule. |
+| **Always know what you hear** | A small key on the sky says what each part of the sound tells you: one line per part (Vowel ← age of its stars, Pitch ← stellar mass, …). Tap a line for the full rule; fold it away to one line. |
 | **Teach the sound** | Linear Regression for people who have never heard of it. Pick the kind of galaxies you want (*blue star-forming discs*, *red quiet ellipticals*, *giants*, …), give them a sound by name (*vowel A*, *violin*, *pluck*, *high*, …), and the app learns the rule, says it in a sentence and plays it across the whole catalogue. |
 | **Nine ready-made models** | One click each: *Galaxy portrait*, *Mass and structure*, *Stars: age and birth*, *Distance and depth*, *Singing galaxies* (vowels by age, or by distance), *Flute to bell*, *Violin to piano*, *Near and far*. |
 | **Map it yourself** | Wire any of 22 catalogue values to any of 31 sound controls (pitch, loudness, envelope, three formants, sixteen overtones) — directly, as a profile, or by regression. |

@@ -78,30 +78,34 @@ const TAP = () => {
     oob.active && oob.groups === 1 && oob.mode === 'lr' && /vowels$/.test(oob.name) && oob.nIn === 22 && oob.nOut === 31 && oob.distinct > 50 && oob.vowels > 4 && oob.offBtn && oob.applyHidden, oob);
   check('route notes are on by default', oob.notes === 'true', oob.notes);
 
-  console.log('0b · the active sonification is always on the main screen');
-  const nh = await page.evaluate(() => {
-    const P = document.getElementById('nowHearing');
-    const rows = __nowHearing.rows();
-    const dots = [...P.querySelectorAll('.nh__dot')].filter(d => !d.hidden).length;
-    return { visible: !!P && P.offsetParent !== null, select: P.querySelector('.nh__select').value, sw: P.querySelector('.nh__switch').getAttribute('aria-checked'),
-             rows, dots, last: P.querySelector('[data-role="last"]').textContent, value: P.querySelector('[data-role="value"]').textContent };
+  console.log('0b · what each part of the sound tells you, on the main screen');
+  const sk = await page.evaluate(() => {
+    const K = document.getElementById('soundKey');
+    return { visible: !!K && K.offsetParent !== null, head: K.querySelector('.sk__head').textContent, rows: __soundKey.rows(),
+             name: K.querySelector('.sk__name').textContent, sw: K.querySelector('.sk__switch').getAttribute('aria-checked') };
   });
-  check('a “Now hearing” panel shows the model, a switch and a model picker', nh.visible && nh.select === 'vowels' && nh.sw === 'true', nh);
-  check('…one line per part of the sound with what it follows and both ends of its scale',
-    nh.rows.length === 5 && nh.rows[0].part === 'Vowel' && nh.rows[0].follows === 'age of its stars' && nh.rows[0].lo === '“I”' && nh.rows[0].hi === '“A”'
-    && nh.rows[1].part === 'Pitch' && /Hz$/.test(nh.rows[1].lo) && parseFloat(nh.rows[1].lo) > parseFloat(nh.rows[1].hi), nh.rows);
-  check('…and a dot and a value for the galaxy just heard', nh.dots === 5 && /SDSS J/.test(nh.last) && nh.value.length > 0, nh);
-  await page.click('#nowHearing .nh__row >> nth=1 >> button');
-  const more = await page.textContent('#nowHearing .nh__more');
-  check('a line opens to the full rule, its kind and where this galaxy stands', /Pitch follows stellar mass/.test(more) && /A chosen pairing/.test(more) && /This galaxy: stellar mass/.test(more), more);
-  await page.click('#nowHearing .nh__switch');
-  const offState = await page.evaluate(() => [__sonifActive(), document.querySelector('#nowHearing .nh__switch').getAttribute('aria-checked')]);
-  await page.click('#nowHearing .nh__switch');
+  check('a small key on the sky names the model, has a switch, and lists what each part of the sound follows',
+    sk.visible && /What each part of the sound tells you/.test(sk.head) && /Singing galaxies/.test(sk.name) && sk.sw === 'true'
+    && sk.rows.length === 5 && sk.rows[0].part === 'Vowel' && sk.rows[0].follows === 'age of its stars' && sk.rows[1].part === 'Pitch', sk);
+  await page.click('#soundKey .sk__switch');
+  const offState = await page.evaluate(() => [__sonifActive(), document.querySelector('#soundKey .sk__switch').getAttribute('aria-checked')]);
+  await page.click('#soundKey .sk__switch');
   check('the switch turns the mapping off and on', offState[0] === false && offState[1] === 'false' && await page.evaluate(() => __sonifActive()), offState);
-  await page.selectOption('#nowHearing .nh__select', 'strings');
-  const sw = await page.evaluate(() => { const S = __sonifState(); return { groups: S.groups.length, preset: S.groups[0].lr.preset && S.groups[0].lr.preset.id, parts: __nowHearing.rows().map(r => r.part) }; });
-  check('the picker loads another ready-made model into the same group', sw.groups === 1 && sw.preset === 'strings' && sw.parts[0] === 'Instrument', sw);
-  await page.selectOption('#nowHearing .nh__select', 'vowels');
+  await page.click('#soundKey .sk__model');
+  await page.waitForTimeout(400);
+  const teachOpen = await page.evaluate(() => document.getElementById('sonifPanel').classList.contains('open') && __sonifState().groups.length === 1 && __sonifState().groups[0].mode === 'lr');
+  check('the model name opens Teach (no extra group)', teachOpen, teachOpen);
+  await page.click('#sonifClose');
+  await page.waitForTimeout(300);
+  await page.click('#soundKey .sk__item >> nth=1 >> button');
+  const more = await page.textContent('#soundKey .sk__more');
+  check('a line opens to the full rule', /Pitch follows stellar mass/.test(more) && /Stellar mass:/.test(more), more);
+  await page.click('#soundKey .sk__fold');
+  const foldedKey = await page.evaluate(() => document.querySelector('#soundKey .sk__body') === null);
+  await page.click('#soundKey .sk__fold');
+  check('the key folds to one line and opens again', foldedKey && await page.evaluate(() => !!document.querySelector('#soundKey .sk__body')), foldedKey);
+  const sw = await page.evaluate(() => { const S = __sonifState(); __lrEasy.loadPreset(S.groups[0], 'strings'); __soundKey.refresh(); const r = __soundKey.rows(); __lrEasy.loadPreset(S.groups[0], 'vowels'); __soundKey.refresh(); return r.map(x => x.part); });
+  check('the key follows the model Teach loads', sw[0] === 'Instrument', sw);
 
   console.log('1 · single-input mapping is no longer constant');
   const f1 = await page.evaluate(() => {

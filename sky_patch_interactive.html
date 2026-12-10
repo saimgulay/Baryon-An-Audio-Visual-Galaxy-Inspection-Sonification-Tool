@@ -1017,13 +1017,17 @@ body{ background:var(--bg); }
 
 /* ---- the sound key: what each part of the sound tells you, quietly on the sky ---- */
 .sk{ position:absolute; left:var(--space-3); bottom:var(--space-3); z-index:var(--z-hud);
-  width:min(20.5rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
+  width:min(23rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
   display:flex; flex-direction:column; overflow:hidden;
   background:color-mix(in srgb, var(--glass) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  border:1px solid var(--border-subtle); border-radius:var(--radius-md); box-shadow:var(--shadow-1);
-  color:var(--text); font-size:var(--fs-caption); }
+  border:1px solid var(--border-subtle); border-radius:var(--radius-md); box-shadow:var(--shadow-2);
+  color:var(--text); font-size:var(--fs-body); }
 .sk[hidden]{ display:none; }
-.sk__top{ display:flex; align-items:center; gap:var(--space-2); padding:5px 4px 5px var(--space-3); }
+/* the title is the point of the box: big, first, on a tinted band */
+.sk__title{ display:flex; align-items:center; gap:var(--space-2); padding:6px 4px 6px var(--space-3);
+  background:var(--selected-bg); border-bottom:1px solid var(--selected-border); }
+.sk__title > .icon{ flex:none; width:18px; height:18px; color:var(--accent); }
+.sk__top{ display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-3); }
 .sk__switch{ position:relative; width:32px; height:18px; min-height:0; padding:0; flex:none; border-radius:999px;
   background:var(--control); border:1px solid var(--border-strong); cursor:pointer; }
 .sk__switch[aria-checked="true"]{ background:var(--primary); border-color:var(--primary); }
@@ -1044,25 +1048,27 @@ body{ background:var(--bg); }
 .sk__fold{ flex:none; }
 .sk__fold .icon{ transition:transform var(--dur-base) var(--ease-out); }
 .sk.is-folded .sk__fold .icon{ transform:rotate(180deg); }
-.sk__head{ padding:6px var(--space-3) 2px; color:var(--text-secondary); font-size:.6875rem; text-transform:uppercase;
-  letter-spacing:var(--track-caps); font-weight:var(--fw-semibold); }
+.sk__head{ flex:1; min-width:0; margin:0; color:var(--text); font-size:var(--fs-body); font-weight:var(--fw-semibold); line-height:1.3; }
 .sk__note{ margin:4px var(--space-3) 6px; color:var(--text-secondary); line-height:var(--lh-body); }
 .sk__body{ overflow-y:auto; min-height:0; border-top:1px solid var(--border-subtle); padding:2px 0 4px; }
 .sk.is-folded .sk__body{ display:none; }
 .sk__list{ list-style:none; margin:0; padding:0; }
-.sk__line{ display:flex; align-items:baseline; gap:6px; width:100%; min-height:0; height:auto;
-  padding:5px var(--space-3); background:transparent; border:0; border-radius:0; color:inherit;
+.sk__line{ display:flex; align-items:center; gap:6px; width:100%; min-height:0; height:auto;
+  padding:7px var(--space-3); background:transparent; border:0; border-radius:0; color:inherit;
   font:inherit; text-align:left; white-space:normal; cursor:pointer; }
 @media (hover:hover){ .sk__line:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); } }
 .sk__item.is-open .sk__line{ background:color-mix(in srgb, var(--selected-bg) 60%, transparent); }
 .sk__part{ font-weight:var(--fw-semibold); color:var(--text); white-space:nowrap; }
 .sk__arrow{ color:var(--accent); }
 .sk__follows{ flex:1; min-width:0; color:var(--text-secondary); }
-.sk__more{ margin:0; padding:0 var(--space-3) 7px; color:var(--text-secondary); line-height:var(--lh-body);
+.sk__line .icon{ flex:none; width:14px; height:14px; color:var(--text-tertiary); transition:transform var(--dur-base) var(--ease-out); }
+.sk__item.is-open .sk__line .icon{ transform:rotate(180deg); color:var(--accent); }
+.sk__list li + li{ border-top:1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent); }
+.sk__more{ margin:0; padding:0 var(--space-3) 8px; color:var(--text-secondary); line-height:var(--lh-body); font-size:var(--fs-caption);
   background:color-mix(in srgb, var(--selected-bg) 60%, transparent); }
 .sk__more p{ margin:0 0 3px; }
 @media (max-width: 899px){
-  .sk{ left:var(--space-2); top:var(--space-2); bottom:auto; max-height:45%; width:min(19rem, calc(100% - 2 * var(--space-2))); }
+  .sk{ left:var(--space-2); top:var(--space-2); bottom:auto; max-height:58%; width:min(19rem, calc(100% - 2 * var(--space-2))); }
 }
 
 /* ---- narrow windows: rail becomes a bottom tab bar, drawers become sheets ---- */
@@ -8678,12 +8684,12 @@ layout(); dirty=true; display();
         title: folded ? 'Show what each part of the sound tells you' : 'Fold' }, el('span', { class:'visually-hidden', text:'Show or hide' }));
       fold.append(icon('chevron-down'));
       fold.addEventListener('click', ()=>{ folded = !folded; localStorage.setItem(LS, folded ? '1' : '0'); render(); });
-      head.append(sw, model, fold);
-      root.append(head);
+      const title = el('div', { class:'sk__title' }, icon('wave'), el('h2', { class:'sk__head', text:'What each part of the sound tells you' }), fold);
+      head.append(sw, model);
+      root.append(title, head);
       if(folded){ root.append(teachButton()); return; }
 
       const body = el('div', { class:'sk__body', id:'soundKeyBody' });
-      body.append(el('div', { class:'sk__head', text:'What each part of the sound tells you' }));
       if(!S.active){
         body.append(el('p', { class:'sk__note', text:'The mapping is off: every galaxy plays the Voice settings. Switch it on to hear the model.' }));
       } else if(!rows.length){
@@ -8693,10 +8699,11 @@ layout(); dirty=true; display();
         for(const row of rows){
           const open = openKey === row.key;
           const li = el('li', { class:'sk__item' + (open ? ' is-open' : '') });
-          const line = el('button', { type:'button', class:'sk__line', 'aria-expanded': String(open) },
+          const line = el('button', { type:'button', class:'sk__line', 'aria-expanded': String(open), title: open ? 'Hide the rule' : 'Show the full rule' },
             el('span', { class:'sk__part', text: row.part }),
             el('span', { class:'sk__arrow', 'aria-hidden':'true', text:'←' }),
             el('span', { class:'sk__follows', text: row.follows }));
+          line.append(icon('chevron-down'));
           line.addEventListener('click', ()=>{ openKey = open ? null : row.key; render(); });
           li.append(line);
           if(open){

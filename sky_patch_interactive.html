@@ -816,14 +816,15 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 @media (hover:hover){ #hciStatusBar button:hover{ color:var(--text); background:var(--control); } }
 #hciClickDur{ width:5.5rem; }
 
-#hciToastStack{ position:fixed; left:50%; top:calc(var(--appbar-h, 64px) + var(--space-2)); transform:translateX(-50%);
+/* one message at a time, low on the sky (placed by JS above the status bar), never piling up */
+#hciToastStack{ position:fixed; left:50%; bottom:var(--space-6, 56px); transform:translateX(-50%);
   z-index:var(--z-toast); display:flex; flex-direction:column; gap:var(--space-1);
   pointer-events:none; width:max-content; max-width:min(92vw, 36rem); }
 .hciToast{ background:var(--surface-raised); color:var(--text); border:1px solid var(--border-subtle);
   border-left:4px solid var(--accent); border-radius:var(--radius-md); padding:var(--space-2) var(--space-3);
-  font-size:var(--fs-body); box-shadow:var(--shadow-2); pointer-events:auto;
+  font-size:var(--fs-caption); box-shadow:var(--shadow-2); pointer-events:auto;
   display:flex; align-items:center; gap:var(--space-3);
-  opacity:0; transform:translateY(-4px);
+  opacity:0; transform:translateY(4px);
   transition:opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 .hciToast.show{ opacity:1; transform:none; }
 .hciToast.ok{ border-left-color:var(--text-success); }
@@ -1013,18 +1014,9 @@ body{ background:var(--bg); }
   width:min(20.5rem, calc(100% - 2 * var(--space-3))); max-height:calc(100% - 3.5rem);
   display:flex; flex-direction:column; overflow:hidden;
   background:color-mix(in srgb, var(--glass) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  border:1px solid color-mix(in srgb, var(--accent) 55%, var(--border-subtle)); border-radius:var(--radius-md);
-  box-shadow:var(--shadow-2), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+  border:1px solid var(--border-subtle); border-radius:var(--radius-md); box-shadow:var(--shadow-1);
   color:var(--text); font-size:var(--fs-caption); }
 .sk[hidden]{ display:none; }
-/* draws the eye: three soft pulses when the app opens, one each time a galaxy sounds */
-.sk.is-intro{ animation:sk-ping 1.4s var(--ease-out) .8s 3; }
-.sk.is-ping{ animation:sk-ping 1s var(--ease-out); }
-.sk.is-ping .sk__part, .sk.is-ping .sk__arrow{ animation:sk-lit 1s var(--ease-out); }
-@keyframes sk-ping{
-  0%{ box-shadow:var(--shadow-2), 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
-  100%{ box-shadow:var(--shadow-2), 0 0 0 14px transparent; } }
-@keyframes sk-lit{ 0%, 30%{ color:var(--accent); } 100%{ } }
 .sk__top{ display:flex; align-items:center; gap:var(--space-2); padding:5px 4px 5px var(--space-3); }
 .sk__switch{ position:relative; width:32px; height:18px; min-height:0; padding:0; flex:none; border-radius:999px;
   background:var(--control); border:1px solid var(--border-strong); cursor:pointer; }
@@ -1036,16 +1028,17 @@ body{ background:var(--bg); }
   color:var(--text); background:var(--surface-inset); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
   text-overflow:ellipsis; cursor:pointer; }
 .sk.is-off .sk__select{ color:var(--text-secondary); }
-.sk__teach{ display:flex; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-height:0; height:auto; margin-top:2px;
-  padding:7px var(--space-3); background:transparent; border:0; border-top:1px solid var(--border-subtle); border-radius:0;
-  color:var(--text-secondary); font:inherit; text-align:left; cursor:pointer; }
-.sk__teach b{ color:var(--accent); }
-.sk__teach .icon{ width:14px; height:14px; color:var(--accent); }
-@media (hover:hover){ .sk__teach:hover{ background:color-mix(in srgb, var(--control) 70%, transparent); color:var(--text); } }
+.sk__teach{ display:flex; align-items:center; gap:var(--space-2); width:calc(100% - 2 * var(--space-2)); min-height:0; height:auto;
+  margin:var(--space-2); padding:7px var(--space-3); background:var(--primary); border:1px solid var(--primary);
+  border-radius:var(--radius-sm); color:var(--on-primary); font:inherit; text-align:left; cursor:pointer; }
+.sk__teach .icon{ flex:none; width:16px; height:16px; }
+.sk__teach b{ font-weight:var(--fw-semibold); }
+.sk__teach span{ flex:1; min-width:0; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (hover:hover){ .sk__teach:hover{ filter:brightness(1.08); } }
 .sk__fold{ flex:none; }
 .sk__fold .icon{ transition:transform var(--dur-base) var(--ease-out); }
 .sk.is-folded .sk__fold .icon{ transform:rotate(180deg); }
-.sk__head{ padding:6px var(--space-3) 2px; color:var(--accent); font-size:.6875rem; text-transform:uppercase;
+.sk__head{ padding:6px var(--space-3) 2px; color:var(--text-secondary); font-size:.6875rem; text-transform:uppercase;
   letter-spacing:var(--track-caps); font-weight:var(--fw-semibold); }
 .sk__note{ margin:4px var(--space-3) 6px; color:var(--text-secondary); line-height:var(--lh-body); }
 .sk__body{ overflow-y:auto; min-height:0; border-top:1px solid var(--border-subtle); padding:2px 0 4px; }
@@ -3362,7 +3355,7 @@ canvas.addEventListener('click',(ev)=>{
     const dur = (typeof window.__clickNoteDur === 'number' && isFinite(window.__clickNoteDur))
                   ? window.__clickNoteDur : 0.8;
     if(window.__oscPlayNote) window.__oscPlayNote(hovered, hovered.sdss_name, dur);
-    if(window.__hciToast) window.__hciToast('♪ ' + hovered.sdss_name, 'ok', 1400);
+    { const a = document.getElementById('skyAnnounce'); if(a) a.textContent = 'Playing ' + hovered.sdss_name; }
   }catch(e){
     if(window.__hciToast) window.__hciToast('This galaxy could not be played (' + e.message + '). Try another galaxy or reopen Sound-check.', 'err', 8000);
   }
@@ -4243,7 +4236,6 @@ layout(); dirty=true; display();
   //  sonification map for this one note, used by the Linear Regression
   //  helper to preview a setting or a learned model before it is active.
   function playNote(galaxy, label, maxDur, forcedOuts){
-    if(galaxy && window.__soundKey) window.__soundKey.played();
     ensureAudio();
     // --- baseline parameters come from sliders & galaxy's own fingerprint --
     let harm = (galaxy && galaxy._harm)
@@ -6655,7 +6647,20 @@ layout(); dirty=true; display();
     // prefix. Warnings/errors stay longer; an optional action (e.g. Undo)
     // keeps the message open while it is hovered or focused.
     const KIND_LABEL = { ok:'Done', warn:'Note', err:'Problem' };
+    function place(){
+      const w = document.getElementById('wrap'), r = w && w.getBoundingClientRect();
+      if(!r || !r.width) return;
+      toastStack.style.left = (r.left + r.width / 2) + 'px';
+      // stay above anything docked low on the sky (the galaxy card on phones)
+      let floor = r.bottom;
+      const card = document.getElementById('side'), c = card && card.getBoundingClientRect();
+      if(c && c.width && c.top > r.top + r.height / 2 && c.top < floor && c.left < r.left + r.width / 2 && c.right > r.left + r.width / 2) floor = c.top;
+      toastStack.style.bottom = (window.innerHeight - floor + 12) + 'px';
+    }
     function toast(msg, kind='info', ms=2400, action){
+      // a new message replaces the one on screen
+      toastStack.querySelectorAll('.hciToast').forEach(o => o.remove());
+      place();
       const t = document.createElement('div');
       t.className = 'hciToast ' + (kind==='ok'?'ok':kind==='warn'?'warn':kind==='err'?'err':'');
       if(KIND_LABEL[kind]){
@@ -8634,6 +8639,15 @@ layout(); dirty=true; display();
       return sel;
     }
 
+    // Teach is where models are explained, changed and made: always one press away.
+    function teachButton(){
+      const go = el('button', { type:'button', class:'sk__teach', title:'Open Teach' }, icon('music'),
+        el('b', { text:'Teach' }), el('span', { text:'see how it works, or make your own' }));
+      go.append(icon('chevron-right'));
+      go.addEventListener('click', openTeach);
+      return go;
+    }
+
     function render(){
       const S = window.__sonifState();
       root.textContent = '';
@@ -8656,7 +8670,7 @@ layout(); dirty=true; display();
       fold.addEventListener('click', ()=>{ folded = !folded; localStorage.setItem(LS, folded ? '1' : '0'); render(); });
       head.append(sw, model, fold);
       root.append(head);
-      if(folded) return;
+      if(folded){ root.append(teachButton()); return; }
 
       const body = el('div', { class:'sk__body', id:'soundKeyBody' });
       body.append(el('div', { class:'sk__head', text:'What each part of the sound tells you' }));
@@ -8684,14 +8698,8 @@ layout(); dirty=true; display();
         }
         body.append(ul);
       }
-      {
-        const go = el('button', { type:'button', class:'sk__teach' },
-          el('span', { text:'How it works, or teach your own: ' }), el('b', { text:'Teach' }));
-        go.append(icon('chevron-right'));
-        go.addEventListener('click', openTeach);
-        body.append(go);
-      }
       root.append(body);
+      root.append(teachButton());
     }
 
     function refresh(force){
@@ -8703,19 +8711,11 @@ layout(); dirty=true; display();
       if(openKey && !rows.some(r => r.key === openKey)) openKey = null;
       render();
     }
-    let pingT = 0;
     window.__soundKey = {
       refresh: ()=> refresh(true),
-      played(){
-        if(root.hidden) return;
-        root.classList.remove('is-intro', 'is-ping'); void root.offsetWidth; root.classList.add('is-ping');
-        clearTimeout(pingT); pingT = setTimeout(()=> root.classList.remove('is-ping'), 1000);
-      },
       rows: ()=> rows.map(r => ({ part:r.part, follows:r.follows }))
     };
     refresh(true);
-    root.classList.add('is-intro');
-    root.addEventListener('animationend', (e)=>{ if(e.target === root && root.classList.contains('is-intro')) root.classList.remove('is-intro'); });
     setInterval(()=> refresh(false), 800);
   })();
 

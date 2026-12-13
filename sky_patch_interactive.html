@@ -1551,7 +1551,7 @@ body{ background:var(--bg); }
           volume before any galaxy is played.
         </div>
         <div class="card callout callout--warn" id="sndWarn">
-          <span class="callout__label">Warning: before you start</span>; remove headphones, lower your system
+          <span class="callout__label">Warning: before you start.</span> Remove headphones, lower your system
           volume to roughly 10–20 %, then re-seat the headphones. Do not skip
           this step; loud, narrow-band spikes can damage hearing.
         </div>
@@ -1956,7 +1956,7 @@ body{ background:var(--bg); }
           the galaxy timbre need them). Rows without finite values for all of
           these are skipped and counted.<br>
           <b>Optional</b>: Petrosian radii <code>p50 p90</code>, errors,
-          extinction, emission lines, plate/MJD/fiber, …: the repository's own
+          extinction, emission lines, plate/MJD/fiber and more. The repository's own
           <code>galaxy_catalog.csv</code> loads as-is. CSV (RFC 4180 quoting),
           TSV or JSON.<br>
           A missing optional field is reported as missing: sonification
@@ -3381,7 +3381,8 @@ canvas.addEventListener('click',(ev)=>{
     const dur = (typeof window.__clickNoteDur === 'number' && isFinite(window.__clickNoteDur))
                   ? window.__clickNoteDur : 0.8;
     if(window.__oscPlayNote) window.__oscPlayNote(hovered, hovered.sdss_name, dur);
-    { const a = document.getElementById('skyAnnounce'); if(a) a.textContent = 'Playing ' + hovered.sdss_name; }
+    { const a = document.getElementById('skyAnnounce'), name = hovered.sdss_name;   // cleared first so a repeat is read again
+      if(a){ a.textContent = ''; setTimeout(()=>{ a.textContent = 'Playing ' + name; }, 60); } }
   }catch(e){
     if(window.__hciToast) window.__hciToast('This galaxy could not be played (' + e.message + '). Try another galaxy or reopen Sound-check.', 'err', 8000);
   }
@@ -5278,8 +5279,11 @@ layout(); dirty=true; display();
     lrFront.className = 'lr-front';
     const lrAdv = document.createElement('details');
     lrAdv.className = 'lr-adv';
-    lrAdv.open = !!grp.__advOpen || window.__sonifOpenedFrom !== 'lr';
-    lrAdv.addEventListener('toggle', ()=>{ grp.__advOpen = lrAdv.open; });
+    // Open by default under Map (the expert view), closed under Teach; a choice made in one view stays in that view.
+    lrAdv.__want = ()=>{ const k = window.__sonifOpenedFrom === 'lr' ? '__advTeach' : '__advMap';
+      return grp[k] === undefined ? k === '__advMap' : !!grp[k]; };
+    lrAdv.open = lrAdv.__want();
+    lrAdv.addEventListener('toggle', ()=>{ grp[window.__sonifOpenedFrom === 'lr' ? '__advTeach' : '__advMap'] = lrAdv.open; });
     const lrAdvSum = document.createElement('summary');
     lrAdvSum.textContent = 'The model in numbers: example table, ridge λ, formula, R² and error per output, save and load';
     lrAdv.append(lrAdvSum);
@@ -5760,7 +5764,7 @@ layout(); dirty=true; display();
     const x = panel.querySelector('[data-panel-close]');
     if(x) x.setAttribute('aria-label', on ? 'Close Teach by example' : 'Close Data to sound mapping');
     window.__sonifOpenedFrom = on ? 'lr' : 'map';
-    if(!on) panel.querySelectorAll('.sgroup.is-lr .lr-adv').forEach(d => { d.open = true; });
+    panel.querySelectorAll('.sgroup .lr-adv').forEach(d => { if(d.__want) d.open = d.__want(); });
   };
   //  Bring the user to the Linear Regression group of this panel.
   window.__sonifOpenLR = function(presetId){
@@ -6695,7 +6699,9 @@ layout(); dirty=true; display();
     }
     function toast(msg, kind='info', ms=2400, action){
       // a new message replaces the one on screen
-      toastStack.querySelectorAll('.hciToast').forEach(o => o.remove());
+      // (one that offers an action or reports a problem stays, newest two at most)
+      const keep = [...toastStack.querySelectorAll('.hciToast')].filter(o => o.classList.contains('err') || o.querySelector('button'));
+      toastStack.querySelectorAll('.hciToast').forEach(o => { if(!keep.slice(-1).includes(o)) o.remove(); });
       place();
       const t = document.createElement('div');
       t.className = 'hciToast ' + (kind==='ok'?'ok':kind==='warn'?'warn':kind==='err'?'err':'');
@@ -7860,13 +7866,23 @@ layout(); dirty=true; display();
     if(!P) return false;
     const quiet = !!(opts && opts.quiet);
     const st = S(grp);
-    st.undoPreset = quiet ? null : { inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
+    st.undoPreset = quiet ? null : { mode:(opts && opts.prevMode) || grp.mode, inputs:grp.inputs.slice(), outputs:grp.outputs.slice(), lr:Object.assign({}, grp.lr, { dataset:grp.lr.dataset.slice() }) };
     window.__lrLoad(grp, JSON.parse(JSON.stringify(P)));
     st.trainedSig = ''; st.editIdx = -1; st.galaxy = null; st.tryGalaxy = null; st.sliders = {}; st.error = '';
     st.note = quiet ? `“${P.preset.title}” plays when you open the app. Pick another model, or teach your own below.`
                     : `Loaded “${P.preset.title}”. Click any galaxy to hear it.`;
     if(window.__sonifAutoActivate) window.__sonifAutoActivate();
-    if(!quiet && window.__hciToast) window.__hciToast(`“${P.preset.title}” is loaded and on. Click any galaxy to hear it.`, 'ok', 3200);
+    if(!quiet && window.__hciToast) window.__hciToast(`“${P.preset.title}” is loaded and on. Click any galaxy to hear it.`, 'ok', 3200,
+      { label:'Undo', run:()=>{ if(undoPreset(grp) && window.__sonifRefresh) window.__sonifRefresh(); } });
+    return true;
+  }
+  // Put back what the group held before the last ready-made model was loaded into it.
+  function undoPreset(grp){
+    const st = S(grp), u = st.undoPreset;
+    if(!u) return false;
+    st.undoPreset = null;
+    grp.mode = u.mode || grp.mode; grp.inputs = u.inputs; grp.outputs = u.outputs; grp.lr = u.lr; st.trainedSig = '';
+    if(window.__soundKey) window.__soundKey.refresh();
     return true;
   }
 
@@ -7999,8 +8015,7 @@ layout(); dirty=true; display();
         prow.append(b);
       }
       if(st.undoPreset) prow.append(btn('Undo', ()=>{
-        const u = st.undoPreset; st.undoPreset = null;
-        grp.inputs = u.inputs; grp.outputs = u.outputs; grp.lr = u.lr; st.trainedSig = '';
+        undoPreset(grp);
         if(api && api.redraw) api.redraw(); else rerender(grp);
         if(api && api.updateStatus) api.updateStatus();
       }, { cls:'btn--sm btn--ghost', icon:'undo', act:'preset-undo' }));
@@ -8588,9 +8603,9 @@ layout(); dirty=true; display();
 
   // ================================================================
   //  The sound key: "What each part of the sound tells you" on the sky.
-  //  Like a map legend: a switch, the active model's name (it opens Teach,
-  //  where models are chosen and changed) and one line per part of the
-  //  sound (the same rules Teach shows); tap a line for the full rule.
+  //  Like a map legend: a switch, a dropdown of the ready-made models, one
+  //  line per part of the sound (the same rules Teach shows; tap a line
+  //  for the full rule) and a button into Teach. Same state as Teach / Map.
   // ================================================================
   (function soundKey(){
     const stage = document.getElementById('wrap');
@@ -8628,7 +8643,8 @@ layout(); dirty=true; display();
               more:[`${o.label} follows ${d.label}: from ${d.lo} to ${d.hi}.`, `${cap(d.label)}: ${d.desc}.`] });
           }
         } else {
-          const from = (grp.mode === 'lr' ? grp.lr.inputIds : grp.inputs).map(id => inT(id).label);
+          const all = (grp.mode === 'lr' ? grp.lr.inputIds : grp.inputs).map(id => inT(id).label);
+          const from = all.length > 4 ? all.slice(0, 3).concat(`${all.length - 3} more`) : all;
           out.push({ key:'o:' + grp.mode, part: grp.mode === 'lr' ? 'Your taught model' : 'Your own mapping', follows: from.join(', '),
             more:[grp.mode === 'lr' ? 'Learned from your examples: the sound follows these values the way you taught it.' : 'Shaped by the profile you drew in Map.'] });
         }
@@ -8653,7 +8669,7 @@ layout(); dirty=true; display();
     function picker(S){
       const g = S.groups.find(x => x.mode === 'lr');
       const curId = g && g.lr.trained && g.lr.preset ? g.lr.preset.id : '';
-      const sel = el('select', { class:'sk__select', 'aria-label':'Sonification model', title:'Choose a model' });
+      const sel = el('select', { class:'sk__select', 'data-fk':'model', 'aria-label':'Sonification model', title:'Choose a model' });
       if(!curId) sel.append(el('option', { value:'', text: modelName(S) }));
       const ready = el('optgroup', { label:'Ready-made models' });
       for(const P of LR_PRESETS){
@@ -8665,14 +8681,17 @@ layout(); dirty=true; display();
       sel.addEventListener('change', ()=>{
         if(sel.value === '__teach'){
           sel.value = curId; openTeach();
-          setTimeout(()=>{ const b = document.querySelector('#sonifPanel [data-act="go-own"]'); if(b) b.click(); }, 350);
+          let tries = 0;   // the page is drawn after the drawer opens: wait for step 1 to exist
+          const go = ()=>{ const b = document.querySelector('#sonifPanel.open [data-act="go-own"]');
+            if(b && b.offsetParent) b.click(); else if(++tries < 20) setTimeout(go, 100); };
+          setTimeout(go, 150);
           return;
         }
         if(!sel.value) return;
         const St = window.__sonifState();
-        let grp = St.groups.find(x => x.mode === 'lr');
-        if(!grp){ grp = St.groups[0]; grp.mode = 'lr'; }
-        loadPreset(grp, sel.value);
+        let grp = St.groups.find(x => x.mode === 'lr'), prevMode;
+        if(!grp){ grp = St.groups[0]; prevMode = grp.mode; grp.mode = 'lr'; }
+        loadPreset(grp, sel.value, { prevMode });   // its message offers Undo: nothing of yours is lost
         if(window.__sonifRefresh) window.__sonifRefresh();
         refresh(true);
       });
@@ -8681,7 +8700,7 @@ layout(); dirty=true; display();
 
     // Teach is where models are explained, changed and made: always one press away.
     function teachButton(){
-      const go = el('button', { type:'button', class:'sk__teach', title:'Open Teach' }, icon('music'),
+      const go = el('button', { type:'button', class:'sk__teach', 'data-fk':'teach', title:'Open Teach' }, icon('music'),
         el('b', { text:'Teach' }), el('span', { text:'see how it works, or make your own' }));
       go.append(icon('chevron-right'));
       go.addEventListener('click', openTeach);
@@ -8690,12 +8709,20 @@ layout(); dirty=true; display();
 
     function render(){
       const S = window.__sonifState();
+      // The box is redrawn whole: when someone is moving through it with the keyboard, give the
+      // focus back to the same control. (After a mouse press it is let go, so Space still plays the route.)
+      const ae = document.activeElement;
+      const had = ae && root.contains(ae) && ae.matches(':focus-visible') ? ae.getAttribute('data-fk') : null;
+      draw(S);
+      if(had){ const again = [...root.querySelectorAll('[data-fk]')].find(e => e.getAttribute('data-fk') === had); if(again) again.focus({ preventScroll:true }); }
+    }
+    function draw(S){
       root.textContent = '';
       root.classList.toggle('is-folded', folded);
       root.classList.toggle('is-off', !S.active);
 
       const head = el('div', { class:'sk__top' });
-      const sw = el('button', { type:'button', class:'sk__switch', role:'switch', 'aria-checked': String(!!S.active),
+      const sw = el('button', { type:'button', class:'sk__switch', 'data-fk':'switch', role:'switch', 'aria-checked': String(!!S.active),
         title: S.active ? 'Switch the mapping off' : 'Switch the mapping on' },
         el('span', { class:'sk__knob', 'aria-hidden':'true' }), el('span', { class:'visually-hidden', text:'Mapping' }));
       sw.addEventListener('click', ()=>{
@@ -8704,7 +8731,7 @@ layout(); dirty=true; display();
         refresh(true);
       });
       const model = picker(S);
-      const fold = el('button', { type:'button', class:'btn--ghost icon-btn sk__fold', 'aria-expanded': String(!folded), 'aria-controls':'soundKeyBody',
+      const fold = el('button', { type:'button', class:'btn--ghost icon-btn sk__fold', 'data-fk':'fold', 'aria-expanded': String(!folded), 'aria-controls':'soundKeyBody',
         title: folded ? 'Show what each part of the sound tells you' : 'Fold' }, el('span', { class:'visually-hidden', text:'Show or hide' }));
       fold.append(icon('chevron-down'));
       fold.addEventListener('click', ()=>{ folded = !folded; localStorage.setItem(LS, folded ? '1' : '0'); render(); });
@@ -8723,7 +8750,7 @@ layout(); dirty=true; display();
         for(const row of rows){
           const open = openKey === row.key;
           const li = el('li', { class:'sk__item' + (open ? ' is-open' : '') });
-          const line = el('button', { type:'button', class:'sk__line', 'aria-expanded': String(open), title: open ? 'Hide the rule' : 'Show the full rule' },
+          const line = el('button', { type:'button', class:'sk__line', 'data-fk':'row:' + row.key, 'aria-expanded': String(open), title: open ? 'Hide the rule' : 'Show the full rule' },
             el('span', { class:'sk__part', text: row.part }),
             el('span', { class:'sk__arrow', 'aria-hidden':'true', text:'←' }),
             el('span', { class:'sk__follows', text: row.follows }));

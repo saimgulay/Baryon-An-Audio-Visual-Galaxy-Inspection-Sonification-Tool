@@ -347,12 +347,15 @@ const TAP = () => {
   const G1 = '#sonifGroups .sgroup >> nth=0';
   const F = G1 + ' >> .lr-front';
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
+  await page.evaluate(() => __sonifTeachView(true));   // the guided page is Teach; Map is the expert view
   check('with nothing chosen it asks, in plain words, what the model should look at', /First: what should the model look at\?/.test(await page.textContent(F)) && (await page.locator(F + ' >> [data-act="in-all5"]').count()) === 1);
   const chipCounts = await page.evaluate(() => [document.querySelectorAll('#sonifGroups .ic .chip').length, document.querySelectorAll('#sonifGroups .oc .chip').length,
     document.querySelector('#sonifGroups .ic .chip').tagName, document.querySelector('#sonifGroups .ic .chip').title]);
   check('all 22 inputs and 31 outputs stay available, as buttons with plain-language tooltips',
     chipCounts[0] === 22 && chipCounts[1] === 31 && chipCounts[2] === 'BUTTON' && /: /.test(chipCounts[3]), chipCounts);
-  const chip = (box, label) => page.click(`${G1} >> .${box} .chip:text-is("${label}")`);
+  // chips are the expert wiring: pressed under Map, then back to the guided page
+  const chip = async (box, label) => { await page.evaluate(() => __sonifTeachView(false));
+    await page.click(`${G1} >> .${box} .chip:text-is("${label}")`); await page.evaluate(() => __sonifTeachView(true)); };
   await chip('ic', 'redshift z'); await chip('oc', 'Base frequency');
   const alike = await page.textContent(F + ' >> [data-role="alike"]');
   check('warns when galaxies in view would all sound alike', /nearly the same “Distance”/.test(alike), alike);
@@ -442,6 +445,7 @@ const TAP = () => {
   await page.click('#mlSem'); await page.waitForTimeout(200);
   await page.click('#sonifReset');
   await page.click(G1 + ' >> .sg-mode button[data-m="lr"]');
+  await page.evaluate(() => __sonifTeachView(true));   // the guided page is Teach; Map is the expert view
   const nPresetBtns = await page.locator(G1 + ' >> [data-role="presets"] button[data-act^="preset-"]:not([data-act="preset-undo"])').count();
   check('the Linear Regression group offers the nine ready-made models', nPresetBtns === 9, nPresetBtns);
   await page.click(G1 + ' >> [data-act="preset-portrait"]');
@@ -653,6 +657,12 @@ const TAP = () => {
     return { open: P.classList.contains('open'), teach: P.classList.contains('is-teach'), title: document.getElementById('sonifTitle').textContent.trim(),
              chips: P.querySelector('.sgroup .grid-2').offsetParent !== null, modes: P.querySelector('.sgroup .sg-mode').offsetParent !== null }; });
   check('“Map” shows the same group as wiring again, without closing the drawer', mapView.open && !mapView.teach && mapView.title === 'Data → sound mapping' && mapView.chips && mapView.modes, mapView);
+  const expert = await page.evaluate(() => { const card = document.querySelector('#sonifPanel .sgroup.is-lr');
+    const vis = (q) => { const e = card.querySelector(q); return !!e && e.offsetParent !== null; };
+    const grid = card.querySelector('.grid-2').getBoundingClientRect().top - card.getBoundingClientRect().top;
+    return { guide: vis('.lr-top'), steps: vis('.lr-front'), chips: vis('.grid-2'), gridTop: Math.round(grid), adv: card.querySelector('.lr-adv').open, ds: vis('.lr-ds-wrap'), link: vis('.sg-guided') }; });
+  check('Map is the expert view: inputs, outputs and the model in numbers come first, the guided page is one press away in Teach',
+    !expert.guide && !expert.steps && expert.chips && expert.gridTop < 300 && expert.adv && expert.ds && expert.link, expert);
   await page.click('#sonifReset');
   const starts = await page.locator('#sonifGroups .quick-picks button').count();
   check('an empty Direct group offers a dozen starting points', starts >= 12, starts);

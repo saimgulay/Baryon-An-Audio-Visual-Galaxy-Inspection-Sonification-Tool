@@ -579,12 +579,16 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 .lr-wrap{ border:1px solid var(--border-subtle); border-left:4px solid var(--accent); border-radius:var(--radius-sm);
   padding:var(--space-3); background:var(--surface-inset); display:flex; flex-direction:column; gap:var(--space-2); }
 .lr-row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); font-size:var(--fs-caption); }
-.lr-ds{ width:100%; border-collapse:collapse; font-family:var(--font-data); font-size:var(--fs-caption); }
+.lr-ds{ width:max-content; min-width:100%; border-collapse:collapse; font-family:var(--font-data); font-size:var(--fs-caption); }
+.lr-ds-wrap{ max-height:28rem; overflow:auto; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); }
+.lr-ds thead th{ position:sticky; top:0; z-index:1; }
+.lr-ds td:first-child, .lr-ds th:first-child{ position:sticky; left:0; z-index:1; background:var(--surface); }
+.lr-ds thead th:first-child{ z-index:2; }
 .lr-ds th, .lr-ds td{ border:1px solid var(--border-subtle); padding:2px var(--space-1); text-align:left; }
 .lr-ds th{ background:var(--surface); font-weight:var(--fw-semibold); }
 .lr-ds th.in-col{ color:var(--data-input); }
 .lr-ds th.out-col{ color:var(--data-output); }
-.lr-ds td input{ width:100%; min-height:var(--control-h-sm); }
+.lr-ds td input{ width:8ch; min-width:8ch; min-height:var(--control-h-sm); font-variant-numeric:tabular-nums; }
 .rm-row{ min-height:var(--target-min); min-width:var(--target-min); padding:0; }
 .lr-metrics{ font-family:var(--font-data); font-size:var(--fs-caption); color:var(--text);
   background:var(--surface); border:1px solid var(--border-subtle); border-left:4px solid var(--border-strong);
@@ -794,6 +798,16 @@ details.explain[open] > summary{ margin-bottom:var(--space-2); }
 #sonifPanel.is-teach .sgroup:not(.chips-open) > .grid-2{ display:none; }
 #sonifPanel.is-teach .sgroup.is-lr{ border:0; padding:0; background:transparent; box-shadow:none; }
 #sonifPanel:not(.is-teach) [data-act="chips"]{ display:none; }
+/* Map is the expert view of the same group: every input, every output and the model in numbers,
+   right under the mode switch. The guided page lives in Teach, one press away. */
+#sonifPanel:not(.is-teach) .sgroup.is-lr > .lr-top,
+#sonifPanel:not(.is-teach) .sgroup.is-lr .lr-front{ display:none !important; }
+.sg-guided{ display:none; }
+#sonifPanel:not(.is-teach) .sgroup.is-lr > .sg-guided{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap;
+  margin:0 0 var(--space-3); padding:var(--space-2) var(--space-3); border-radius:var(--radius-sm);
+  background:var(--surface-inset); color:var(--text-secondary); font-size:var(--fs-caption); }
+.sg-guided b{ color:var(--text); }
+#sonifPanel:not(.is-teach) .lr-adv > summary{ font-size:var(--fs-body); color:var(--text); font-weight:var(--fw-semibold); }
 .teach__mini{ display:none; }
 #sonifPanel.is-teach [data-step]{ scroll-margin-top:72px; }
 #sonifPanel.is-teach .sgroup.is-lr > .teach__mini{ position:sticky; top:calc(-1 * var(--space-4)); z-index:3; display:flex; flex-wrap:nowrap; gap:var(--space-1);
@@ -2148,8 +2162,8 @@ with one sound; thirteen ready-made <i>kinds of galaxy</i> (blue
           catalogue (“heavier than 72 % of the galaxies”).
         </div>
         <div class="hint">
-          <b>Advanced</b> (inside the same group) keeps the full technical
-          view: the example table in catalogue and oscillator units, ridge λ,
+          <b>Map</b> is the expert view of the same group: all 22 inputs and
+          31 outputs as chips first, then <b>the model in numbers</b>: the example table in catalogue and oscillator units, ridge λ,
           <code>W = (XᵀX + λI)⁻¹ XᵀY</code>, R² / MSE, “fill from galaxy id”
           and “fill from osc”. Both views edit the same examples. Inputs are
           normalised to [0,1] with the active dataset's ranges; outputs are
@@ -5264,10 +5278,10 @@ layout(); dirty=true; display();
     lrFront.className = 'lr-front';
     const lrAdv = document.createElement('details');
     lrAdv.className = 'lr-adv';
-    lrAdv.open = !!grp.__advOpen;
+    lrAdv.open = !!grp.__advOpen || window.__sonifOpenedFrom !== 'lr';
     lrAdv.addEventListener('toggle', ()=>{ grp.__advOpen = lrAdv.open; });
     const lrAdvSum = document.createElement('summary');
-    lrAdvSum.textContent = 'Advanced: example table in numbers, ridge λ, formula, metrics';
+    lrAdvSum.textContent = 'The model in numbers: example table, ridge λ, formula, R² and error per output, save and load';
     lrAdv.append(lrAdvSum);
     while(lrWrap.firstChild) lrAdv.append(lrWrap.firstChild);
     lrWrap.append(lrFront, lrAdv);
@@ -5297,6 +5311,15 @@ layout(); dirty=true; display();
     const lrTop = document.createElement('div');
     lrTop.className = 'lr-top teach';
     modeHint.after(lrTop);
+    // Map only: the expert view, with a way to the guided page of the same group
+    const guided = document.createElement('p');
+    guided.className = 'sg-guided';
+    guided.innerHTML = '<span><b>Expert view.</b> Every catalogue input, every sound control and the model in numbers. The same group, step by step:</span>';
+    const guidedBtn = document.createElement('button');
+    guidedBtn.type = 'button'; guidedBtn.className = 'btn--sm'; guidedBtn.textContent = 'Open in Teach';
+    guidedBtn.addEventListener('click', ()=>{ if(window.__openLinearRegression) window.__openLinearRegression(); });
+    guided.append(guidedBtn);
+    lrTop.after(guided);
     const applyMode = ()=>{
       lrTop.style.display = grp.mode === 'lr' ? 'block' : 'none';
       card.classList.toggle('is-lr', grp.mode === 'lr');
@@ -5737,6 +5760,7 @@ layout(); dirty=true; display();
     const x = panel.querySelector('[data-panel-close]');
     if(x) x.setAttribute('aria-label', on ? 'Close Teach by example' : 'Close Data to sound mapping');
     window.__sonifOpenedFrom = on ? 'lr' : 'map';
+    if(!on) panel.querySelectorAll('.sgroup.is-lr .lr-adv').forEach(d => { d.open = true; });
   };
   //  Bring the user to the Linear Regression group of this panel.
   window.__sonifOpenLR = function(presetId){

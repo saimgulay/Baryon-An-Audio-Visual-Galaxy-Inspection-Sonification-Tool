@@ -121,6 +121,18 @@ const TAP = () => {
   const sw = await page.evaluate(() => { const S = __sonifState(); __lrEasy.loadPreset(S.groups[0], 'strings'); __soundKey.refresh(); const r = __soundKey.rows(); __lrEasy.loadPreset(S.groups[0], 'vowels'); __soundKey.refresh(); return r.map(x => x.part); });
   check('the key follows the model Teach loads', sw[0] === 'Instrument', sw);
 
+  console.log('0c · every slider shows its exact value and takes a typed one');
+  const nums = await page.evaluate(() => { const rs = [...document.querySelectorAll('input[type=range]:not([data-out])')];
+    return { sliders: rs.length, boxes: rs.filter(r => r.id && document.querySelector(`.num-entry[data-for="${r.id}"]`)).length,
+             unit: document.querySelector('.num-entry[data-for="oscFreq"]').nextElementSibling.textContent }; });
+  check('each fixed slider has a number box with its unit', nums.sliders > 30 && nums.boxes === nums.sliders && nums.unit === 'Hz', nums);
+  const typed = await page.evaluate(() => { const n = document.querySelector('.num-entry[data-for="oscFreq"]'); const before = n.value;
+    n.value = '261.6'; n.dispatchEvent(new Event('change', { bubbles: true }));
+    const got = [document.getElementById('oscFreq').value, __oscReadAll().freq];
+    n.value = before; n.dispatchEvent(new Event('change', { bubbles: true }));
+    return { got, back: __oscReadAll().freq }; });
+  check('typing 261.6 Hz sets the pitch exactly', typed.got[0] === '261.6' && Math.abs(typed.got[1] - 261.6) < 1e-9 && typed.back === 220, typed);
+
   console.log('1 · single-input mapping is no longer constant');
   const f1 = await page.evaluate(() => {
     const out = {};

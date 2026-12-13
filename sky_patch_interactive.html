@@ -469,7 +469,21 @@ canvas#c{ display:block; cursor:grab; }
   text-transform:uppercase; letter-spacing:var(--track-caps); margin:var(--space-2) 0 0; }
 
 /* Slider row: label · slider · value */
-.slider-row{ display:grid; grid-template-columns:7.5rem 1fr 5.5em; align-items:center; gap:var(--space-2); }
+.slider-row{ display:grid; grid-template-columns:7.5rem 1fr auto; align-items:center; gap:var(--space-2); }
+/* every slider also shows its exact value in a box that can be typed into */
+.num-wrap{ display:inline-flex; align-items:center; justify-content:flex-end; gap:4px; white-space:nowrap; }
+.num-entry{ width:9ch; height:28px; min-height:0; padding:0 4px; text-align:right; font-family:var(--font-data); font-size:var(--fs-caption);
+  font-variant-numeric:tabular-nums; color:var(--text); background:var(--surface-inset); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); }
+.num-entry:hover{ border-color:var(--border-strong); }
+.num-unit{ min-width:2.4em; font-family:var(--font-data); font-size:var(--fs-caption); color:var(--text-secondary); }
+.num-unit:empty{ display:none; }
+.teach__exact{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
+#oscHarmonics{ grid-template-columns:repeat(8, minmax(0, 1fr)) !important; }
+#oscHarmonics .h{ min-width:0; }
+#oscHarmonics .num-wrap{ display:block; width:100%; }
+#oscHarmonics .num-entry{ width:100%; height:24px; padding:0 1px; text-align:center; font-size:.6875rem; -moz-appearance:textfield; appearance:textfield; }
+#hciStatusBar .num-entry{ width:7ch; height:24px; }
+#oscHarmonics .num-entry::-webkit-inner-spin-button{ display:none; }
 .slider-row label{ color:var(--text-secondary); font-size:var(--fs-caption); }
 .slider-row output{ font-family:var(--font-data); font-variant-numeric:tabular-nums; font-size:var(--fs-caption); text-align:right; }
 .group{ display:flex; flex-direction:column; gap:var(--space-1); padding-top:var(--space-3); border-top:1px solid var(--border-subtle); }
@@ -1372,7 +1386,7 @@ body{ background:var(--bg); }
           </div>
           <div class="slider-row">
             <label for="oscFreq">Pitch (base)</label>
-            <input type="range" id="oscFreq" min="20" max="2000" step="1"     value="220">
+            <input type="range" id="oscFreq" min="20" max="2000" step="0.1"   value="220">
             <output id="oscFreqV" for="oscFreq">220 Hz</output>
           </div>
           <canvas id="oscWave" class="mini-chart" width="448" height="64" role="img" aria-label="Waveform preview of the current harmonic mix"></canvas>
@@ -7362,6 +7376,10 @@ layout(); dirty=true; display();
   const inUnit = (id, g)=> inputUnit(sonifInputDef(id), g);
   const toVal  = (id, t)=> window.__sonifUnitToOutput(t, id);
   const toUnit = (id, v)=> window.__sonifOutputToUnit(v, id);
+  // unit, decimals and typing step of each sound control's exact value
+  const exactUnit = (id)=> id === 'freq' ? { unit:'Hz', dec:1, step:'0.1' } : /^fmtF/.test(id) ? { unit:'Hz', dec:0, step:'1' }
+    : /^fmtB/.test(id) ? { unit:'dB', dec:1, step:'0.1' } : /^fmtW/.test(id) ? { unit:'oct', dec:2, step:'0.01' }
+    : /^env[ADR]$/.test(id) ? { unit:'s', dec:3, step:'0.001' } : { unit:'', dec:3, step:'0.001' };
   const galaxyByName = (name)=> name ? (ALL_RECS.find(r => r.sdss_name === name) || null) : null;
   let uidSeq = 0;
 
@@ -8275,16 +8293,31 @@ layout(); dirty=true; display();
         const range = el('input', { type:'range', id:sid, 'data-out':id, min:'0', max:'1', step:'0.01', value:String(st.sliders[id]),
                                     'aria-valuetext': word5(d.lo, d.hi, st.sliders[id]) });
         const w = el('p', { class:'word', text: cap(word5(d.lo, d.hi, st.sliders[id])) });
-        range.addEventListener('input', ()=>{
-          st.sliders[id] = +range.value;
+        // the same setting as a number in the control's own unit; typing here is exact (finer than the slider's steps)
+        const U = exactUnit(id), lo = toVal(id, 0), hi = toVal(id, 1);
+        const num = el('input', { type:'number', class:'num-entry', 'data-exact':id, min:String(Math.min(lo, hi)), max:String(Math.max(lo, hi)), step:U.step,
+                                  inputmode:'decimal', 'aria-label':`${d.full}: exact value${U.unit ? ' in ' + U.unit : ''}`, value:toVal(id, st.sliders[id]).toFixed(U.dec) });
+        const touched = ()=>{
           // a hand-set control no longer matches the named choice it came from
           for(const P of SOUND_PRESETS) if(P.opts.some(o => presetIds(o[1]).includes(id))) delete st.picked[P.key];
           if(HARM_IDS.includes(id)) st.ownSpectrum = false;
           const ww = word5(d.lo, d.hi, st.sliders[id]);
-          range.setAttribute('aria-valuetext', ww); w.textContent = cap(ww);
+          range.setAttribute('aria-valuetext', `${ww}, ${toVal(id, st.sliders[id]).toFixed(U.dec)} ${U.unit}`.trim()); w.textContent = cap(ww);
+        };
+        num.addEventListener('change', ()=>{
+          let v = parseFloat(num.value);
+          if(!isFinite(v)){ num.value = toVal(id, st.sliders[id]).toFixed(U.dec); return; }
+          v = Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v));
+          st.sliders[id] = Math.min(1, Math.max(0, toUnit(id, v)));
+          range.value = String(st.sliders[id]); num.value = v.toFixed(U.dec); touched();
+        });
+        range.addEventListener('input', ()=>{
+          st.sliders[id] = +range.value;
+          num.value = toVal(id, st.sliders[id]).toFixed(U.dec); touched();
         });
         box.append(el('div', { class:'teach__sound', title:d.desc }, el('label', { for:sid, text:d.full }),
-                      el('div', { class:'teach__slider' }, el('span', { text: cap(d.lo) }), range, el('span', { text: cap(d.hi) })), w));
+                      el('div', { class:'teach__slider' }, el('span', { text: cap(d.lo) }), range, el('span', { text: cap(d.hi) })),
+                      el('div', { class:'teach__exact' }, w, el('span', { class:'num-wrap' }, num, el('span', { class:'num-unit', text:U.unit })))));
       }
       fine.append(box);
       if(grp.outputs.length) container.append(fine);
@@ -8785,6 +8818,49 @@ layout(); dirty=true; display();
     };
     refresh(true);
     setInterval(()=> refresh(false), 800);
+  })();
+
+  // ================================================================
+  //  Exact values. Every slider of the app (Sky, Voice, Level, Access,
+  //  the status bar, the telescope) gets a number box beside it showing
+  //  its value in its unit; typing a number moves the slider.
+  // ================================================================
+  (function numericEntry(){
+    const UNIT = { camSlew:'°' };
+    const live = [];
+    const decimals = (step)=>{ const t = String(step || 1), i = t.indexOf('.'); return i < 0 ? 0 : t.length - i - 1; };
+    function attach(range){
+      range.__num = true;
+      const out = range.id ? document.querySelector(`output[for="${range.id}"]`) : null;
+      const unit = out ? out.textContent.replace(/^[\s−\-+\d.,]+/, '').trim() : (UNIT[range.id] || '');
+      const dec = decimals(range.step);
+      const lab = range.id ? document.querySelector(`label[for="${range.id}"]`) : null;
+      const name = range.getAttribute('aria-label') || (lab ? lab.textContent.trim() : range.id);
+      const num = el('input', { type:'number', class:'num-entry', min:range.min, max:range.max, step:range.step || '1', inputmode:'decimal',
+                                'data-for':range.id, 'aria-label':`${name}: exact value${unit ? ' in ' + unit : ''}` });
+      const sync = ()=>{ if(document.activeElement === num) return; const v = (+range.value).toFixed(dec); if(num.value !== v) num.value = v; };
+      num.addEventListener('change', ()=>{
+        const v = parseFloat(num.value);
+        if(isFinite(v)){
+          range.value = String(Math.min(+range.max, Math.max(+range.min, v)));
+          range.dispatchEvent(new Event('input', { bubbles:true }));
+          range.dispatchEvent(new Event('change', { bubbles:true }));
+        }
+        num.value = (+range.value).toFixed(dec);
+      });
+      num.addEventListener('click', (e)=> e.stopPropagation());
+      range.addEventListener('input', sync);
+      const wrap = el('span', { class:'num-wrap' }, num, el('span', { class:'num-unit', text:unit }));
+      if(out){ out.style.display = 'none'; out.after(wrap); } else range.after(wrap);
+      sync();
+      live.push({ range, sync });
+    }
+    function scan(){
+      document.querySelectorAll('input[type=range]:not([data-out])').forEach(r => { if(!r.__num) attach(r); });
+      for(let i = live.length - 1; i >= 0; i--){ if(!live[i].range.isConnected) live.splice(i, 1); else live[i].sync(); }
+    }
+    scan();
+    setInterval(scan, 400);   // sliders are also moved by presets and resets, and some are drawn later
   })();
 
   window.__lrEasy = {

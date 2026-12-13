@@ -1386,7 +1386,7 @@ body{ background:var(--bg); }
           </div>
           <div class="slider-row">
             <label for="oscFreq">Pitch (base)</label>
-            <input type="range" id="oscFreq" min="20" max="2000" step="0.1"   value="220">
+            <input type="range" id="oscFreq" min="20" max="2000" step="1"     value="220">
             <output id="oscFreqV" for="oscFreq">220 Hz</output>
           </div>
           <canvas id="oscWave" class="mini-chart" width="448" height="64" role="img" aria-label="Waveform preview of the current harmonic mix"></canvas>
@@ -6521,6 +6521,9 @@ layout(); dirty=true; display();
       dragging=true; canvas.__dragging=true; canvas.style.cursor='grabbing'; dragX=ev.clientX; dragY=ev.clientY;
       dragRa=currentRa(); dragDec=currentDec();
       ev.preventDefault();
+      // preventDefault also stops the click from taking the keyboard: give it to the sky by hand,
+      // so Space plays the route (and does not press the button that was used last)
+      if(document.activeElement !== canvas) canvas.focus({ preventScroll:true });
     });
     window.addEventListener('mousemove', ev=>{
       if(!dragging) return;
@@ -7376,6 +7379,8 @@ layout(); dirty=true; display();
   const inUnit = (id, g)=> inputUnit(sonifInputDef(id), g);
   const toVal  = (id, t)=> window.__sonifUnitToOutput(t, id);
   const toUnit = (id, v)=> window.__sonifOutputToUnit(v, id);
+  // a typed value is shown as typed (up to six decimals), never rounded to the slider's steps
+  const exactText = (v, dec)=>{ const t = +(+v).toFixed(6), str = String(t); return ((str.split('.')[1] || '').length < dec) ? t.toFixed(dec) : str; };
   // unit, decimals and typing step of each sound control's exact value
   const exactUnit = (id)=> id === 'freq' ? { unit:'Hz', dec:1, step:'0.1' } : /^fmtF/.test(id) ? { unit:'Hz', dec:0, step:'1' }
     : /^fmtB/.test(id) ? { unit:'dB', dec:1, step:'0.1' } : /^fmtW/.test(id) ? { unit:'oct', dec:2, step:'0.01' }
@@ -8295,25 +8300,25 @@ layout(); dirty=true; display();
         const w = el('p', { class:'word', text: cap(word5(d.lo, d.hi, st.sliders[id])) });
         // the same setting as a number in the control's own unit; typing here is exact (finer than the slider's steps)
         const U = exactUnit(id), lo = toVal(id, 0), hi = toVal(id, 1);
-        const num = el('input', { type:'number', class:'num-entry', 'data-exact':id, min:String(Math.min(lo, hi)), max:String(Math.max(lo, hi)), step:U.step,
-                                  inputmode:'decimal', 'aria-label':`${d.full}: exact value${U.unit ? ' in ' + U.unit : ''}`, value:toVal(id, st.sliders[id]).toFixed(U.dec) });
+        const num = el('input', { type:'number', class:'num-entry', 'data-exact':id, min:String(Math.min(lo, hi)), max:String(Math.max(lo, hi)), step:'any',
+                                  inputmode:'decimal', 'aria-label':`${d.full}: exact value${U.unit ? ' in ' + U.unit : ''}`, value:exactText(toVal(id, st.sliders[id]), U.dec) });
         const touched = ()=>{
           // a hand-set control no longer matches the named choice it came from
           for(const P of SOUND_PRESETS) if(P.opts.some(o => presetIds(o[1]).includes(id))) delete st.picked[P.key];
           if(HARM_IDS.includes(id)) st.ownSpectrum = false;
           const ww = word5(d.lo, d.hi, st.sliders[id]);
-          range.setAttribute('aria-valuetext', `${ww}, ${toVal(id, st.sliders[id]).toFixed(U.dec)} ${U.unit}`.trim()); w.textContent = cap(ww);
+          range.setAttribute('aria-valuetext', `${ww}, ${exactText(toVal(id, st.sliders[id]), U.dec)} ${U.unit}`.trim()); w.textContent = cap(ww);
         };
         num.addEventListener('change', ()=>{
           let v = parseFloat(num.value);
-          if(!isFinite(v)){ num.value = toVal(id, st.sliders[id]).toFixed(U.dec); return; }
+          if(!isFinite(v)){ num.value = exactText(toVal(id, st.sliders[id]), U.dec); return; }
           v = Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v));
           st.sliders[id] = Math.min(1, Math.max(0, toUnit(id, v)));
-          range.value = String(st.sliders[id]); num.value = v.toFixed(U.dec); touched();
+          range.value = String(st.sliders[id]); num.value = exactText(v, U.dec); touched();
         });
         range.addEventListener('input', ()=>{
           st.sliders[id] = +range.value;
-          num.value = toVal(id, st.sliders[id]).toFixed(U.dec); touched();
+          num.value = exactText(toVal(id, st.sliders[id]), U.dec); touched();
         });
         box.append(el('div', { class:'teach__sound', title:d.desc }, el('label', { for:sid, text:d.full }),
                       el('div', { class:'teach__slider' }, el('span', { text: cap(d.lo) }), range, el('span', { text: cap(d.hi) })),
@@ -8833,20 +8838,37 @@ layout(); dirty=true; display();
       range.__num = true;
       const out = range.id ? document.querySelector(`output[for="${range.id}"]`) : null;
       const unit = out ? out.textContent.replace(/^[\s−\-+\d.,]+/, '').trim() : (UNIT[range.id] || '');
-      const dec = decimals(range.step);
+      // The slider keeps its steps for the mouse and the arrow keys, but may hold any value in
+      // between: what is typed in the box goes to the app exactly, with no rounding to a step.
+      const step = +range.step || 1, dec = decimals(step), lo = +range.min, hi = +range.max;
+      range.step = 'any';
+      const clamp = (v)=> Math.min(hi, Math.max(lo, v));
+      const onGrid = (v)=> clamp(+(lo + Math.round((v - lo) / step) * step).toFixed(dec + 2));
+      const send = ()=>{ range.dispatchEvent(new Event('input', { bubbles:true })); range.dispatchEvent(new Event('change', { bubbles:true })); };
+      range.addEventListener('input', (e)=>{ if(e.isTrusted){ const g = onGrid(+range.value); if(g !== +range.value) range.value = String(g); } }, true);
+      range.addEventListener('keydown', (e)=>{
+        const k = e.key, v = +range.value;
+        const to = k === 'ArrowRight' || k === 'ArrowUp' ? onGrid(v + step) : k === 'ArrowLeft' || k === 'ArrowDown' ? onGrid(v - step)
+                 : k === 'PageUp' ? onGrid(v + 10 * step) : k === 'PageDown' ? onGrid(v - 10 * step) : k === 'Home' ? lo : k === 'End' ? hi : null;
+        if(to === null) return;
+        e.preventDefault();
+        if(to !== v){ range.value = String(to); send(); }
+      });
       const lab = range.id ? document.querySelector(`label[for="${range.id}"]`) : null;
       const name = range.getAttribute('aria-label') || (lab ? lab.textContent.trim() : range.id);
-      const num = el('input', { type:'number', class:'num-entry', min:range.min, max:range.max, step:range.step || '1', inputmode:'decimal',
+      const num = el('input', { type:'number', class:'num-entry', min:range.min, max:range.max, step:'any', inputmode:'decimal',
                                 'data-for':range.id, 'aria-label':`${name}: exact value${unit ? ' in ' + unit : ''}` });
-      const sync = ()=>{ if(document.activeElement === num) return; const v = (+range.value).toFixed(dec); if(num.value !== v) num.value = v; };
+      const sync = ()=>{
+        if(document.activeElement === num) return;
+        const v = exactText(+range.value, dec);
+        if(num.value !== v){ num.value = v; }
+        const say = (v + ' ' + unit).trim();
+        if(range.getAttribute('aria-valuetext') !== say) range.setAttribute('aria-valuetext', say);
+      };
       num.addEventListener('change', ()=>{
         const v = parseFloat(num.value);
-        if(isFinite(v)){
-          range.value = String(Math.min(+range.max, Math.max(+range.min, v)));
-          range.dispatchEvent(new Event('input', { bubbles:true }));
-          range.dispatchEvent(new Event('change', { bubbles:true }));
-        }
-        num.value = (+range.value).toFixed(dec);
+        if(isFinite(v)){ range.value = String(clamp(v)); send(); }
+        num.value = exactText(+range.value, dec);
       });
       num.addEventListener('click', (e)=> e.stopPropagation());
       range.addEventListener('input', sync);

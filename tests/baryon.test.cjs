@@ -126,12 +126,26 @@ const TAP = () => {
     return { sliders: rs.length, boxes: rs.filter(r => r.id && document.querySelector(`.num-entry[data-for="${r.id}"]`)).length,
              unit: document.querySelector('.num-entry[data-for="oscFreq"]').nextElementSibling.textContent }; });
   check('each fixed slider has a number box with its unit', nums.sliders > 30 && nums.boxes === nums.sliders && nums.unit === 'Hz', nums);
-  const typed = await page.evaluate(() => { const n = document.querySelector('.num-entry[data-for="oscFreq"]'); const before = n.value;
-    n.value = '261.6'; n.dispatchEvent(new Event('change', { bubbles: true }));
-    const got = [document.getElementById('oscFreq').value, __oscReadAll().freq];
-    n.value = before; n.dispatchEvent(new Event('change', { bubbles: true }));
+  const typed = await page.evaluate(() => {
+    const set = (id, v) => { const n = document.querySelector(`.num-entry[data-for="${id}"]`); const before = n.value; n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); return before; };
+    const b = [set('oscFreq', '261.6256'), set('fmtF1', '437.25'), set('fmtB1', '3.14159'), set('envA', '0.01234')];
+    const o = __oscReadAll();
+    const got = { freq: o.freq, f1: o.fmtF1, b1: o.fmtB1, a: o.envA, shown: document.querySelector('.num-entry[data-for="oscFreq"]').value,
+                  said: document.getElementById('oscFreq').getAttribute('aria-valuetext') };
+    // the slider itself still moves in whole steps from the keyboard
+    const r = document.getElementById('oscFreq'); r.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    got.arrow = __oscReadAll().freq;
+    set('oscFreq', b[0]); set('fmtF1', b[1]); set('fmtB1', b[2]); set('envA', b[3]);
     return { got, back: __oscReadAll().freq }; });
-  check('typing 261.6 Hz sets the pitch exactly', typed.got[0] === '261.6' && Math.abs(typed.got[1] - 261.6) < 1e-9 && typed.back === 220, typed);
+  check('a typed value goes to the sound exactly, with no rounding to the slider’s steps',
+    typed.got.freq === 261.6256 && typed.got.f1 === 437.25 && typed.got.b1 === 3.14159 && typed.got.a === 0.01234 && typed.got.shown === '261.6256'
+    && typed.got.said === '261.6256 Hz' && typed.got.arrow === 263 && typed.back === 220, typed);
+  await page.click('#mlLR'); await page.waitForTimeout(400);
+  const fine = await page.evaluate(() => { document.querySelector('#sonifPanel [data-role="fine"]').open = true;
+    const n = document.querySelector('#sonifPanel .num-entry[data-exact="freq"]'); n.value = '261.6256'; n.dispatchEvent(new Event('change', { bubbles: true }));
+    return { shown: n.value, said: document.querySelector('#sonifPanel input[data-out="freq"]').getAttribute('aria-valuetext') }; });
+  check('Teach’s fine-tuning shows and takes exact values too', fine.shown === '261.6256' && /261\.6256 Hz$/.test(fine.said), fine);
+  await page.click('#sonifClose'); await page.waitForTimeout(300);
 
   console.log('1 · single-input mapping is no longer constant');
   const f1 = await page.evaluate(() => {
